@@ -169,6 +169,22 @@ python tools/audit_lean.py --strict --report-name final_complete_gate2
 
 ---
 
+## Author & Citation
+
+Maintained by **Noah Cohen** (`sneed-and-feed`). Machine-readable citation metadata is provided in `CITATION.cff`:
+
+```bibtex
+@software{cohen2026ramanujan_lost_notebook_lean,
+  author  = {Cohen, Noah},
+  title   = {Ramanujan's Lost Notebook in Lean 4},
+  year    = {2026},
+  url     = {https://github.com/sneed-and-feed/ramanujan-lost-notebook-lean},
+  license = {Apache-2.0}
+}
+```
+
+---
+
 ## License
 
 This project is licensed under the **Apache License, Version 2.0**. See `LICENSE` for the full license text.

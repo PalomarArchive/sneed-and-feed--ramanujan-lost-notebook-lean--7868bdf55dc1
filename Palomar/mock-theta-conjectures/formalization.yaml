@@ -1,0 +1,73 @@
+version: "v0.4"
+
+project:
+  name: "Ramanujan's Ten Mock Theta Conjectures"
+  authors:
+    - "Noah Cohen"
+  responsible_maintainers:
+    - "Noah Cohen"
+  license: "Apache-2.0"
+  description: >-
+    Complete machine-checked Lean 4 formalization of all ten fifth-order Mock Theta Conjectures
+    from Srinivasa Ramanujan's Lost Notebook (pp. 19–20), proved over arbitrary commutative rings
+    as exact formal power-series identities in R⟦X⟧. The proof combines the Andrews–Garvan (1989)
+    equivalence reductions of Group 0 and Group 1 to the two master identities for f₀(q) and f₁(q)
+    with a formal Laurent-series (HahnSeries ℤ ℚ) formalization of Hickerson's (1988) Appell–Lerch
+    g(x, q) calculus, relying strictly on standard Lean 4 kernel axioms.
+
+classification:
+  arxiv: [math.NT, math.CO]
+  msc2020: ["11F37", "33D15", "11P81"]
+
+sources:
+  - title: "A proof of the mock theta conjectures"
+    type: paper
+    authors:
+      - "Dean R. Hickerson"
+    venue: "Inventiones mathematicae"
+    year: 1988
+    doi: "https://doi.org/10.1007/BF01394279"
+    relationship: adapts
+    note: >-
+      Adapts Hickerson's analytic proof to a purely algebraic formal Laurent-series setting
+      (HahnSeries ℤ ℚ) over formal power series, avoiding complex-analytic convergence hypotheses
+      and lifting the resulting integer power-series identities to arbitrary commutative rings R.
+  - title: "Ramanujan's 'lost' notebook VI: The mock theta conjectures"
+    type: paper
+    authors:
+      - "George E. Andrews"
+      - "Frank G. Garvan"
+    venue: "Advances in Mathematics"
+    year: 1989
+    doi: "https://doi.org/10.1016/0001-8708(89)90070-4"
+    relationship: formalizes
+  - title: "The Lost Notebook and Other Unpublished Papers"
+    type: book
+    authors:
+      - "Srinivasa Ramanujan"
+    venue: "Narosa Publishing House, New Delhi"
+    year: 1988
+    relationship: formalizes
+    note: >-
+      Formalizes all ten fifth-order mock theta conjectures stated on pp. 19–20 of the Narosa
+      edition (division-free forms for identities 4, 6, 8, and 10 clearing the leading factor q).
+
+automation:
+  methods:
+    - method: agent
+      tool_setup: >-
+        Formalized using an agentic Lean 4 workflow powered by Google DeepMind Gemini models
+        via the Antigravity system paired with Lean LSP MCP interactive tooling for proof
+        exploration, golfing, and kernel verification under maintainer direction and human
+        oversight. All declarations rely strictly on standard Lean 4 kernel axioms
+        (propext, Quot.sound, Classical.choice).
+
+review:
+  status: self-assessed
+  reviewers:
+    - "Noah Cohen"
+  notes: >-
+    Challenge.lean is hermetic (imports strictly Mathlib.RingTheory.PowerSeries.Expand and
+    Mathlib.RingTheory.PowerSeries.Inverse) and declares all ten conjectures with intentional
+    sorry proof holes and tactic-free signatures. Solution.lean proves all ten targets with zero
+    sorries, zero compiler/linter warnings, and strict standard-axiom closure.

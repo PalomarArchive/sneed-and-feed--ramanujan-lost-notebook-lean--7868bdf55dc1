@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Ramanujan's Lost Notebook in Lean 4"
+message: "If you use this formalization or its reusable Lean 4 libraries, please cite it as below."
+type: software
+authors:
+  - family-names: "Cohen"
+    given-names: "Noah"
+repository-code: "https://github.com/sneed-and-feed/ramanujan-lost-notebook-lean"
+license: "Apache-2.0"
+date-released: "2026-12-13"
+keywords:
+  - "Lean 4"
+  - "Mathlib"
+  - "Ramanujan"
+  - "Lost Notebook"
+  - "Mock Theta Functions"
+  - "q-series"
+  - "Modular Forms"
+  - "Formal Verification"
+abstract: >-
+  Machine-checked Lean 4.36.0 formalization of 282 / 282 formalizable algebraic,
+  combinatorial, q-series, continued-fraction, mock-theta, partition, and modular-form
+  identities from Srinivasa Ramanujan's Lost Notebook and Other Unpublished Papers,
+  including formal disproofs of all 16 manuscript slips and complete proofs of all ten
+  Mock Theta Conjectures.

@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Palomar.MockThetaConjectures.Challenge",
+  "solution_module": "Palomar.MockThetaConjectures.Solution",
+  "theorem_names": [
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_01",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_02",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_03",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_04",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_05",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_06",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_07",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_08",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_09",
+    "Palomar.MockThetaConjectures.mock_theta_conjecture_10"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
