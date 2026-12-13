@@ -43,9 +43,18 @@ private lemma jTheta_sub_period {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} (
   have hs2 : zC s * zC s = 1 := by rw [← zC_mul, ← sq, hs, zC_one]
   have hq : qPow a * qPow (-a) = 1 := by rw [qPow_mul_qPow, add_neg_cancel, qPow_zero]
   rw [h1, neg_neg]
-  calc -zC s * qPow a * (-zC s * qPow (-a) * jTheta s a Q hQ)
-      = (zC s * zC s) * (qPow a * qPow (-a)) * jTheta s a Q hQ := by ring
-    _ = jTheta s a Q hQ := by rw [hs2, hq]; ring
+  linear_combination (jTheta s a Q hQ) * hs2 + (zC s ^ 2 * jTheta s a Q hQ) * hq
+
+private lemma not_dvd_of_bounds {Q x : ℤ} (hlo : -Q < x) (hhi : x < Q) (hne : x ≠ 0) : ¬ (Q ∣ x) :=
+  fun ⟨k, hk⟩ ↦ by rcases lt_trichotomy k 0 with h | rfl | h
+                   · nlinarith
+                   · simp at hk; exact hne hk
+                   · nlinarith
+
+private lemma toLSQ_eulerProdPow_ne_zero {k : ℕ} (hk : 0 < k) : toLSQ (eulerProdPow ℤ k) ≠ 0 := by
+  rw [← jTheta_euler hk]
+  exact jTheta_ne_zero (by norm_num : (1 : ℤ) ^ 2 = 1) (k : ℤ) (by omega)
+    (fun ⟨_, hd⟩ ↦ not_dvd_of_bounds (by omega) (by omega) (by omega) hd)
 
 /-- **Hickerson (1988), Theorem 2.2 / HM Proposition 3.2 at `z = q^{2a}` (Zero Theta Term)**:
 For `0 < a < Q` with `3 a ≠ Q` and `3 a ≠ 2 Q`:
@@ -78,92 +87,59 @@ theorem toLSQ_universalG_eq_appellM_2a {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q)
       -qPow (-az) * appellM h1 (Qz - 3 * az) (3 * Qz) h1 (2 * Qz) h3Q := by
     have hinv := appellM_inv h1 (3 * az - Qz) h1 Qz h3Q
     have hsh := appellM_shift_z h1 (Qz - 3 * az) h1 (-Qz) h3Q
-    rw [show -(3 * az - Qz) = Qz - 3 * az by ring, show (1 : ℤ) * 1 = 1 by norm_num, zC_one,
+    simp only [show -(3 * az - Qz) = Qz - 3 * az by ring, mul_one, zC_one,
       show 3 * az - Qz - Qz = 3 * az - 2 * Qz by ring] at hinv
-    rw [show -Qz + 3 * Qz = 2 * Qz by ring, zC_one, neg_neg] at hsh
+    simp only [show -Qz + 3 * Qz = 2 * Qz by ring, zC_one, neg_neg] at hsh
     rw [hsh, hinv]
     have hq : qPow (-az) * qPow Qz * qPow (3 * az - 2 * Qz) = qPow (2 * az - Qz) := by
       rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; ring
-    calc -qPow (2 * az - Qz) * appellM h1 (3 * az - Qz) (3 * Qz) h1 Qz h3Q
-        = -(qPow (-az) * qPow Qz * qPow (3 * az - 2 * Qz)) *
-            appellM h1 (3 * az - Qz) (3 * Qz) h1 Qz h3Q := by rw [hq]
-      _ = _ := by ring
+    linear_combination appellM h1 (3 * az - Qz) (3 * Qz) h1 Qz h3Q * hq
   have hM2_rew : -qPow (3 * az - 2 * Qz) * appellM h1 (3 * az - 2 * Qz) (3 * Qz) h1 (2 * Qz) h3Q =
       -appellM h1 (2 * Qz - 3 * az) (3 * Qz) h1 Qz h3Q := by
     have hinv := appellM_inv h1 (3 * az - 2 * Qz) h1 (2 * Qz) h3Q
     have hsh := appellM_shift_z h1 (2 * Qz - 3 * az) h1 (-2 * Qz) h3Q
-    rw [show -(3 * az - 2 * Qz) = 2 * Qz - 3 * az by ring, show -(2 * Qz) = -2 * Qz by ring,
-      show (1 : ℤ) * 1 = 1 by norm_num, zC_one,
-      show 3 * az - 2 * Qz - 2 * Qz = 3 * az - 4 * Qz by ring] at hinv
-    rw [show -2 * Qz + 3 * Qz = Qz by ring, zC_one, show -(-2 * Qz) = 2 * Qz by ring] at hsh
+    simp only [show -(3 * az - 2 * Qz) = 2 * Qz - 3 * az by ring, show -(2 * Qz) = -2 * Qz by ring,
+      mul_one, zC_one, show 3 * az - 2 * Qz - 2 * Qz = 3 * az - 4 * Qz by ring] at hinv
+    simp only [show -2 * Qz + 3 * Qz = Qz by ring, zC_one, show -(-2 * Qz) = 2 * Qz by ring] at hsh
     rw [hsh, hinv]
     have hq : qPow (2 * Qz) * qPow (3 * az - 4 * Qz) = qPow (3 * az - 2 * Qz) := by
       rw [qPow_mul_qPow]; congr 1; ring
-    calc -qPow (3 * az - 2 * Qz) * appellM h1 (3 * az - 2 * Qz) (3 * Qz) h1 (2 * Qz) h3Q
-        = -(qPow (2 * Qz) * qPow (3 * az - 4 * Qz)) *
-            appellM h1 (3 * az - 2 * Qz) (3 * Qz) h1 (2 * Qz) h3Q := by rw [hq]
-      _ = _ := by ring
+    linear_combination appellM h1 (3 * az - 2 * Qz) (3 * Qz) h1 (2 * Qz) h3Q * hq
   have hstep1 : JQ * toLSQ (universalG ℤ a Q) =
       qPow az * kroneckerSum h1 (3 * az) (3 * Qz) h3Q -
       appellM h1 (2 * Qz - 3 * az) (3 * Qz) h1 Qz h3Q -
       qPow (-az) * appellM h1 (Qz - 3 * az) (3 * Qz) h1 (2 * Qz) h3Q := by
-    calc JQ * toLSQ (universalG ℤ a Q)
-        = qPow az * kroneckerSum h1 (3 * az) (3 * Qz) h3Q +
-          (-qPow (2 * az - Qz) * appellM h1 (3 * az - Qz) (3 * Qz) h1 Qz h3Q) +
-          (-qPow (3 * az - 2 * Qz) * appellM h1 (3 * az - 2 * Qz) (3 * Qz) h1 (2 * Qz) h3Q) := by
-            linear_combination hdis
-      _ = qPow az * kroneckerSum h1 (3 * az) (3 * Qz) h3Q +
-          (-qPow (-az) * appellM h1 (Qz - 3 * az) (3 * Qz) h1 (2 * Qz) h3Q) +
-          (-appellM h1 (2 * Qz - 3 * az) (3 * Qz) h1 Qz h3Q) := by rw [hM1_rew, hM2_rew]
-      _ = _ := by ring
-  have hnd_3a : ¬ (3 * Qz ∣ 3 * az) := fun ⟨k, hk⟩ ↦ by
-    have : Qz * k = az := by linarith
-    rcases le_or_gt k 0 with h | h <;> nlinarith
-  have hnd_2Q3a : ¬ (3 * Qz ∣ (2 * Qz - 3 * az)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h
-    · rcases eq_or_lt_of_le h with rfl | hlt
-      · omega
-      · nlinarith
-    · nlinarith
-  have hnd_Q3a : ¬ (3 * Qz ∣ (Qz - 3 * az)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h
-    · rcases eq_or_lt_of_le h with rfl | hlt
-      · omega
-      · nlinarith
-    · nlinarith
-  have hnd_3Q3a : ¬ (3 * Qz ∣ (3 * Qz - 3 * az)) := fun ⟨k, hk⟩ ↦
-    hnd_3a ⟨1 - k, by linarith⟩
-  have hnd_2Qa : ¬ (3 * Qz ∣ (2 * Qz - az)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h <;> nlinarith
-  have hnd_Qa : ¬ (3 * Qz ∣ (Qz - az)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h <;> nlinarith
+    linear_combination hdis + hM1_rew + hM2_rew
+  have hnd_3a : ¬ (3 * Qz ∣ 3 * az) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_2Q3a : ¬ (3 * Qz ∣ (2 * Qz - 3 * az)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_Q3a : ¬ (3 * Qz ∣ (Qz - 3 * az)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_3Q3a : ¬ (3 * Qz ∣ (3 * Qz - 3 * az)) := fun ⟨k, hk⟩ ↦ hnd_3a ⟨1 - k, by linarith⟩
+  have hnd_2Qa : ¬ (3 * Qz ∣ (2 * Qz - az)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_Qa : ¬ (3 * Qz ∣ (Qz - az)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
   have hK := kronecker_appell h1 h3Q hnd_3a
   rw [h3Q_toNat] at hK
-  have hc1 := appellM_change_z h1 (2 * Qz - 3 * az) h1 h1 Qz (2 * az) h3Q
-    hnd_2Q3a
+  have hc1 := appellM_change_z h1 (2 * Qz - 3 * az) h1 h1 Qz (2 * az) h3Q hnd_2Q3a
     (fun ⟨_, hd⟩ ↦ hnd_3Q3a (by simpa [show 2 * Qz - 3 * az + Qz = 3 * Qz - 3 * az by ring] using hd))
     (fun ⟨_, hd⟩ ↦ hnd_2Qa (by simpa [show 2 * Qz - 3 * az + 2 * az = 2 * Qz - az by ring] using hd))
-  have hc2 := appellM_change_z h1 (Qz - 3 * az) h1 h1 (2 * Qz) (2 * az) h3Q
-    hnd_Q3a
+  have hc2 := appellM_change_z h1 (Qz - 3 * az) h1 h1 (2 * Qz) (2 * az) h3Q hnd_Q3a
     (fun ⟨_, hd⟩ ↦ hnd_3Q3a (by simpa [show Qz - 3 * az + 2 * Qz = 3 * Qz - 3 * az by ring] using hd))
     (fun ⟨_, hd⟩ ↦ hnd_Qa (by simpa [show Qz - 3 * az + 2 * az = Qz - az by ring] using hd))
-  have hj3Q3a : jTheta 1 (3 * Qz - 3 * az) (3 * Qz) h3Q = jTheta 1 (3 * az) (3 * Qz) h3Q :=
-    jTheta_sub_period h1 (3 * az) h3Q
-  have hj3Qa : jTheta 1 (3 * Qz - az) (3 * Qz) h3Q = jTheta 1 az (3 * Qz) h3Q :=
-    jTheta_sub_period h1 az h3Q
   simp only [mul_one, zC_one, one_mul, h3Q_toNat,
     show 2 * Qz - 3 * az + Qz = 3 * Qz - 3 * az by ring,
     show 2 * Qz - 3 * az + 2 * az = 2 * Qz - az by ring,
     show Qz - 3 * az + 2 * Qz = 3 * Qz - 3 * az by ring,
     show Qz - 3 * az + 2 * az = Qz - az by ring,
     show 3 * Qz - 3 * az + 2 * az = 3 * Qz - az by ring,
-    hj3Q3a, hj3Qa, ← hJQ_eq, hJ2Q_eq] at hc1 hc2
-  have hW : qPow az * jTheta 1 (2 * az) (3 * Qz) h3Q *
-        jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-      qPow (2 * az) * jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q *
-        jTheta 1 az (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-      qPow az * jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q *
-        jTheta 1 az (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q = 0 := by
+    jTheta_sub_period h1 (3 * az) h3Q, jTheta_sub_period h1 az h3Q, ← hJQ_eq, hJ2Q_eq] at hc1 hc2
+  set t2a := jTheta 1 (2 * az) (3 * Qz) h3Q
+  set t3a := jTheta 1 (3 * az) (3 * Qz) h3Q
+  set t2Qa := jTheta 1 (2 * Qz - az) (3 * Qz) h3Q
+  set tQa := jTheta 1 (Qz - az) (3 * Qz) h3Q
+  set ta := jTheta 1 az (3 * Qz) h3Q
+  set tQ2a := jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q
+  set t2Q2a := jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q
+  have hW : qPow az * t2a * t2Qa * tQa - qPow (2 * az) * tQ2a * ta * tQa -
+      qPow az * t2Q2a * ta * t2Qa = 0 := by
     have hw := weierstrass_three_term h1 h1 h1 h1 (-2 * az) (Qz - 2 * az) (Qz - az) Qz h3Q
     simp only [mul_one, zC_one, one_mul,
       show -2 * az - (Qz - 2 * az) = -Qz by ring,
@@ -178,101 +154,32 @@ theorem toLSQ_universalG_eq_appellM_2a {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q)
     rw [jTheta_neg h1 Qz h3Q, jTheta_sub_period h1 (Qz - az) h3Q,
       jTheta_neg h1 (Qz + az) h3Q,
       show Qz + az = 3 * Qz - (2 * Qz - az) by ring, jTheta_sub_period h1 (2 * Qz - az) h3Q,
-      hJ2Q_eq, ← hJQ_eq,
-      jTheta_neg h1 (Qz + 2 * az) h3Q,
+      hJ2Q_eq, ← hJQ_eq, jTheta_neg h1 (Qz + 2 * az) h3Q,
       show Qz + 2 * az = 3 * Qz - (2 * Qz - 2 * az) by ring,
       jTheta_sub_period h1 (2 * Qz - 2 * az) h3Q, zC_one] at hw
-    have hq1 : qPow (Qz + 2 * az) * qPow (-Qz) = qPow (2 * az) := by
-      rw [qPow_mul_qPow]; congr 1; ring
-    have hq2 : qPow (Qz + 2 * az) * qPow (-(3 * Qz - (2 * Qz - az))) = qPow az := by
-      rw [qPow_mul_qPow]; congr 1; ring
+    have hq1 : qPow (Qz + 2 * az) * qPow (-Qz) = qPow (2 * az) := by rw [qPow_mul_qPow]; congr 1; ring
+    have hq2 : qPow (Qz + 2 * az) * qPow (-(3 * Qz - (2 * Qz - az))) = qPow az := by rw [qPow_mul_qPow]; congr 1; ring
     have hq3 : qPow (Qz + 2 * az) * (qPow az * qPow (-(3 * Qz - (2 * Qz - 2 * az)))) = qPow az := by
       rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; ring
-    have hw' : JQ * (qPow az * jTheta 1 (2 * az) (3 * Qz) h3Q *
-          jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-        qPow (2 * az) * jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q *
-          jTheta 1 az (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-        qPow az * jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q *
-          jTheta 1 az (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q) = 0 := by
-      have hmul0 : qPow (Qz + 2 * az) * (
-            jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q * (-1 * qPow (-Qz) * JQ) *
-              jTheta 1 az (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-            jTheta 1 (Qz - az) (3 * Qz) h3Q *
-              (-1 * qPow (-(3 * Qz - (2 * Qz - az))) * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q) *
-              jTheta 1 (2 * az) (3 * Qz) h3Q * JQ +
-            qPow az * JQ *
-              (-1 * qPow (-(3 * Qz - (2 * Qz - 2 * az))) * jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q) *
-              jTheta 1 az (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q) = 0 := by
-        rw [hw, mul_zero]
-      have hre : qPow (Qz + 2 * az) * (
-            jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q * (-1 * qPow (-Qz) * JQ) *
-              jTheta 1 az (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-            jTheta 1 (Qz - az) (3 * Qz) h3Q *
-              (-1 * qPow (-(3 * Qz - (2 * Qz - az))) * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q) *
-              jTheta 1 (2 * az) (3 * Qz) h3Q * JQ +
-            qPow az * JQ *
-              (-1 * qPow (-(3 * Qz - (2 * Qz - 2 * az))) * jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q) *
-              jTheta 1 az (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q) =
-          JQ * (qPow az * jTheta 1 (2 * az) (3 * Qz) h3Q *
-              jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-            qPow (2 * az) * jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q *
-              jTheta 1 az (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-            qPow az * jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q *
-              jTheta 1 az (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q) := by
-        calc _ = (qPow (Qz + 2 * az) * qPow (-(3 * Qz - (2 * Qz - az)))) *
-                JQ * jTheta 1 (2 * az) (3 * Qz) h3Q *
-                jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-              (qPow (Qz + 2 * az) * qPow (-Qz)) *
-                JQ * jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q *
-                jTheta 1 az (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-              (qPow (Qz + 2 * az) * (qPow az * qPow (-(3 * Qz - (2 * Qz - 2 * az))))) *
-                JQ * jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q *
-                jTheta 1 az (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q := by ring
-          _ = _ := by rw [hq1, hq2, hq3]; ring
-      rw [← hre]; exact hmul0
-    have hJQ_ne : JQ ≠ 0 := by
-      rw [hJQ_eq]; exact jTheta_ne_zero h1 Qz h3Q (fun ⟨_, k, hk⟩ ↦ by
-        have : 3 * k = 1 := by nlinarith
-        omega)
-    exact (mul_eq_zero.mp hw').resolve_left hJQ_ne
-  have hq_a : qPow (-az) * qPow (2 * az) = qPow az := by
-    rw [qPow_mul_qPow]; congr 1; ring
-  have hzero : (JQ * jTheta 1 (3 * az) (3 * Qz) h3Q *
-      jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q) *
-      (jTheta 1 (2 * az) (3 * Qz) h3Q * toLSQ (universalG ℤ a Q) -
+    have hw' : JQ * (qPow az * t2a * t2Qa * tQa - qPow (2 * az) * tQ2a * ta * tQa -
+        qPow az * t2Q2a * ta * t2Qa) = 0 := by
+      linear_combination qPow (Qz + 2 * az) * hw + (JQ * tQ2a * ta * tQa) * hq1 -
+        (JQ * t2a * t2Qa * tQa) * hq2 + (JQ * t2Q2a * ta * t2Qa) * hq3
+    exact (mul_eq_zero.mp hw').resolve_left (toLSQ_eulerProdPow_ne_zero hQ0)
+  have hq_a : qPow (-az) * qPow (2 * az) = qPow az := by rw [qPow_mul_qPow]; congr 1; ring
+  have hzero : (JQ * t3a * t2Qa * tQa) *
+      (t2a * toLSQ (universalG ℤ a Q) -
         (-appellM h1 (2 * Qz - 3 * az) (3 * Qz) h1 (2 * az) h3Q -
          qPow (-az) * appellM h1 (Qz - 3 * az) (3 * Qz) h1 (2 * az) h3Q)) = 0 := by
-    have h1' : jTheta 1 (3 * az) (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q *
-        jTheta 1 (Qz - az) (3 * Qz) h3Q *
-        (jTheta 1 (2 * az) (3 * Qz) h3Q * (JQ * toLSQ (universalG ℤ a Q)) +
-         JQ * appellM h1 (2 * Qz - 3 * az) (3 * Qz) h1 (2 * az) h3Q +
-         qPow (-az) * JQ * appellM h1 (Qz - 3 * az) (3 * Qz) h1 (2 * az) h3Q) =
-        J3Q ^ 3 * (qPow az * jTheta 1 (2 * az) (3 * Qz) h3Q *
-            jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-          qPow (2 * az) * jTheta 1 (Qz - 2 * az) (3 * Qz) h3Q *
-            jTheta 1 az (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q -
-          (qPow (-az) * qPow (2 * az)) * jTheta 1 (2 * Qz - 2 * az) (3 * Qz) h3Q *
-            jTheta 1 az (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q) := by
-      linear_combination
-        jTheta 1 (3 * az) (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q *
-          jTheta 1 (Qz - az) (3 * Qz) h3Q * jTheta 1 (2 * az) (3 * Qz) h3Q * hstep1 +
-        qPow az * jTheta 1 (2 * az) (3 * Qz) h3Q * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q *
-          jTheta 1 (Qz - az) (3 * Qz) h3Q * hK -
-        jTheta 1 (Qz - az) (3 * Qz) h3Q * hc1 -
-        qPow (-az) * jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * hc2
-    rw [hq_a, hW, mul_zero] at h1'
-    linear_combination h1'
-  have hfac_ne : JQ * jTheta 1 (3 * az) (3 * Qz) h3Q *
-      jTheta 1 (2 * Qz - az) (3 * Qz) h3Q * jTheta 1 (Qz - az) (3 * Qz) h3Q ≠ 0 := by
-    refine mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) ?_
-    · rw [hJQ_eq]; exact jTheta_ne_zero h1 Qz h3Q (fun ⟨_, k, hk⟩ ↦ by
-        have : 3 * k = 1 := by nlinarith
-        omega)
-    · exact jTheta_ne_zero h1 (3 * az) h3Q (fun ⟨_, hd⟩ ↦ hnd_3a hd)
-    · exact jTheta_ne_zero h1 (2 * Qz - az) h3Q (fun ⟨_, hd⟩ ↦ hnd_2Qa hd)
-    · exact jTheta_ne_zero h1 (Qz - az) h3Q (fun ⟨_, hd⟩ ↦ hnd_Qa hd)
-  have hdiff := (mul_eq_zero.mp hzero).resolve_left hfac_ne
-  linear_combination hdiff
+    linear_combination t3a * t2Qa * tQa * t2a * hstep1 + qPow az * t2a * t2Qa * tQa * hK -
+      tQa * hc1 - qPow (-az) * t2Qa * hc2 + J3Q ^ 3 * hW -
+      (J3Q ^ 3 * t2Q2a * ta * t2Qa) * hq_a
+  have hfac_ne : JQ * t3a * t2Qa * tQa ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero (toLSQ_eulerProdPow_ne_zero hQ0)
+      (jTheta_ne_zero h1 (3 * az) h3Q (fun ⟨_, hd⟩ ↦ hnd_3a hd)))
+      (jTheta_ne_zero h1 (2 * Qz - az) h3Q (fun ⟨_, hd⟩ ↦ hnd_2Qa hd)))
+      (jTheta_ne_zero h1 (Qz - az) h3Q (fun ⟨_, hd⟩ ↦ hnd_Qa hd))
+  linear_combination (mul_eq_zero.mp hzero).resolve_left hfac_ne
 
 /-- **Hickerson (1988), Theorem 2.2 (General-`z` Cleared-Denominator Form)**:
 For `0 < a < Q` with `3 a ≠ Q`, `3 a ≠ 2 Q`, and any `z = s_z q^{a_z}` (`sz² = 1`)
@@ -310,41 +217,33 @@ theorem toLSQ_universalG_eq_appellM {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q)
     rw [show 3 * Qz = ((3 * Q : ℕ) : ℤ) by push_cast; ring, Int.toNat_natCast]
   have hJQ_eq : JQ = jTheta 1 Qz (3 * Qz) h3Q := (jTheta_euler hQ0).symm
   have hbase := toLSQ_universalG_eq_appellM_2a ha0 haQ h3a1 h3a2
-  have hnd_2Q3a : ¬ (3 * Qz ∣ (2 * Qz - 3 * aa)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h
-    · rcases eq_or_lt_of_le h with rfl | hlt
-      · omega
-      · nlinarith
-    · nlinarith
-  have hnd_Q3a : ¬ (3 * Qz ∣ (Qz - 3 * aa)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h
-    · rcases eq_or_lt_of_le h with rfl | hlt
-      · omega
-      · nlinarith
-    · nlinarith
-  have hnd_2Qa : ¬ (3 * Qz ∣ (2 * Qz - aa)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h <;> nlinarith
-  have hnd_Qa : ¬ (3 * Qz ∣ (Qz - aa)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h <;> nlinarith
-  have hnd_2a : ¬ (3 * Qz ∣ (2 * aa)) := fun ⟨k, hk⟩ ↦ by
-    rcases le_or_gt k 0 with h | h <;> nlinarith
-  have hc1 := appellM_change_z h1 (2 * Qz - 3 * aa) h1 hsz (2 * aa) az h3Q
-    hnd_2Q3a
+  have hnd_2Q3a : ¬ (3 * Qz ∣ (2 * Qz - 3 * aa)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_Q3a : ¬ (3 * Qz ∣ (Qz - 3 * aa)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_2Qa : ¬ (3 * Qz ∣ (2 * Qz - aa)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_Qa : ¬ (3 * Qz ∣ (Qz - aa)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hnd_2a : ¬ (3 * Qz ∣ (2 * aa)) := not_dvd_of_bounds (by omega) (by omega) (by omega)
+  have hc1 := appellM_change_z h1 (2 * Qz - 3 * aa) h1 hsz (2 * aa) az h3Q hnd_2Q3a
     (fun ⟨_, hd⟩ ↦ hnd_2Qa (by simpa [show 2 * Qz - 3 * aa + 2 * aa = 2 * Qz - aa by ring] using hd))
     (by simpa [one_mul] using hnd1)
-  have hc2 := appellM_change_z h1 (Qz - 3 * aa) h1 hsz (2 * aa) az h3Q
-    hnd_Q3a
+  have hc2 := appellM_change_z h1 (Qz - 3 * aa) h1 hsz (2 * aa) az h3Q hnd_Q3a
     (fun ⟨_, hd⟩ ↦ hnd_Qa (by simpa [show Qz - 3 * aa + 2 * aa = Qz - aa by ring] using hd))
     (by simpa [one_mul] using hnd2)
   simp only [one_mul, h3Q_toNat,
     show 2 * Qz - 3 * aa + 2 * aa = 2 * Qz - aa by ring,
     show Qz - 3 * aa + 2 * aa = Qz - aa by ring] at hc1 hc2
-  have hW : jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-        jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q +
-      qPow (-aa) * jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-        jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (Qz - aa + az) (3 * Qz) h3Q -
-      qPow (-aa) * JQ * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-        jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q = 0 := by
+  set ta := jTheta 1 aa (3 * Qz) h3Q
+  set t2a := jTheta 1 (2 * aa) (3 * Qz) h3Q
+  set tQa := jTheta 1 (Qz - aa) (3 * Qz) h3Q
+  set t2Qa := jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q
+  set sQ3a := jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q
+  set s2Q3a := jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q
+  set sQa := jTheta sz (Qz - aa + az) (3 * Qz) h3Q
+  set s2Qa := jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q
+  set sQ2a := jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q
+  set s2Q2a := jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q
+  set s2az := jTheta sz (2 * aa - az) (3 * Qz) h3Q
+  have hW : ta * tQa * sQ3a * s2Qa + qPow (-aa) * ta * t2Qa * s2Q3a * sQa -
+      qPow (-aa) * JQ * t2a * sQ2a * s2Q2a = 0 := by
     have hw := weierstrass_three_term h1 hsz hsz hsz (3 * Qz - 4 * aa + 2 * az)
       (Qz - 3 * aa + az) (2 * Qz - 3 * aa + az) (Qz - 2 * aa + az) h3Q
     have hsz_sq : sz * sz = 1 := by rw [← sq]; exact hsz
@@ -364,176 +263,55 @@ theorem toLSQ_universalG_eq_appellM {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q)
       ← hJQ_eq] at hw
     have hq1 : qPow Qz * (qPow (-(Qz - aa)) * qPow (-aa)) = 1 := by
       rw [qPow_mul_qPow, qPow_mul_qPow, show Qz + (-(Qz - aa) + -aa) = 0 by ring, qPow_zero]
-    have hq2 : qPow Qz * qPow (-(3 * Qz - (2 * Qz - aa))) = qPow (-aa) := by
-      rw [qPow_mul_qPow]; congr 1; ring
+    have hq2 : qPow Qz * qPow (-(3 * Qz - (2 * Qz - aa))) = qPow (-aa) := by rw [qPow_mul_qPow]; congr 1; ring
     have hq3 : qPow Qz * (qPow (-(Qz - aa)) * qPow (-(2 * aa))) = qPow (-aa) := by
       rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; ring
-    have hmul0 : qPow Qz * (
-          jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q *
-            (-1 * qPow (-(Qz - aa)) * jTheta 1 (Qz - aa) (3 * Qz) h3Q) *
-            (-1 * qPow (-aa) * jTheta 1 aa (3 * Qz) h3Q) -
-          jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (Qz - aa + az) (3 * Qz) h3Q *
-            jTheta 1 aa (3 * Qz) h3Q *
-            (-1 * qPow (-(3 * Qz - (2 * Qz - aa))) * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q) +
-          qPow (-(Qz - aa)) * jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q *
-            jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q * JQ *
-            (-1 * qPow (-(2 * aa)) * jTheta 1 (2 * aa) (3 * Qz) h3Q)) = 0 := by
-      rw [hw, mul_zero]
-    have hre : qPow Qz * (
-          jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q *
-            (-1 * qPow (-(Qz - aa)) * jTheta 1 (Qz - aa) (3 * Qz) h3Q) *
-            (-1 * qPow (-aa) * jTheta 1 aa (3 * Qz) h3Q) -
-          jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (Qz - aa + az) (3 * Qz) h3Q *
-            jTheta 1 aa (3 * Qz) h3Q *
-            (-1 * qPow (-(3 * Qz - (2 * Qz - aa))) * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q) +
-          qPow (-(Qz - aa)) * jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q *
-            jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q * JQ *
-            (-1 * qPow (-(2 * aa)) * jTheta 1 (2 * aa) (3 * Qz) h3Q)) =
-        jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-          jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q +
-        qPow (-aa) * jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-          jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (Qz - aa + az) (3 * Qz) h3Q -
-        qPow (-aa) * JQ * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-          jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q := by
-      calc _ = (qPow Qz * (qPow (-(Qz - aa)) * qPow (-aa))) *
-              jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-              jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q +
-            (qPow Qz * qPow (-(3 * Qz - (2 * Qz - aa)))) *
-              jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-              jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (Qz - aa + az) (3 * Qz) h3Q -
-            (qPow Qz * (qPow (-(Qz - aa)) * qPow (-(2 * aa)))) *
-              JQ * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-              jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q := by ring
-        _ = _ := by rw [hq1, hq2, hq3]; ring
-    rw [← hre]; exact hmul0
-  have hsp_a : J3Q ^ 3 * jTheta 1 aa Qz hQz =
-      JQ * jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-        jTheta 1 (Qz - aa) (3 * Qz) h3Q := by
+    linear_combination qPow Qz * hw - (ta * tQa * sQ3a * s2Qa) * hq1 -
+      (ta * t2Qa * s2Q3a * sQa) * hq2 + (JQ * t2a * sQ2a * s2Q2a) * hq3
+  have hsp_a : J3Q ^ 3 * jTheta 1 aa Qz hQz = JQ * ta * t2Qa * tQa := by
     have h := jTheta_split3 h1 aa hQz
     simp only [hQ_toNat, h3Q_toNat] at h
     rw [show aa + Qz = 3 * Qz - (2 * Qz - aa) by ring, jTheta_sub_period h1 (2 * Qz - aa) h3Q,
       show aa + 2 * Qz = 3 * Qz - (Qz - aa) by ring, jTheta_sub_period h1 (Qz - aa) h3Q] at h
     exact h
   have hsp_z : J3Q ^ 3 * jTheta sz (az - 2 * aa) Qz hQz =
-      JQ * (-zC sz * qPow (az - 2 * aa)) *
-        jTheta sz (2 * aa - az) (3 * Qz) h3Q *
-        jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q *
-        jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q := by
+      JQ * (-zC sz * qPow (az - 2 * aa)) * s2az * sQ2a * s2Q2a := by
     have h := jTheta_split3 hsz (az - 2 * aa) hQz
-    simp only [hQ_toNat, h3Q_toNat,
-      show az - 2 * aa + Qz = Qz - 2 * aa + az by ring,
+    simp only [hQ_toNat, h3Q_toNat, show az - 2 * aa + Qz = Qz - 2 * aa + az by ring,
       show az - 2 * aa + 2 * Qz = 2 * Qz - 2 * aa + az by ring] at h
-    have hneg : jTheta sz (az - 2 * aa) (3 * Qz) h3Q =
-        -zC sz * qPow (az - 2 * aa) * jTheta sz (2 * aa - az) (3 * Qz) h3Q := by
-      have hn := jTheta_neg hsz (2 * aa - az) h3Q
-      rw [show -(2 * aa - az) = az - 2 * aa by ring] at hn
-      exact hn
-    rw [hneg] at h
-    calc J3Q ^ 3 * jTheta sz (az - 2 * aa) Qz hQz
-        = JQ * (-zC sz * qPow (az - 2 * aa) * jTheta sz (2 * aa - az) (3 * Qz) h3Q) *
-            jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q *
-            jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q := h
-      _ = _ := by ring
+    have hneg := jTheta_neg hsz (2 * aa - az) h3Q
+    rw [show -(2 * aa - az) = az - 2 * aa by ring] at hneg
+    rw [hneg] at h; linear_combination h
   have hq_z : qPow aa * qPow (az - 2 * aa) = qPow az * qPow (-aa) := by
     rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; ring
-  have hstepB : jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-      jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-      jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q *
-      (jTheta 1 (2 * aa) (3 * Qz) h3Q *
-        (jTheta sz az (3 * Qz) h3Q * toLSQ (universalG ℤ a Q) +
-          appellM h1 (2 * Qz - 3 * aa) (3 * Qz) hsz az h3Q +
-          qPow (-aa) * appellM h1 (Qz - 3 * aa) (3 * Qz) hsz az h3Q)) =
-      -(zC sz * qPow az * J3Q ^ 3 * jTheta sz (2 * aa - az) (3 * Qz) h3Q) *
-        (jTheta 1 (Qz - aa) (3 * Qz) h3Q * jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q *
-          jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q +
-         qPow (-aa) * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-          jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-          jTheta sz (Qz - aa + az) (3 * Qz) h3Q) := by
-    linear_combination
-      jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-        jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-        jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz az (3 * Qz) h3Q * hbase -
-      jTheta 1 (Qz - aa) (3 * Qz) h3Q * jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * hc1 -
-      qPow (-aa) * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-        jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q * hc2
-  have hfinal : (J3Q ^ 3 * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-      jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q) *
-      (jTheta 1 aa Qz hQz * jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-        jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q *
-        (jTheta sz az (3 * Qz) h3Q * toLSQ (universalG ℤ a Q) +
-          appellM h1 (2 * Qz - 3 * aa) (3 * Qz) hsz az h3Q +
-          qPow (-aa) * appellM h1 (Qz - 3 * aa) (3 * Qz) hsz az h3Q) -
+  set inner := jTheta sz az (3 * Qz) h3Q * toLSQ (universalG ℤ a Q) +
+    appellM h1 (2 * Qz - 3 * aa) (3 * Qz) hsz az h3Q +
+    qPow (-aa) * appellM h1 (Qz - 3 * aa) (3 * Qz) hsz az h3Q
+  have hstepB : t2Qa * tQa * s2Q3a * sQ3a * (t2a * inner) =
+      -(zC sz * qPow az * J3Q ^ 3 * s2az) *
+        (tQa * sQ3a * s2Qa + qPow (-aa) * t2Qa * s2Q3a * sQa) := by
+    linear_combination t2Qa * tQa * s2Q3a * sQ3a * jTheta sz az (3 * Qz) h3Q * hbase -
+      tQa * sQ3a * hc1 - qPow (-aa) * t2Qa * s2Q3a * hc2
+  have hfinal : (J3Q ^ 3 * t2a * t2Qa * tQa) *
+      (jTheta 1 aa Qz hQz * s2Q3a * sQ3a * inner -
        qPow aa * JQ * J3Q ^ 3 * jTheta sz (az - 2 * aa) Qz hQz) = 0 := by
-    set inner := jTheta sz az (3 * Qz) h3Q * toLSQ (universalG ℤ a Q) +
-      appellM h1 (2 * Qz - 3 * aa) (3 * Qz) hsz az h3Q +
-      qPow (-aa) * appellM h1 (Qz - 3 * aa) (3 * Qz) hsz az h3Q
-    have hL1 : (J3Q ^ 3 * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-        jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q) *
-        (jTheta 1 aa Qz hQz * jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-          jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * inner) =
-        -(JQ * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-          zC sz * qPow az * J3Q ^ 3 * jTheta sz (2 * aa - az) (3 * Qz) h3Q) *
-          (jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-            jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q +
-           qPow (-aa) * jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-            jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q * jTheta sz (Qz - aa + az) (3 * Qz) h3Q) := by
-      calc (J3Q ^ 3 * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-            jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q) *
-            (jTheta 1 aa Qz hQz * jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-              jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q * inner)
-          = (J3Q ^ 3 * jTheta 1 aa Qz hQz) *
-              (jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-                jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-                jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q *
-                (jTheta 1 (2 * aa) (3 * Qz) h3Q * inner)) := by ring
-        _ = (JQ * jTheta 1 aa (3 * Qz) h3Q * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-              jTheta 1 (Qz - aa) (3 * Qz) h3Q) *
-            (-(zC sz * qPow az * J3Q ^ 3 * jTheta sz (2 * aa - az) (3 * Qz) h3Q) *
-              (jTheta 1 (Qz - aa) (3 * Qz) h3Q * jTheta sz (Qz - 3 * aa + az) (3 * Qz) h3Q *
-                jTheta sz (2 * Qz - aa + az) (3 * Qz) h3Q +
-               qPow (-aa) * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q *
-                jTheta sz (2 * Qz - 3 * aa + az) (3 * Qz) h3Q *
-                jTheta sz (Qz - aa + az) (3 * Qz) h3Q)) := by rw [hsp_a, hstepB]
+    have h1' : (J3Q ^ 3 * t2a * t2Qa * tQa) * (jTheta 1 aa Qz hQz * s2Q3a * sQ3a * inner) =
+        -(JQ * t2Qa * tQa * zC sz * qPow az * J3Q ^ 3 * s2az) *
+          (ta * tQa * sQ3a * s2Qa + qPow (-aa) * ta * t2Qa * s2Q3a * sQa) := by
+      calc (J3Q ^ 3 * t2a * t2Qa * tQa) * (jTheta 1 aa Qz hQz * s2Q3a * sQ3a * inner)
+          = (J3Q ^ 3 * jTheta 1 aa Qz hQz) * (t2Qa * tQa * s2Q3a * sQ3a * (t2a * inner)) := by ring
+        _ = (JQ * ta * t2Qa * tQa) * (-(zC sz * qPow az * J3Q ^ 3 * s2az) *
+              (tQa * sQ3a * s2Qa + qPow (-aa) * t2Qa * s2Q3a * sQa)) := by rw [hsp_a, hstepB]
         _ = _ := by ring
-    have hL2 : (J3Q ^ 3 * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-        jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q) *
-        (qPow aa * JQ * J3Q ^ 3 * jTheta sz (az - 2 * aa) Qz hQz) =
-        -(JQ * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-          zC sz * qPow az * J3Q ^ 3 * jTheta sz (2 * aa - az) (3 * Qz) h3Q) *
-          (qPow (-aa) * JQ * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-            jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q * jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q) := by
-      calc _ = qPow aa * JQ * J3Q ^ 3 * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-              jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-              (J3Q ^ 3 * jTheta sz (az - 2 * aa) Qz hQz) := by ring
-        _ = qPow aa * JQ * J3Q ^ 3 * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-              jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-              (JQ * (-zC sz * qPow (az - 2 * aa)) * jTheta sz (2 * aa - az) (3 * Qz) h3Q *
-                jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q *
-                jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q) := by rw [hsp_z]
-        _ = -(JQ * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-              zC sz * (qPow aa * qPow (az - 2 * aa)) * J3Q ^ 3 *
-              jTheta sz (2 * aa - az) (3 * Qz) h3Q *
-              JQ * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-              jTheta sz (Qz - 2 * aa + az) (3 * Qz) h3Q *
-              jTheta sz (2 * Qz - 2 * aa + az) (3 * Qz) h3Q) := by ring
-        _ = _ := by rw [hq_z]; ring
-    linear_combination hL1 - hL2 -
-      (JQ * jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q *
-        zC sz * qPow az * J3Q ^ 3 * jTheta sz (2 * aa - az) (3 * Qz) h3Q) * hW
-  have hJ3Q_ne : J3Q ≠ 0 := by
-    have : J3Q = jTheta 1 (3 * Qz) (3 * (3 * Qz)) (by omega) := by
-      simpa only [J3Q, Nat.cast_mul, Nat.cast_ofNat] using (jTheta_euler (k := 3 * Q) (by omega)).symm
-    rw [this]; exact jTheta_ne_zero h1 (3 * Qz) (by omega) (fun ⟨_, k, hk⟩ ↦ by
-      have : 3 * k = 1 := by nlinarith
-      omega)
-  have hfac_ne : J3Q ^ 3 * jTheta 1 (2 * aa) (3 * Qz) h3Q *
-      jTheta 1 (2 * Qz - aa) (3 * Qz) h3Q * jTheta 1 (Qz - aa) (3 * Qz) h3Q ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 hJ3Q_ne)
+    linear_combination h1' - (qPow aa * JQ * J3Q ^ 3 * t2a * t2Qa * tQa) * hsp_z +
+      (JQ ^ 2 * t2a * t2Qa * tQa * zC sz * J3Q ^ 3 * s2az * sQ2a * s2Q2a) * hq_z -
+      (JQ * t2Qa * tQa * zC sz * qPow az * J3Q ^ 3 * s2az) * hW
+  have hfac_ne : J3Q ^ 3 * t2a * t2Qa * tQa ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 (toLSQ_eulerProdPow_ne_zero (by omega)))
       (jTheta_ne_zero h1 (2 * aa) h3Q (fun ⟨_, hd⟩ ↦ hnd_2a hd)))
       (jTheta_ne_zero h1 (2 * Qz - aa) h3Q (fun ⟨_, hd⟩ ↦ hnd_2Qa hd)))
       (jTheta_ne_zero h1 (Qz - aa) h3Q (fun ⟨_, hd⟩ ↦ hnd_Qa hd))
-  have hdiff := (mul_eq_zero.mp hfinal).resolve_left hfac_ne
-  linear_combination hdiff
+  linear_combination (mul_eq_zero.mp hfinal).resolve_left hfac_ne
 
 /-! ### Section 2: Fifth-Order `Φ₅` / `Ψ₅` Specializations (Ready for `MTC05` / `MTC06`) -/
 

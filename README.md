@@ -14,8 +14,8 @@ Every cataloged identity is transcribed directly from manuscript page images, in
 | Formalizable entries verified in Lean 4 | 282 / 282 (100%) — 423 `Catalog ID:` tags, 0 violations |
 | Manuscript slips formally disproved in Lean 4 | 16 / 16 (100% disproved; 13 / 16 also proved in corrected form in Lean 4; 16 / 16 corrected forms `CAS_PASS`) |
 | Analytic boundary entries explicitly isolated | 18 (radial limits, singular moduli, elliptic integrals, Mordell integrals, Euler products) |
-| Lean 4 library size | 190 `.lean` modules (100% reachable from `LostNotebook.lean`, 0 orphans), 153,146 lines |
-| Public theorems audited via `#print axioms` | 3,232 across 190 modules (22,825 constants checked, 0 violations) |
+| Lean 4 library size | 190 `.lean` modules (100% reachable from `LostNotebook.lean`, 0 orphans), 135,068 lines |
+| Public theorems audited via `#print axioms` | 3,229 across 190 modules (22,438 constants checked, 0 violations) |
 | Axiom footprint | Strictly `{propext, Classical.choice, Quot.sound}` |
 | Build & audit defects (errors / warnings / `Try this:` / `sorry` / custom axioms / `native_decide`) | 0 / 0 / 0 / 0 / 0 / 0 |
 
@@ -65,7 +65,7 @@ Every `RAMANUJAN_SLIP` entry in the 300-entry catalog is formally refuted in Lea
 
 The root umbrella `LostNotebook.lean` exports nine reusable formal engines under `LostNotebook/Core/` alongside five thematic libraries covering all 282 formalizable catalog entries. All modules use Lean 4.36's `module` system (`public import`, `@[expose] public section`) with `autoImplicit = false` and `relaxedAutoImplicit = false`.
 
-### Core Formal Engines (`LostNotebook/Core/**`, 27 modules, 28,028 lines)
+### Core Formal Engines (`LostNotebook/Core/**`, 27 modules, 25,306 lines)
 
 - **`LostNotebook.Core`** (`QPochhammer`, `RamanujanTheta`, `RogersRamanujan`, `PartitionTau`): finite and formal infinite $q$-Pochhammer symbols, Euler's pentagonal number theorem and Dedekind $\eta$ bridges, Jacobi's triple product and cube identity, algebraic proofs of both Rogers–Ramanujan identities over any commutative ring `R`, partition generating functions linked to `Nat.Partition`, Ramanujan's $\tau(n)$ and discriminant $\Delta$, formal Eisenstein series $P, Q, R$, `qDeriv`, and multisection operators `dissect` / `uOp`.
 - **`LostNotebook.Core.HeineBailey`**: division-free formal $q$-binomial theorem, Heine's first/second/third transformations, Rogers–Fine identity, $q$-Chu–Vandermonde, $q$-Pfaff–Saalschütz, Bailey's transform, and weak, 1-parameter, and 2-parameter Bailey's Lemma over arbitrary commutative rings.
@@ -79,20 +79,20 @@ The root umbrella `LostNotebook.lean` exports nine reusable formal engines under
 
 ### Thematic Libraries
 
-#### 1. Forty Identities (`LostNotebook/FortyIdentities/**`, 32 modules, 24,778 lines — 42 / 42)
+#### 1. Forty Identities (`LostNotebook/FortyIdentities/**`, 32 modules, 21,391 lines — 42 / 42)
 - `Basic`: 2D bilateral theta engine, 5-dissection of $f(-q)$, and Watson's algebraic identities (`LN_p236_id01`–`id04`, `LN_p237_id01`–`id04`).
 - `ThetaDissection`: theta-dissection identities (`LN_p236_id06`–`id09`, `id12`–`id13`, `LN_p237_id05`–`id06`) in both cleared-denominator `[CommRing R]` and inverse `[Field K]` forms.
 - `SlipsAndCorrected`: exact coefficient disproofs of all three Book p. 237 copying slips (`LN_p237_id08`, `id14`, `id18`).
 - `ModularEta`: lattice-bijection proofs at levels 19 and 39 (`LN_p236_id20`, `LN_p236_id23`).
 - `SturmP236` and `SturmP237`: vector-valued $\mathrm{SL}(2, \mathbb{Z})$ mod-5 Rogers–Ramanujan modular representation and congruence-subgroup Sturm-bound closures of all 21 remaining Book pp. 236–237 identities (through levels 31, 34, 39, 44, 46, 54, 66, and 94).
 
-#### 2. Partition Function $p(n)$ and Ramanujan $\tau(n)$ (`LostNotebook/PartitionTau/**`, 11 modules, 10,352 lines — 61 / 61)
+#### 2. Partition Function $p(n)$ and Ramanujan $\tau(n)$ (`LostNotebook/PartitionTau/**`, 11 modules, 9,229 lines — 61 / 61)
 - `Mod5`, `Mod7`, `Mod11`: Ramanujan's partition congruences modulo 5, 7, 11, 25, and 49, Ramanujan's "most beautiful identity" for $p(5n+4)$, the generating-function identity for $p(7n+5)$, Ramanujan's differential equations for $P, Q, R$, and the disproof plus corrected proof of `LN_p148_eq9_8c`.
 - `EisensteinIdentities`: analytic `E₂..E₁₄ / Δ` $q$-expansion bridges, $Q^3 - R^2 = 1728 \Delta$, and the `Γ₀(2)` Sturm-bound theorem.
 - `TauCongruences`: Ramanujan $\tau(n)$ congruences across moduli 2, 3, 5, 7, 9, 11, 16, 23, 25, 27, 32, 120, 168, 256, 691, 1050, and 176896.
 - `SturmClosure` (`AlgebraicClosures`, `WeightThreeEisenstein`, `Mod49Tau`, `Mod13And121`): level-7 weight-3 Eisenstein identities, mod-49 $\tau(n)$ congruences, and mod-13 / mod-121 closures.
 
-#### 3. Mock Theta Functions (`LostNotebook/MockTheta/**`, 77 modules, 59,447 lines — 48 / 48)
+#### 3. Mock Theta Functions (`LostNotebook/MockTheta/**`, 77 modules, 48,601 lines — 48 / 48)
 - `ThirdOrder`: all 8 algebraic 3rd-order identities (Last Letter p. 130, Lost Notebook pp. 15, 17, 31).
 - `FifthOrder`: all 14 elementary 5th-order identities, including disproofs and corrected proofs of both Last Letter p. 131 sign slips.
 - `FifthOrderConjectures` (`ThetaLemmas`, `Equivalences`, `HickersonProof`): the Andrews–Garvan (1989) equivalence reductions and complete algebraic proofs of all 10 / 10 Mock Theta Conjectures (`LN_p019_mtc_01`–`LN_p020_mtc_10`) over arbitrary commutative rings following Hickerson (1988).

@@ -91,6 +91,25 @@ private lemma lE12_mul_j112_J1 :
     _ = lJ 2 ^ 2 * (jTheta 1 3 6 (by omega) * lJ 6) := by rw [← h3]
     _ = _ := by ring
 
+private lemma lsExpand_jTheta_one (a Q m : ℕ) (ha : 0 < a) (hQ : a < Q) (hm : 0 < m) :
+    lsExpand m hm (jTheta 1 a Q (by omega)) = jTheta 1 (m * a) (m * Q) (by nlinarith) := by
+  have x1 : jTheta 1 a Q (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ a)) (-(X ^ (Q - a)))) := by
+    simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := a) (Q := Q) ha hQ
+  have x2 : jTheta 1 (m * a) (m * Q) (by nlinarith) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ (m * a))) (-(X ^ (m * (Q - a))))) := by
+    simpa [fTheta_eq_fo12, Nat.mul_sub, Nat.cast_mul] using
+      jTheta_one_eq_toLSQ_fTheta (a := m * a) (Q := m * Q) (by positivity) (by nlinarith)
+  rw [x1, x2, lsExpand_toLSQ]; congr 1
+  simpa [mul_comm m] using fTheta_expand_eq a (Q - a) m ha (by omega) (Nat.ne_of_gt hm)
+
+private lemma lsExpand2_j15 : lsExpand 2 (by decide) (jTheta 1 1 5 (by omega)) = jTheta 1 2 10 (by omega) := by
+  simpa using lsExpand_jTheta_one 1 5 2 (by decide) (by decide) (by decide)
+private lemma lsExpand2_j25 : lsExpand 2 (by decide) (jTheta 1 2 5 (by omega)) = jTheta 1 4 10 (by omega) := by
+  simpa using lsExpand_jTheta_one 2 5 2 (by decide) (by decide) (by decide)
+private lemma lsExpand2_j210 : lsExpand 2 (by decide) (jTheta 1 2 10 (by omega)) = jTheta 1 4 20 (by omega) := by
+  simpa using lsExpand_jTheta_one 2 10 2 (by decide) (by decide) (by decide)
+private lemma lsExpand2_j410 : lsExpand 2 (by decide) (jTheta 1 4 10 (by omega)) = jTheta 1 8 20 (by omega) := by
+  simpa using lsExpand_jTheta_one 4 10 2 (by decide) (by decide) (by decide)
+
 private lemma rogers_ratio_all :
     lc1 * jTheta 1 2 5 (by omega) = jTheta 1 1 5 (by omega) ∧
     lc2 * jTheta 1 4 10 (by omega) = jTheta 1 2 10 (by omega) ∧
@@ -104,36 +123,12 @@ private lemma rogers_ratio_all :
     rw [hj1, hj2]; exact toLSQ_rogersCF_eq_ratio
   have h2 : lc2 * jTheta 1 4 10 (by omega) = jTheta 1 2 10 (by omega) := by
     have h := congrArg (lsExpand 2 (by decide)) h1
-    have ha : lsExpand 2 (by decide) (jTheta 1 1 5 (by omega)) = jTheta 1 2 10 (by omega) := by
-      have x1 : jTheta 1 1 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 1)) (-(X ^ 4))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 1) (Q := 5) (by decide) (by decide)
-      have x2 : jTheta 1 2 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 8))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 10) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 1 4 2 (by decide) (by decide) (by decide)
-    have hb : lsExpand 2 (by decide) (jTheta 1 2 5 (by omega)) = jTheta 1 4 10 (by omega) := by
-      have x1 : jTheta 1 2 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 3))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 5) (by decide) (by decide)
-      have x2 : jTheta 1 4 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 6))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 10) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 2 3 2 (by decide) (by decide) (by decide)
-    simpa only [map_mul, lc1, lc2, lsExpand_toLSQ, ha, hb] using h
+    simpa only [map_mul, lc1, lc2, lsExpand_toLSQ, lsExpand2_j15, lsExpand2_j25] using h
   have h4 : lc4 * jTheta 1 8 20 (by omega) = jTheta 1 4 20 (by omega) := by
     have h := congrArg (lsExpand 2 (by decide)) h2
-    have ha : lsExpand 2 (by decide) (jTheta 1 2 10 (by omega)) = jTheta 1 4 20 (by omega) := by
-      have x1 : jTheta 1 2 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 8))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 10) (by decide) (by decide)
-      have x2 : jTheta 1 4 20 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 16))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 20) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 2 8 2 (by decide) (by decide) (by decide)
-    have hb : lsExpand 2 (by decide) (jTheta 1 4 10 (by omega)) = jTheta 1 8 20 (by omega) := by
-      have x1 : jTheta 1 4 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 6))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 10) (by decide) (by decide)
-      have x2 : jTheta 1 8 20 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 8)) (-(X ^ 12))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 8) (Q := 20) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 4 6 2 (by decide) (by decide) (by decide)
     have hex : lsExpand 2 (by decide) lc2 = lc4 := by
       rw [lc2, lc4, lsExpand_toLSQ, expand_expand_ls 2 2 (by decide) (by decide)]
-    simpa only [map_mul, hex, ha, hb] using h
+    simpa only [map_mul, hex, lsExpand2_j210, lsExpand2_j410] using h
   have h3 : lc3 * lu0 = lv2t := by
     have h := congrArg (lsExpand 3 (by decide)) h1
     have ha : lsExpand 3 (by decide) (jTheta 1 1 5 (by omega)) = lv2t := by
@@ -393,10 +388,13 @@ private lemma pref_FA_psi_and_phi :
       hcore_phi, hfac2_phi, hEeta, ← hc_phi]
     have hc1 := lc1_ne; have hc6 := lc6_ne; have hq2 := qPow_ne_zero 2; field_simp
 
-private lemma pref_FE_psi :
+private lemma pref_FE_psi_and_phi :
     qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 /
         (jTheta (-1) 3 10 (by omega) * lE12 * jTheta 1 1 5 (by omega)) =
-      lP12 p12_N10_base_E12 / qPow 5 * lu⁻¹ * (ls4 / (1 + lv4)) := by
+      lP12 p12_N10_base_E12 / qPow 5 * lu⁻¹ * (ls4 / (1 + lv4)) ∧
+    lJ 10 ^ 2 * lJ 20 * lv2t_4 /
+        (jTheta (-1) 1 10 (by omega) * lE12 * jTheta 1 2 5 (by omega)) =
+      lP12 p12_N10_base_E12 / qPow 5 * lu * ((lv4 / ls4) / (1 + lv4)) := by
   have h1 : (1 : ℤ) ^ 2 = 1 := by norm_num
   have hm1 : (-1 : ℤ) ^ 2 = 1 := by norm_num
   have ⟨hr1, _, hr4, _, _, hr12⟩ := rogers_ratio_all
@@ -404,7 +402,6 @@ private lemma pref_FE_psi :
   have h25_ne := jTheta_ne_zero h1 2 (Q := 5) (by omega) (by omega)
   have hm110_ne := jTheta_ne_zero hm1 1 (Q := 10) (by omega) (by omega)
   have hm310_ne := jTheta_ne_zero hm1 3 (Q := 10) (by omega) (by omega)
-  have h420_ne := jTheta_ne_zero h1 4 (Q := 20) (by omega) (by omega)
   have h820_ne := jTheta_ne_zero h1 8 (Q := 20) (by omega) (by omega)
   have hJ1 := lJ_ne 1 (by decide); have hJ2 := lJ_ne 2 (by decide); have hJ3 := lJ_ne 3 (by decide)
   have hJ4 := lJ_ne 4 (by decide); have hJ5 := lJ_ne 5 (by decide); have hJ6 := lJ_ne 6 (by decide)
@@ -414,12 +411,11 @@ private lemma pref_FE_psi :
   have hE12_ne : lE12 ≠ 0 := div_ne_zero (mul_ne_zero (pow_ne_zero 2 hJ2) (pow_ne_zero 2 hJ3))
     (mul_ne_zero (pow_ne_zero 3 hJ1) hJ6)
   have hrat : jTheta (-1) 3 10 (by omega) * lc4 = jTheta (-1) 1 10 (by omega) * lc1 := by
-    have hr := jTheta_neg_one_1_10_ratio
     apply mul_right_cancel₀ (mul_ne_zero h25_ne h820_ne)
     calc jTheta (-1) 3 10 (by omega) * lc4 * (jTheta 1 2 5 (by omega) * jTheta 1 8 20 (by omega))
         = jTheta (-1) 3 10 (by omega) * jTheta 1 2 5 (by omega) * (lc4 * jTheta 1 8 20 (by omega)) := by ring
       _ = jTheta (-1) 3 10 (by omega) * jTheta 1 2 5 (by omega) * jTheta 1 4 20 (by omega) := by rw [hr4]
-      _ = jTheta (-1) 1 10 (by omega) * jTheta 1 1 5 (by omega) * jTheta 1 8 20 (by omega) := hr.symm
+      _ = jTheta (-1) 1 10 (by omega) * jTheta 1 1 5 (by omega) * jTheta 1 8 20 (by omega) := jTheta_neg_one_1_10_ratio.symm
       _ = jTheta (-1) 1 10 (by omega) * (lc1 * jTheta 1 2 5 (by omega)) * jTheta 1 8 20 (by omega) := by rw [← hr1]
       _ = _ := by ring
   have hpsi : qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 /
@@ -433,39 +429,29 @@ private lemma pref_FE_psi :
       have h12 : ((rogersCF ℤ).expand 3 (by decide)).expand 4 (by decide) = (rogersCF ℤ).expand 12 (by decide) :=
         expand_expand_ls 3 4 (by decide) (by decide) (rogersCF ℤ)
       have hlv : lsExpand 4 (by decide) lv1 = lv4 := by
-        simp only [lv1, lv4, lc1, lc3, lc4, lc12, map_mul, map_pow, lsExpand_qPow, lsExpand_toLSQ, h12]
-        norm_num
+        simp only [lv1, lv4, lc1, lc3, lc4, lc12, map_mul, map_pow, lsExpand_qPow, lsExpand_toLSQ, h12]; norm_num
       simp only [map_mul, map_add, map_one, map_pow, hlv,
-        toLSQ_expand_euler 4 1 (by decide) (by decide),
-        toLSQ_expand_euler 4 3 (by decide) (by decide),
-        toLSQ_expand_euler 4 5 (by decide) (by decide),
-        toLSQ_expand_euler 4 15 (by decide) (by decide)] at hW
-      have hc1_4 : lsExpand 4 (by decide) lc1 = lc4 := lsExpand_toLSQ 4 (by decide) (rogersCF ℤ)
-      have hc3_4 : lsExpand 4 (by decide) lc3 = lc12 := by
-        rw [lc3, lc12, lsExpand_toLSQ, h12]
-      rw [hc1_4, hc3_4] at hW
+        toLSQ_expand_euler 4 1 (by decide) (by decide), toLSQ_expand_euler 4 3 (by decide) (by decide),
+        toLSQ_expand_euler 4 5 (by decide) (by decide), toLSQ_expand_euler 4 15 (by decide) (by decide)] at hW
+      rw [show lsExpand 4 (by decide) lc1 = lc4 from lsExpand_toLSQ 4 (by decide) (rogersCF ℤ),
+          show lsExpand 4 (by decide) lc3 = lc12 by rw [lc3, lc12, lsExpand_toLSQ, h12]] at hW
       exact hW
-    have hNbase : lP12 p12_N10_base_E12 =
-        lJ 1 ^ 3 * lJ 6 * lJ 10 ^ 2 * lJ 12 * lJ 20 ^ 3 / (lJ 2 ^ 3 * lJ 3 ^ 2 * lJ 5 * lJ 60 ^ 2) := by
+    have hE_Nb : lE12 * lP12 p12_N10_base_E12 =
+        lJ 10 ^ 2 * lJ 12 * lJ 20 ^ 3 / (lJ 2 * lJ 5 * lJ 60 ^ 2) := by
+      rw [lE12]
       simp only [lP12, p12_N10_base_E12, mkT12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, add_zero,
         toLSQ_E60_eq, qPow_nat0, Int.cast_one, one_mul, zpow_neg, zpow_ofNat, pow_zero, pow_one, mul_one]
       field_simp
     have hq_rel : qPow (-2) * qPow 5 * qPow 1 = qPow 4 := by rw [qPow_mul_qPow, qPow_mul_qPow]; norm_num
-    -- Simplify `lu⁻¹ * ls4 = qPow 3 * lc4 * lc12 / lc1`, multiply by `qPow 2` -> both sides cc = 1!
     have hsq : (lJ 2 * lJ 5 * lJ 60 ^ 2 * lu0_4 * lc1 * (1 + lv4)) ^ 2 =
         (lJ 12 * lJ 20 ^ 2 * lc4 * lc12 * jTheta (-1) 3 10 (by omega) * jTheta 1 1 5 (by omega)) ^ 2 := by
-      have hm3_sq : jTheta (-1) 3 10 (by omega) ^ 2 * lJ 1 * lJ 4 * lc4 =
-          lJ 2 ^ 2 * lJ 5 * lJ 20 * lc1 := by
-        have h13 := jTheta_neg_one_1_10_mul_3_10
+      have hm3_sq : jTheta (-1) 3 10 (by omega) ^ 2 * lJ 1 * lJ 4 * lc4 = lJ 2 ^ 2 * lJ 5 * lJ 20 * lc1 := by
         calc jTheta (-1) 3 10 (by omega) ^ 2 * lJ 1 * lJ 4 * lc4
             = jTheta (-1) 3 10 (by omega) * (jTheta (-1) 3 10 (by omega) * lc4) * lJ 1 * lJ 4 := by ring
-          _ = jTheta (-1) 3 10 (by omega) * (jTheta (-1) 1 10 (by omega) * lc1) * lJ 1 * lJ 4 := by rw [hrat]
-          _ = (jTheta (-1) 1 10 (by omega) * jTheta (-1) 3 10 (by omega) * lJ 1 * lJ 4) * lc1 := by ring
-          _ = _ := by rw [h13]
-      have hj15_sq : jTheta 1 1 5 (by omega) ^ 2 = lJ 1 * lJ 5 * lc1 := by
-        rw [← jTheta_1_5_mul_2_5, ← hr1]; ring
-      have hu4_sq : lu0_4 ^ 2 * lc12 = lJ 12 * lJ 60 := by
-        rw [← lu0_4_mul_lv2t_4, ← hr12]; ring
+          _ = (jTheta (-1) 1 10 (by omega) * jTheta (-1) 3 10 (by omega) * lJ 1 * lJ 4) * lc1 := by rw [hrat]; ring
+          _ = _ := by rw [jTheta_neg_one_1_10_mul_3_10]
+      have hj15_sq : jTheta 1 1 5 (by omega) ^ 2 = lJ 1 * lJ 5 * lc1 := by rw [← jTheta_1_5_mul_2_5, ← hr1]; ring
+      have hu4_sq : lu0_4 ^ 2 * lc12 = lJ 12 * lJ 60 := by rw [← lu0_4_mul_lv2t_4, ← hr12]; ring
       apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero hJ1 hJ4) (mul_ne_zero lc4_ne lc12_ne))
       calc lJ 1 * lJ 4 * (lc4 * lc12) * (lJ 2 * lJ 5 * lJ 60 ^ 2 * lu0_4 * lc1 * (1 + lv4)) ^ 2
           = lJ 1 * lJ 2 ^ 2 * lJ 5 ^ 2 * lc1 ^ 2 * lc4 * (lu0_4 ^ 2 * lc12) *
@@ -474,10 +460,7 @@ private lemma pref_FE_psi :
               (lJ 20 ^ 5 * lJ 12 * (lc4 * lc12 ^ 3)) / lJ 60 := by rw [hu4_sq, ← hW4]
         _ = lJ 12 ^ 2 * lJ 20 ^ 4 * lc4 ^ 2 * lc12 ^ 3 * (lJ 2 ^ 2 * lJ 5 * lJ 20 * lc1) *
               (lJ 1 * lJ 5 * lc1) := by field_simp
-        _ = lJ 12 ^ 2 * lJ 20 ^ 4 * lc4 ^ 2 * lc12 ^ 3 *
-              (jTheta (-1) 3 10 (by omega) ^ 2 * lJ 1 * lJ 4 * lc4) * jTheta 1 1 5 (by omega) ^ 2 := by
-                rw [← hm3_sq, ← hj15_sq]
-        _ = _ := by ring
+        _ = _ := by rw [← hm3_sq, ← hj15_sq]; ring
     have hj310 : jTheta (-1) 3 10 (by omega) = toLSQ (fTheta ((X : ℤ⟦X⟧) ^ 3) (X ^ 7)) := by
       simpa [fTheta_eq_fo12] using jTheta_neg_one_eq_toLSQ_fTheta (a := 3) (Q := 10) (by decide) (by decide)
     have hj15 : jTheta 1 1 5 (by omega) = toLSQ (fTheta (-X : ℤ⟦X⟧) (-(X ^ 4))) := by
@@ -489,94 +472,36 @@ private lemma pref_FE_psi :
         (rogersCF ℤ).expand 4 (by decide) * (rogersCF ℤ).expand 12 (by decide) *
         fTheta ((X : ℤ⟦X⟧) ^ 3) (X ^ 7) * fTheta (-X : ℤ⟦X⟧) (-(X ^ 4))
     have hL_eq : toLSQ L = lJ 2 * lJ 5 * lJ 60 ^ 2 * lu0_4 * lc1 * (1 + lv4) := by
-      dsimp only [L]
-      rw [map_mul, map_mul, map_mul, map_mul, map_mul, map_pow, map_add, map_one, map_mul,
-        map_mul, toLSQ_X_pow, map_pow]
-      rfl
-    have hR_eq : toLSQ R = lJ 12 * lJ 20 ^ 2 * lc4 * lc12 *
-        jTheta (-1) 3 10 (by omega) * jTheta 1 1 5 (by omega) := by
+      dsimp only [L]; rw [map_mul, map_mul, map_mul, map_mul, map_mul, map_pow, map_add, map_one,
+        map_mul, map_mul, toLSQ_X_pow, map_pow]; rfl
+    have hR_eq : toLSQ R = lJ 12 * lJ 20 ^ 2 * lc4 * lc12 * jTheta (-1) 3 10 (by omega) * jTheta 1 1 5 (by omega) := by
       simp only [R, map_mul, map_pow, hj310, hj15]; rfl
-    have hcc_e : ∀ d : ℕ, 0 < d → (eulerProdPow ℤ d).constantCoeff = 1 := fun d hd ↦ by
-      unfold eulerProdPow
-      exact constantCoeff_qPochhammerInf_eq_one (by simp [zero_pow (Nat.ne_of_gt hd)])
     have hcc_37 : (fTheta ((X : ℤ⟦X⟧) ^ 3) (X ^ 7)).constantCoeff = 1 := by
-      unfold fTheta
-      have h1' : (-(X : ℤ⟦X⟧) ^ 3).constantCoeff = 0 := by simp
-      have h2' : (-(X : ℤ⟦X⟧) ^ 7).constantCoeff = 0 := by simp
-      have h3' : ((X : ℤ⟦X⟧) ^ 3 * X ^ 7).constantCoeff = 0 := by simp
-      simp only [map_mul, constantCoeff_qPochhammerInf_eq_one h1',
-        constantCoeff_qPochhammerInf_eq_one h2', constantCoeff_qPochhammerInf_eq_one h3', mul_one]
-    have hcc_14 : (fTheta (-X : ℤ⟦X⟧) (-(X ^ 4))).constantCoeff = 1 := by
-      simpa [pow_one] using cc_fTheta_neg (a := 1) (b := 4) (by decide) (by decide)
+      rw [fTheta, map_mul, map_mul, constantCoeff_qPochhammerInf_eq_one,
+        constantCoeff_qPochhammerInf_eq_one, constantCoeff_qPochhammerInf_eq_one] <;> simp
     have hLR : toLSQ L = toLSQ R := toLSQ_eq_of_sq_eq (by rwa [hL_eq, hR_eq])
-      (by simp [L, u0_15, cc_fTheta_neg (a := 6) (b := 9) (by decide) (by decide),
-        hcc_e 2 (by decide), hcc_e 5 (by decide), hcc_e 60 (by decide)])
-      (by simp [R, hcc_37, hcc_14, hcc_e 12 (by decide), hcc_e 20 (by decide)])
+      (by simp [L, u0_15, cc_fTheta_neg (a := 6) (b := 9) (by decide) (by decide), constantCoeff_eulerProdPow])
+      (by simp [R, hcc_37, show (fTheta (-X : ℤ⟦X⟧) (-(X ^ 4))).constantCoeff = 1 by simpa [pow_one] using cc_fTheta_neg (a := 1) (b := 4) (by decide) (by decide), constantCoeff_eulerProdPow])
     rw [hL_eq, hR_eq] at hLR
-    have hE_Nb : lE12 * lP12 p12_N10_base_E12 =
-        lJ 10 ^ 2 * lJ 12 * lJ 20 ^ 3 / (lJ 2 * lJ 5 * lJ 60 ^ 2) := by
-      rw [lE12, hNbase]; field_simp
     apply mul_left_cancel₀ hE12_ne
-    have hL1 : lE12 * (qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 /
-        (jTheta (-1) 3 10 (by omega) * lE12 * jTheta 1 1 5 (by omega))) =
-        qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 /
-        (jTheta (-1) 3 10 (by omega) * jTheta 1 1 5 (by omega)) := by field_simp
-    have hR1 : lE12 * (lP12 p12_N10_base_E12 / qPow 5 * lu⁻¹ * (ls4 / (1 + lv4))) =
-        (lE12 * lP12 p12_N10_base_E12) / qPow 5 * lu⁻¹ * (ls4 / (1 + lv4)) := by ring
-    rw [hL1, hR1, hE_Nb, lu, ls4]
-    have hc1 := lc1_ne; have hc4 := lc4_ne; have hq1 := qPow_ne_zero 1
-    field_simp
+    have hL1 : lE12 * (qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 / (jTheta (-1) 3 10 (by omega) * lE12 * jTheta 1 1 5 (by omega))) =
+        qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 / (jTheta (-1) 3 10 (by omega) * jTheta 1 1 5 (by omega)) := by field_simp
+    rw [hL1, show lE12 * (lP12 p12_N10_base_E12 / qPow 5 * lu⁻¹ * (ls4 / (1 + lv4))) =
+      (lE12 * lP12 p12_N10_base_E12) / qPow 5 * lu⁻¹ * (ls4 / (1 + lv4)) by ring, hE_Nb, lu, ls4]
+    have := lc1_ne; have := lc4_ne; have := qPow_ne_zero 1; field_simp
     rw [show qPow (-2) * lu0_4 * lJ 2 * lJ 5 * lJ 60 ^ 2 * qPow 5 * qPow 1 * lc1 * (1 + lv4) =
-          (qPow (-2) * qPow 5 * qPow 1) * (lJ 2 * lJ 5 * lJ 60 ^ 2 * lu0_4 * lc1 * (1 + lv4)) by ring,
-      hq_rel, hLR]
-    ring
-  exact hpsi
-
-private lemma pref_FE_psi_and_phi :
-    qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 /
-        (jTheta (-1) 3 10 (by omega) * lE12 * jTheta 1 1 5 (by omega)) =
-      lP12 p12_N10_base_E12 / qPow 5 * lu⁻¹ * (ls4 / (1 + lv4)) ∧
-    lJ 10 ^ 2 * lJ 20 * lv2t_4 /
-        (jTheta (-1) 1 10 (by omega) * lE12 * jTheta 1 2 5 (by omega)) =
-      lP12 p12_N10_base_E12 / qPow 5 * lu * ((lv4 / ls4) / (1 + lv4)) := by
-  have hpsi := pref_FE_psi
+          (qPow (-2) * qPow 5 * qPow 1) * (lJ 2 * lJ 5 * lJ 60 ^ 2 * lu0_4 * lc1 * (1 + lv4)) by ring, hq_rel, hLR]; ring
   refine ⟨hpsi, ?_⟩
-  have h1 : (1 : ℤ) ^ 2 = 1 := by norm_num
-  have hm1 : (-1 : ℤ) ^ 2 = 1 := by norm_num
-  have ⟨hr1, _, hr4, _, _, hr12⟩ := rogers_ratio_all
-  have h15_ne := jTheta_ne_zero h1 1 (Q := 5) (by omega) (by omega)
-  have h25_ne := jTheta_ne_zero h1 2 (Q := 5) (by omega) (by omega)
-  have hm110_ne := jTheta_ne_zero hm1 1 (Q := 10) (by omega) (by omega)
-  have hm310_ne := jTheta_ne_zero hm1 3 (Q := 10) (by omega) (by omega)
-  have h820_ne := jTheta_ne_zero h1 8 (Q := 20) (by omega) (by omega)
-  have hE12_ne : lE12 ≠ 0 := div_ne_zero
-    (mul_ne_zero (pow_ne_zero 2 (lJ_ne 2 (by decide))) (pow_ne_zero 2 (lJ_ne 3 (by decide))))
-    (mul_ne_zero (pow_ne_zero 3 (lJ_ne 1 (by decide))) (lJ_ne 6 (by decide)))
-  have hrat : jTheta (-1) 3 10 (by omega) * lc4 = jTheta (-1) 1 10 (by omega) * lc1 := by
-    have hr := jTheta_neg_one_1_10_ratio
-    apply mul_right_cancel₀ (mul_ne_zero h25_ne h820_ne)
-    calc jTheta (-1) 3 10 (by omega) * lc4 * (jTheta 1 2 5 (by omega) * jTheta 1 8 20 (by omega))
-        = jTheta (-1) 3 10 (by omega) * jTheta 1 2 5 (by omega) * (lc4 * jTheta 1 8 20 (by omega)) := by ring
-      _ = jTheta (-1) 3 10 (by omega) * jTheta 1 2 5 (by omega) * jTheta 1 4 20 (by omega) := by rw [hr4]
-      _ = jTheta (-1) 1 10 (by omega) * jTheta 1 1 5 (by omega) * jTheta 1 8 20 (by omega) := hr.symm
-      _ = jTheta (-1) 1 10 (by omega) * (lc1 * jTheta 1 2 5 (by omega)) * jTheta 1 8 20 (by omega) := by rw [← hr1]
-      _ = _ := by ring
-  -- Deduce `phi` prefactor from `psi` prefactor in 4 lines of pure field algebra!
-  have hrat_eq : (lJ 10 ^ 2 * lJ 20 * lv2t_4 / (jTheta (-1) 1 10 (by omega) * lE12 * jTheta 1 2 5 (by omega))) =
+  have hrat_eq : lJ 10 ^ 2 * lJ 20 * lv2t_4 / (jTheta (-1) 1 10 (by omega) * lE12 * jTheta 1 2 5 (by omega)) =
       (qPow (-2) * lJ 10 ^ 2 * lJ 20 * lu0_4 / (jTheta (-1) 3 10 (by omega) * lE12 * jTheta 1 1 5 (by omega))) *
       (qPow 2 * lc1 ^ 2 * lc12 / lc4) := by
-    have hq0 : qPow (-2) * qPow 2 = 1 := by rw [qPow_mul_qPow]; simp [qPow_zero]
-    have hqm2 : qPow (-2) = (qPow 2)⁻¹ := eq_inv_of_mul_eq_one_left hq0
-    have hc4 := lc4_ne; have hc1 := lc1_ne; have hq2 := qPow_ne_zero 2
-    have h1' : jTheta (-1) 3 10 (by omega) = jTheta (-1) 1 10 (by omega) * lc1 / lc4 := by
-      field_simp; exact hrat
-    rw [← hr12, ← hr1, h1', hqm2]; field_simp
+    have hqm2 : qPow (-2) = (qPow 2)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [qPow_mul_qPow]; simp [qPow_zero])
+    have := lc4_ne; have := lc1_ne; have := qPow_ne_zero 2
+    rw [← hr12, ← hr1, show jTheta (-1) 3 10 (by omega) = jTheta (-1) 1 10 (by omega) * lc1 / lc4 by field_simp; exact hrat, hqm2]
+    field_simp
   rw [hrat_eq, hpsi, lu, lv4, ls4]
-  have hq1 := qPow_ne_zero 1; have hq4 := qPow_ne_zero 4; have hq5 := qPow_ne_zero 5
-  have hc1 := lc1_ne; have hc4 := lc4_ne; have hc12 := lc12_ne; have hlv4 := one_add_lv4_ne
-  have hq2_e : qPow 1 ^ 2 = qPow 2 := qPow1_sq
-  have hq8_e : qPow 4 ^ 2 = qPow 8 := by rw [sq, qPow_mul_qPow]; norm_num
-  field_simp; rw [hq2_e, hq8_e]; ring
+  have := qPow_ne_zero 1; have := qPow_ne_zero 4; have := lc1_ne; have := lc4_ne; have := lc12_ne
+  field_simp; rw [qPow1_sq, show qPow 4 ^ 2 = qPow 8 by rw [sq, qPow_mul_qPow]; norm_num]; ring
 
 /-! ### Section 3: Exact 3-Dissections of `T_psi, T_phi, G_psi, G_phi` & Main Theorems -/
 
@@ -706,38 +631,14 @@ private lemma lT_d3_setup :
     rw [lb1]; have hv := lv2t_ne; field_simp; linear_combination h
   have hn_u2 : (1 - qPow 2 * lal ^ 3) * lu0_2 ^ 4 = jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3 := by
     have h := congrArg (lsExpand 2 (by decide)) hn_u1
-    have ha : lsExpand 2 (by decide) (jTheta 1 1 5 (by omega)) = jTheta 1 2 10 (by omega) := by
-      have x1 : jTheta 1 1 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 1)) (-(X ^ 4))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 1) (Q := 5) (by decide) (by decide)
-      have x2 : jTheta 1 2 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 8))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 10) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 1 4 2 (by decide) (by decide) (by decide)
-    have hb : lsExpand 2 (by decide) (jTheta 1 2 5 (by omega)) = jTheta 1 4 10 (by omega) := by
-      have x1 : jTheta 1 2 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 3))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 5) (by decide) (by decide)
-      have x2 : jTheta 1 4 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 6))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 10) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 2 3 2 (by decide) (by decide) (by decide)
-    simp only [map_mul, map_sub, map_one, map_pow, map_div₀, lsExpand_qPow, la1, lu0, lu1,
-      lsExpand_toLSQ, ha, hb, Nat.cast_ofNat, show (2 : ℤ) * 1 = 2 by norm_num] at h
-    exact h
+    simpa only [map_mul, map_sub, map_one, map_pow, map_div₀, lsExpand_qPow, la1, lal, lu0, lu1, lu0_2, lu1_2,
+      lsExpand_toLSQ, lsExpand2_j15, lsExpand2_j25,
+      Nat.cast_ofNat, show (2 : ℤ) * 1 = 2 by norm_num] using h
   have hn_v2 : (lqb ^ 3 - qPow 4) * lv2t_2 ^ 4 = jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3 := by
     have h := congrArg (lsExpand 2 (by decide)) hn_v1
-    have ha : lsExpand 2 (by decide) (jTheta 1 1 5 (by omega)) = jTheta 1 2 10 (by omega) := by
-      have x1 : jTheta 1 1 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 1)) (-(X ^ 4))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 1) (Q := 5) (by decide) (by decide)
-      have x2 : jTheta 1 2 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 8))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 10) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 1 4 2 (by decide) (by decide) (by decide)
-    have hb : lsExpand 2 (by decide) (jTheta 1 2 5 (by omega)) = jTheta 1 4 10 (by omega) := by
-      have x1 : jTheta 1 2 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 3))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 5) (by decide) (by decide)
-      have x2 : jTheta 1 4 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 6))) := by
-        simpa [fTheta_eq_fo12] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 10) (by decide) (by decide)
-      rw [x1, x2, lsExpand_toLSQ]; congr 1; exact fTheta_expand_eq 2 3 2 (by decide) (by decide) (by decide)
-    simp only [map_mul, map_sub, map_pow, map_div₀, lsExpand_qPow, lb1, lv0, lv2t,
-      lsExpand_toLSQ, ha, hb, Nat.cast_ofNat, show (2 : ℤ) * 2 = 4 by norm_num] at h
-    exact h
+    simpa only [map_mul, map_sub, map_pow, map_div₀, lsExpand_qPow, lb1, lqb, lv0, lv2t, lv0_2, lv2t_2,
+      lsExpand_toLSQ, lsExpand2_j15, lsExpand2_j25,
+      Nat.cast_ofNat, show (2 : ℤ) * 2 = 4 by norm_num] using h
   -- Factor `ψ(q¹⁰) * (A10^2 - q (q^3 A10 B10) + q^2 (q^6 B10^2)) = 2 * N10(q^3)`!
   have hψ10_inv : jTheta (-1) 0 10 (by omega) *
       (lsExpand 3 (by decide) (lA10 ^ 2) + qPow 1 * lsExpand 3 (by decide) (-(qPow 3 * lA10 * lB10)) +
@@ -759,6 +660,38 @@ private lemma lT_d3_setup :
     congr 1; congr 1; ring
   exact ⟨hψ2, hψ10_inv, hJ510, hj15_d, hj25_d, hj210_d, hj410_d, hn_u1, hn_v1, hn_u2, hn_v2⟩
 
+private lemma d3_cube_diff_1 (a b : LSQ) :
+    (lsExpand 3 (by decide) a + qPow 1 * lsExpand 3 (by decide) (-b)) *
+      (lsExpand 3 (by decide) (a ^ 2) + qPow 1 * lsExpand 3 (by decide) (a * b) +
+        qPow 2 * lsExpand 3 (by decide) (b ^ 2)) =
+    lsExpand 3 (by decide) (a ^ 3 - qPow 1 * b ^ 3) := by
+  have h := d3_expand_mul a (-b) 0 (a ^ 2) (a * b) (b ^ 2)
+  dsimp only [lD3Mul] at h; simp only [map_zero, mul_zero, add_zero] at h
+  rw [h]; simp only [zero_mul, mul_zero, add_zero, show a * (a * b) + -b * a ^ 2 = 0 by ring,
+    show a * b ^ 2 + -b * (a * b) = 0 by ring, map_zero]; congr 1; ring
+
+private lemma d3_cube_diff_2 (a b : LSQ) :
+    (lsExpand 3 (by decide) a + qPow 2 * lsExpand 3 (by decide) (-b)) *
+      (lsExpand 3 (by decide) (a ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * b ^ 2) +
+        qPow 2 * lsExpand 3 (by decide) (a * b)) =
+    lsExpand 3 (by decide) (a ^ 3 - qPow 2 * b ^ 3) := by
+  have h := d3_expand_mul a 0 (-b) (a ^ 2) (qPow 1 * b ^ 2) (a * b)
+  dsimp only [lD3Mul] at h; simp only [map_zero, mul_zero, add_zero] at h
+  rw [h]; simp only [zero_mul, mul_zero, add_zero, show a * (qPow 1 * b ^ 2) + qPow 1 * (-b * (a * b)) = 0 by ring,
+    show a * (a * b) + -b * a ^ 2 = 0 by ring, map_zero]; congr 1; rw [← qPow1_sq]; ring
+
+private lemma hC_prod_eq :
+    (lsExpand 3 (by decide) lA2 + qPow 2 * lsExpand 3 (by decide) lB2) *
+    (lsExpand 3 (by decide) (toLSQ m0_30) + qPow 1 * lsExpand 3 (by decide) (toLSQ m1_30) +
+      qPow 2 * lsExpand 3 (by decide) (toLSQ m2_30)) *
+    (lsExpand 3 (by decide) (lA10 ^ 2) + qPow 1 * lsExpand 3 (by decide) (-(qPow 3 * lA10 * lB10)) +
+      qPow 2 * lsExpand 3 (by decide) (qPow 6 * lB10 ^ 2)) =
+    lsExpand 3 (by decide) (lP12 p12_C0) + qPow 1 * lsExpand 3 (by decide) (lP12 p12_C1) +
+      qPow 2 * lsExpand 3 (by decide) (lP12 p12_C2) := by
+  have h0 : lsExpand 3 (by decide) lA2 + qPow 2 * lsExpand 3 (by decide) lB2 =
+      lsExpand 3 (by decide) lA2 + qPow 1 * lsExpand 3 (by decide) 0 + qPow 2 * lsExpand 3 (by decide) lB2 := by simp
+  rw [h0, d3_expand_mul, d3_expand_mul, C_triple_eq]
+
 private lemma lsDissect3_lT_psi :
     lsDissect3 1 lT_psi = lE12 * jTheta 1 1 5 (by omega) * lFA_psi := by
   have h1 : (1 : ℤ) ^ 2 = 1 := by norm_num
@@ -770,72 +703,38 @@ private lemma lsDissect3_lT_psi :
   have hm010_ne := jTheta_ne_zero hm1 0 (Q := 10) (by omega) (by omega)
   have hm25_ne := jTheta_ne_zero hm1 2 (Q := 5) (by omega) (by omega)
   have h112_ne := jTheta_ne_zero h1 1 (Q := 2) (by omega) (by omega)
-  have hTpsi_def : jTheta (-1) 0 10 (by omega) * jTheta (-1) 2 5 (by omega) * jTheta 1 1 2 (by omega) * lT_psi =
-      jTheta (-1) 0 2 (by omega) * jTheta 1 5 10 (by omega) * jTheta 1 2 5 (by omega) * jTheta 1 1 10 (by omega) := by
-    rw [lT_psi]; field_simp
-  have h6_psi := T_psi_six_factor lT_psi hTpsi_def
+  have h6_psi := T_psi_six_factor lT_psi (by rw [lT_psi]; field_simp)
   obtain ⟨hψ2, hψ10_inv, hJ510, hj15_d, _, hj210_d, hj410_d, hn_u1, _, _, hn_v2⟩ := lT_d3_setup
   have hN10_ne : lP12 p12_N10 ≠ 0 := lP12_singleton_ne p12_N10 rfl one_ne_zero
-  have hC := C_triple_eq
-  have hg := g_psi_and_phi_eq
-  have hpref := pref_FA_psi_and_phi
   have h15_inv : jTheta 1 1 5 (by omega) *
       (lsExpand 3 (by decide) (lu0 ^ 3) *
         (lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) la1 +
           qPow 2 * lsExpand 3 (by decide) (la1 ^ 2))) =
       lsExpand 3 (by decide) (jTheta 1 1 5 (by omega) * jTheta 1 2 5 (by omega) ^ 3) := by
-    rw [← hn_u1, hj15_d]
-    have hmul := d3_expand_mul 1 (-la1) 0 1 la1 (la1 ^ 2)
-    dsimp only [lD3Mul] at hmul
-    simp only [map_one, map_neg, map_zero, mul_zero, add_zero] at hmul
-    have hmid : (1 - qPow 1 * lsExpand 3 (by decide) la1) *
-        (1 + qPow 1 * lsExpand 3 (by decide) la1 + qPow 2 * lsExpand 3 (by decide) (la1 ^ 2)) =
-        lsExpand 3 (by decide) (1 - qPow 1 * la1 ^ 3) := by
-      calc (1 - qPow 1 * lsExpand 3 (by decide) la1) *
-            (1 + qPow 1 * lsExpand 3 (by decide) la1 + qPow 2 * lsExpand 3 (by decide) (la1 ^ 2))
-          = (1 + qPow 1 * -lsExpand 3 (by decide) la1) *
-              (1 + qPow 1 * lsExpand 3 (by decide) la1 + qPow 2 * lsExpand 3 (by decide) (la1 ^ 2)) := by ring
-        _ = _ := by
-            rw [hmul]; simp only [mul_one, one_mul, zero_mul, add_zero, neg_mul,
-              show la1 + -la1 = 0 by ring, show la1 ^ 2 + -(la1 * la1) = 0 by ring, map_zero, mul_zero]
-            congr 1; ring
-    rw [show lsExpand 3 (by decide) lu0 * (1 - qPow 1 * lsExpand 3 (by decide) la1) *
-          (lsExpand 3 (by decide) (lu0 ^ 3) * (lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) la1 +
-            qPow 2 * lsExpand 3 (by decide) (la1 ^ 2))) =
+    have hmid := d3_cube_diff_1 1 la1; simp only [one_pow, one_mul, map_one, map_neg] at hmid
+    rw [← hn_u1, hj15_d, show lsExpand 3 (by decide) lu0 * (1 - qPow 1 * lsExpand 3 (by decide) la1) *
+        (lsExpand 3 (by decide) (lu0 ^ 3) * (lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) la1 +
+          qPow 2 * lsExpand 3 (by decide) (la1 ^ 2))) =
         (lsExpand 3 (by decide) lu0 * lsExpand 3 (by decide) (lu0 ^ 3)) *
-          ((1 - qPow 1 * lsExpand 3 (by decide) la1) *
-            (1 + qPow 1 * lsExpand 3 (by decide) la1 + qPow 2 * lsExpand 3 (by decide) (la1 ^ 2))) by
-          simp only [map_one]; ring,
-      hmid, ← map_mul, ← map_mul]; congr 1; ring
+        ((1 + qPow 1 * -lsExpand 3 (by decide) la1) * (1 + qPow 1 * lsExpand 3 (by decide) la1 +
+          qPow 2 * lsExpand 3 (by decide) (la1 ^ 2))) by simp only [map_one]; ring, hmid, ← map_mul, ← map_mul]
+    congr 1; ring
   have h410_inv : jTheta 1 4 10 (by omega) *
       (lsExpand 3 (by decide) (lv2t_2 ^ 3) *
         (lsExpand 3 (by decide) (lqb ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) +
           qPow 2 * lsExpand 3 (by decide) (qPow 2))) =
       lsExpand 3 (by decide) (jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3) := by
-    rw [← hn_v2, hj410_d]
-    have hmul := d3_expand_mul lqb (-qPow 1) 0 (lqb ^ 2) (qPow 1 * lqb) (qPow 2)
-    dsimp only [lD3Mul] at hmul
-    simp only [map_zero, mul_zero, add_zero] at hmul
-    have hq3 : qPow 1 * qPow 2 = qPow 3 := by rw [qPow_mul_qPow]; norm_num
-    have hq4 : qPow 1 * (-(qPow 1 * qPow 2)) = -qPow 4 := by rw [hq3, mul_neg, qPow_mul_qPow]; norm_num
-    have hq2 : qPow 1 * qPow 1 = qPow 2 := by rw [← sq, qPow1_sq]
-    have hmid : (lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1)) *
-        (lsExpand 3 (by decide) (lqb ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) +
-          qPow 2 * lsExpand 3 (by decide) (qPow 2)) =
-        lsExpand 3 (by decide) (lqb ^ 3 - qPow 4) := by
-      rw [hmul]
-      simp only [zero_mul, mul_zero, add_zero, neg_mul, hq4,
-        show lqb * (qPow 1 * lqb) + -(qPow 1 * lqb ^ 2) = 0 by ring,
-        show lqb * qPow 2 + -(qPow 1 * (qPow 1 * lqb)) = 0 by rw [← mul_assoc, hq2]; ring, map_zero]
-      congr 1; ring
-    rw [show lsExpand 3 (by decide) lv2t_2 * (lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1)) *
-          (lsExpand 3 (by decide) (lv2t_2 ^ 3) * (lsExpand 3 (by decide) (lqb ^ 2) +
-            qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) + qPow 2 * lsExpand 3 (by decide) (qPow 2))) =
+    have hmid := d3_cube_diff_1 lqb (qPow 1)
+    rw [show lqb * qPow 1 = qPow 1 * lqb by ring, qPow1_sq,
+      show qPow 1 * qPow 1 ^ 3 = qPow 4 by rw [← pow_succ', qPow1_pow4]] at hmid
+    rw [← hn_v2, hj410_d, show lsExpand 3 (by decide) lv2t_2 * (lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1)) *
+        (lsExpand 3 (by decide) (lv2t_2 ^ 3) * (lsExpand 3 (by decide) (lqb ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) +
+          qPow 2 * lsExpand 3 (by decide) (qPow 2))) =
         (lsExpand 3 (by decide) lv2t_2 * lsExpand 3 (by decide) (lv2t_2 ^ 3)) *
-          ((lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1)) *
-            (lsExpand 3 (by decide) (lqb ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) +
-              qPow 2 * lsExpand 3 (by decide) (qPow 2))) by ring,
-      hmid, ← map_mul, ← map_mul]; congr 1; ring
+        ((lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1)) *
+          (lsExpand 3 (by decide) (lqb ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) +
+            qPow 2 * lsExpand 3 (by decide) (qPow 2))) by ring, hmid, ← map_mul, ← map_mul]
+    congr 1; ring
   set D := lP12 p12_N10 * (jTheta 1 1 5 (by omega) * jTheta 1 2 5 (by omega) ^ 3) *
       (jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3)
   have hD_ne : D ≠ 0 := mul_ne_zero (mul_ne_zero hN10_ne
@@ -846,18 +745,15 @@ private lemma lsDissect3_lT_psi :
         qPow 2 * lsExpand 3 (by decide) (lP12 p12_C2)) *
        (lsExpand 3 (by decide) lF_psi_d3.1 + qPow 1 * lsExpand 3 (by decide) lF_psi_d3.2.1 +
         qPow 2 * lsExpand 3 (by decide) lF_psi_d3.2.2)) := by
-    have h2ne : (2 : LSQ) ≠ 0 := lsq_nat_ne 2 (by decide)
-    apply mul_left_cancel₀ h2ne
+    apply mul_left_cancel₀ (lsq_nat_ne 2 (by decide))
     set P1 := lsExpand 3 (by decide) lA2 + qPow 2 * lsExpand 3 (by decide) lB2
     set P2 := lsExpand 3 (by decide) (toLSQ m0_30) + qPow 1 * lsExpand 3 (by decide) (toLSQ m1_30) +
       qPow 2 * lsExpand 3 (by decide) (toLSQ m2_30)
     set P3 := lsExpand 3 (by decide) (lA10 ^ 2) + qPow 1 * lsExpand 3 (by decide) (-(qPow 3 * lA10 * lB10)) +
       qPow 2 * lsExpand 3 (by decide) (qPow 6 * lB10 ^ 2)
     set Q1 := 1 + qPow 2 * lsExpand 3 (by decide) (-lal)
-    set Q2 := lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) la1 +
-      qPow 2 * lsExpand 3 (by decide) (la1 ^ 2)
-    set Q3 := lsExpand 3 (by decide) (lqb ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) +
-      qPow 2 * lsExpand 3 (by decide) (qPow 2)
+    set Q2 := lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) la1 + qPow 2 * lsExpand 3 (by decide) (la1 ^ 2)
+    set Q3 := lsExpand 3 (by decide) (lqb ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lqb) + qPow 2 * lsExpand 3 (by decide) (qPow 2)
     have h1_rhs : 2 * lsExpand 3 (by decide) D * lT_psi =
         (2 * P1) * P2 * P3 * (lsExpand 3 (by decide) lu0_2 * Q1) *
         (lsExpand 3 (by decide) (lu0 ^ 3) * Q2) * (lsExpand 3 (by decide) (lv2t_2 ^ 3) * Q3) := by
@@ -865,62 +761,46 @@ private lemma lsDissect3_lT_psi :
       calc 2 * (lsExpand 3 (by decide) (lP12 p12_N10) *
               lsExpand 3 (by decide) (jTheta 1 1 5 (by omega) * jTheta 1 2 5 (by omega) ^ 3) *
               lsExpand 3 (by decide) (jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3)) * lT_psi
-          = (2 * lsExpand 3 (by decide) (lP12 p12_N10)) *
-              lsExpand 3 (by decide) (jTheta 1 1 5 (by omega) * jTheta 1 2 5 (by omega) ^ 3) *
-              lsExpand 3 (by decide) (jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3) * lT_psi := by ring
-        _ = (jTheta (-1) 0 10 (by omega) * jTheta 1 1 5 (by omega) * jTheta 1 4 10 (by omega) * lT_psi) *
+          = (jTheta (-1) 0 10 (by omega) * jTheta 1 1 5 (by omega) * jTheta 1 4 10 (by omega) * lT_psi) *
               P3 * (lsExpand 3 (by decide) (lu0 ^ 3) * Q2) * (lsExpand 3 (by decide) (lv2t_2 ^ 3) * Q3) := by
-              rw [← hψ10_inv, ← h15_inv, ← h410_inv]; ring
+              rw [show 2 * (lsExpand 3 (by decide) (lP12 p12_N10) *
+                lsExpand 3 (by decide) (jTheta 1 1 5 (by omega) * jTheta 1 2 5 (by omega) ^ 3) *
+                lsExpand 3 (by decide) (jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3)) * lT_psi =
+                (2 * lsExpand 3 (by decide) (lP12 p12_N10)) *
+                lsExpand 3 (by decide) (jTheta 1 1 5 (by omega) * jTheta 1 2 5 (by omega) ^ 3) *
+                lsExpand 3 (by decide) (jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3) * lT_psi by ring,
+                ← hψ10_inv, ← h15_inv, ← h410_inv]; ring
         _ = (jTheta (-1) 0 2 (by omega) * (lJ 5 * lJ 10) * jTheta 1 2 10 (by omega)) *
-              P3 * (lsExpand 3 (by decide) (lu0 ^ 3) * Q2) * (lsExpand 3 (by decide) (lv2t_2 ^ 3) * Q3) := by
-              rw [h6_psi]; ring
+              P3 * (lsExpand 3 (by decide) (lu0 ^ 3) * Q2) * (lsExpand 3 (by decide) (lv2t_2 ^ 3) * Q3) := by rw [h6_psi]; ring
         _ = _ := by rw [hψ2, hJ510, hj210_d]; ring
-    rw [← mul_assoc, h1_rhs]
-    have hC_prod : P1 * P2 * P3 =
-        lsExpand 3 (by decide) (lP12 p12_C0) + qPow 1 * lsExpand 3 (by decide) (lP12 p12_C1) +
-          qPow 2 * lsExpand 3 (by decide) (lP12 p12_C2) := by
-      have h0' : P1 =
-          lsExpand 3 (by decide) lA2 + qPow 1 * lsExpand 3 (by decide) 0 + qPow 2 * lsExpand 3 (by decide) lB2 := by
-        simp [P1]
-      rw [h0', d3_expand_mul, d3_expand_mul, hC]
     have hF_prod : Q1 * Q2 * Q3 =
         lsExpand 3 (by decide) lF_psi_d3.1 + qPow 1 * lsExpand 3 (by decide) lF_psi_d3.2.1 +
           qPow 2 * lsExpand 3 (by decide) lF_psi_d3.2.2 := by
-      have h0' : Q1 =
-          lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) 0 + qPow 2 * lsExpand 3 (by decide) (-lal) := by
-        simp [Q1]
+      have h0' : Q1 = lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) 0 + qPow 2 * lsExpand 3 (by decide) (-lal) := by simp [Q1]
       rw [h0', d3_expand_mul, d3_expand_mul]; rfl
-    rw [show (2 * P1) * P2 * P3 * (lsExpand 3 (by decide) lu0_2 * Q1) *
+    simp only [Nat.cast_ofNat]
+    rw [← mul_assoc, h1_rhs, show (2 * P1) * P2 * P3 * (lsExpand 3 (by decide) lu0_2 * Q1) *
           (lsExpand 3 (by decide) (lu0 ^ 3) * Q2) * (lsExpand 3 (by decide) (lv2t_2 ^ 3) * Q3) =
         2 * (lsExpand 3 (by decide) lu0_2 * lsExpand 3 (by decide) (lu0 ^ 3) * lsExpand 3 (by decide) (lv2t_2 ^ 3)) *
-          ((P1 * P2 * P3) * (Q1 * Q2 * Q3)) by ring,
-      hC_prod, hF_prod, ← map_mul, ← map_mul, mul_assoc]
+          ((P1 * P2 * P3) * (Q1 * Q2 * Q3)) by ring, hC_prod_eq, hF_prod, ← map_mul, ← map_mul, mul_assoc]
   have hd := congrArg (lsDissect3 1) hD_T
   rw [lsDissect3_expand3_mul, lsDissect3_expand3_mul, d3_expand_mul, lsDissect3_of_triple_1] at hd
-  dsimp only [lD3Mul] at hd
-  apply mul_left_cancel₀ hD_ne
-  rw [hd, lFA_psi]
-  have hD_e : lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 / D =
-      lE12 * jTheta 1 1 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_psi := by
-    dsimp only [D]
-    have h1' : lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 /
-        (lP12 p12_N10 * (jTheta 1 1 5 (by omega) * jTheta 1 2 5 (by omega) ^ 3) *
-          (jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3)) =
-        jTheta 1 1 5 (by omega) / lP12 p12_N10 *
-          (lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 /
-            (jTheta 1 1 5 (by omega) ^ 2 * jTheta 1 2 5 (by omega) ^ 3 *
-              jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3)) := by field_simp
-    rw [h1', hpref.1]; ring
+  dsimp only [lD3Mul] at hd; apply mul_left_cancel₀ hD_ne; rw [hd, lFA_psi]
   have hD_mul : lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 =
       D * (lE12 * jTheta 1 1 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_psi) := by
-    rw [← hD_e]; field_simp
-  rw [hD_mul]
-  calc D * (lE12 * jTheta 1 1 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_psi) *
-        (lP12 p12_C0 * lF_psi_d3.2.1 + lP12 p12_C1 * lF_psi_d3.1 + qPow 1 * (lP12 p12_C2 * lF_psi_d3.2.2))
-      = D * (lE12 * jTheta 1 1 5 (by omega) * ((lP12 p12_etaFA_E12 / lP12 p12_N10) *
-          (lP12 p12_C0 * (lr_psi * lF_psi_d3.2.1) + lP12 p12_C1 * (lr_psi * lF_psi_d3.1) +
-            qPow 1 * lP12 p12_C2 * (lr_psi * lF_psi_d3.2.2)))) := by ring
-    _ = _ := by rw [hg.1.1, hg.1.2.1, hg.1.2.2]
+    have h1' : lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 / D =
+        jTheta 1 1 5 (by omega) / lP12 p12_N10 * (lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 /
+          (jTheta 1 1 5 (by omega) ^ 2 * jTheta 1 2 5 (by omega) ^ 3 * jTheta 1 4 10 (by omega) * jTheta 1 2 10 (by omega) ^ 3)) := by
+      dsimp only [D]; field_simp
+    rw [pref_FA_psi_and_phi.1] at h1'
+    have hmul : lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 = D * (lu0_2 * lu0 ^ 3 * lv2t_2 ^ 3 / D) := by field_simp
+    rw [hmul, h1']; ring
+  rw [hD_mul, show D * (lE12 * jTheta 1 1 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_psi) *
+        (lP12 p12_C0 * lF_psi_d3.2.1 + lP12 p12_C1 * lF_psi_d3.1 + qPow 1 * (lP12 p12_C2 * lF_psi_d3.2.2)) =
+      D * (lE12 * jTheta 1 1 5 (by omega) * ((lP12 p12_etaFA_E12 / lP12 p12_N10) *
+        (lP12 p12_C0 * (lr_psi * lF_psi_d3.2.1) + lP12 p12_C1 * (lr_psi * lF_psi_d3.1) +
+          qPow 1 * lP12 p12_C2 * (lr_psi * lF_psi_d3.2.2)))) by ring,
+    g_psi_and_phi_eq.1.1, g_psi_and_phi_eq.1.2.1, g_psi_and_phi_eq.1.2.2]
 
 private lemma lsDissect3_lT_phi :
     lsDissect3 0 lT_phi = lE12 * jTheta 1 2 5 (by omega) * lFA_phi := by
@@ -933,75 +813,35 @@ private lemma lsDissect3_lT_phi :
   have hm010_ne := jTheta_ne_zero hm1 0 (Q := 10) (by omega) (by omega)
   have hm15_ne := jTheta_ne_zero hm1 1 (Q := 5) (by omega) (by omega)
   have h112_ne := jTheta_ne_zero h1 1 (Q := 2) (by omega) (by omega)
-  have hTphi_def : jTheta (-1) 0 10 (by omega) * jTheta (-1) 1 5 (by omega) * jTheta 1 1 2 (by omega) * lT_phi =
-      qPow (-1) * jTheta (-1) 0 2 (by omega) * jTheta 1 5 10 (by omega) * jTheta 1 1 5 (by omega) * jTheta 1 3 10 (by omega) := by
-    rw [lT_phi]; field_simp
-  have h6_phi := qT_phi_six_factor lT_phi hTphi_def
+  have h6_phi := qT_phi_six_factor lT_phi (by rw [lT_phi]; field_simp)
   obtain ⟨hψ2, hψ10_inv, hJ510, _, hj25_d, hj210_d, hj410_d, _, hn_v1, hn_u2, _⟩ := lT_d3_setup
   have hN10_ne : lP12 p12_N10 ≠ 0 := lP12_singleton_ne p12_N10 rfl one_ne_zero
-  have hC := C_triple_eq
-  have hg := g_psi_and_phi_eq
-  have hpref := pref_FA_psi_and_phi
   have h25_inv : jTheta 1 2 5 (by omega) *
       (lsExpand 3 (by decide) (lv2t ^ 3) *
         (lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) +
           qPow 2 * lsExpand 3 (by decide) lb1)) =
       lsExpand 3 (by decide) (jTheta 1 2 5 (by omega) * jTheta 1 1 5 (by omega) ^ 3) := by
-    rw [← hn_v1, hj25_d]
-    have hmul := d3_expand_mul lb1 0 (-1) (lb1 ^ 2) (qPow 1) lb1
-    dsimp only [lD3Mul] at hmul
-    simp only [map_zero, map_neg, map_one, mul_zero, add_zero] at hmul
-    have hq2 : qPow 1 * qPow 1 = qPow 2 := by rw [← sq, qPow1_sq]
-    have hmid : (lsExpand 3 (by decide) lb1 - qPow 2) *
-        (lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) +
-          qPow 2 * lsExpand 3 (by decide) lb1) =
-        lsExpand 3 (by decide) (lb1 ^ 3 - qPow 2) := by
-      calc (lsExpand 3 (by decide) lb1 - qPow 2) *
-            (lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) +
-              qPow 2 * lsExpand 3 (by decide) lb1)
-          = (lsExpand 3 (by decide) lb1 + qPow 2 * -1) *
-              (lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) +
-                qPow 2 * lsExpand 3 (by decide) lb1) := by ring
-        _ = _ := by
-            rw [hmul]
-            simp only [zero_mul, mul_zero, add_zero, neg_mul, one_mul,
-              show lb1 * qPow 1 + qPow 1 * -lb1 = 0 by ring,
-              show lb1 * lb1 + -(lb1 ^ 2) = 0 by ring, map_zero]
-            congr 1; rw [← hq2]; ring
-    rw [show lsExpand 3 (by decide) lv2t * (lsExpand 3 (by decide) lb1 - qPow 2) *
-          (lsExpand 3 (by decide) (lv2t ^ 3) * (lsExpand 3 (by decide) (lb1 ^ 2) +
-            qPow 1 * lsExpand 3 (by decide) (qPow 1) + qPow 2 * lsExpand 3 (by decide) lb1)) =
+    have hmid := d3_cube_diff_2 lb1 1; simp only [one_pow, mul_one, map_neg, map_one] at hmid
+    rw [← hn_v1, hj25_d, show lsExpand 3 (by decide) lv2t * (lsExpand 3 (by decide) lb1 - qPow 2) *
+        (lsExpand 3 (by decide) (lv2t ^ 3) * (lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) +
+          qPow 2 * lsExpand 3 (by decide) lb1)) =
         (lsExpand 3 (by decide) lv2t * lsExpand 3 (by decide) (lv2t ^ 3)) *
-          ((lsExpand 3 (by decide) lb1 - qPow 2) *
-            (lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) +
-              qPow 2 * lsExpand 3 (by decide) lb1)) by ring,
-      hmid, ← map_mul, ← map_mul]; congr 1; ring
+        ((lsExpand 3 (by decide) lb1 + qPow 2 * -1) * (lsExpand 3 (by decide) (lb1 ^ 2) +
+          qPow 1 * lsExpand 3 (by decide) (qPow 1) + qPow 2 * lsExpand 3 (by decide) lb1)) by ring, hmid, ← map_mul, ← map_mul]
+    congr 1; ring
   have h210_inv : jTheta 1 2 10 (by omega) *
       (lsExpand 3 (by decide) (lu0_2 ^ 3) *
         (lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) +
           qPow 2 * lsExpand 3 (by decide) lal)) =
       lsExpand 3 (by decide) (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3) := by
-    rw [← hn_u2, hj210_d]
-    have hmul := d3_expand_mul 1 0 (-lal) 1 (qPow 1 * lal ^ 2) lal
-    dsimp only [lD3Mul] at hmul
-    simp only [map_one, map_zero, mul_zero, add_zero] at hmul
-    have hq2 : qPow 1 * qPow 1 = qPow 2 := by rw [← sq, qPow1_sq]
-    have hmid : (1 + qPow 2 * lsExpand 3 (by decide) (-lal)) *
-        (1 + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) + qPow 2 * lsExpand 3 (by decide) lal) =
-        lsExpand 3 (by decide) (1 - qPow 2 * lal ^ 3) := by
-      rw [hmul]
-      simp only [one_mul, mul_one, zero_mul, add_zero, neg_mul,
-        show qPow 1 * lal ^ 2 + qPow 1 * -(lal * lal) = 0 by ring,
-        show lal + -lal = 0 by ring, map_zero, mul_zero]
-      congr 1; rw [← hq2]; ring
-    rw [show lsExpand 3 (by decide) lu0_2 * (1 + qPow 2 * lsExpand 3 (by decide) (-lal)) *
-          (lsExpand 3 (by decide) (lu0_2 ^ 3) * (lsExpand 3 (by decide) 1 +
-            qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) + qPow 2 * lsExpand 3 (by decide) lal)) =
+    have hmid := d3_cube_diff_2 1 lal; simp only [one_pow, one_mul, map_one] at hmid
+    rw [← hn_u2, hj210_d, show lsExpand 3 (by decide) lu0_2 * (1 + qPow 2 * lsExpand 3 (by decide) (-lal)) *
+        (lsExpand 3 (by decide) (lu0_2 ^ 3) * (lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) +
+          qPow 2 * lsExpand 3 (by decide) lal)) =
         (lsExpand 3 (by decide) lu0_2 * lsExpand 3 (by decide) (lu0_2 ^ 3)) *
-          ((1 + qPow 2 * lsExpand 3 (by decide) (-lal)) *
-            (1 + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) +
-              qPow 2 * lsExpand 3 (by decide) lal)) by simp only [map_one]; ring,
-      hmid, ← map_mul, ← map_mul]; congr 1; ring
+        ((1 + qPow 2 * lsExpand 3 (by decide) (-lal)) * (1 + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) +
+          qPow 2 * lsExpand 3 (by decide) lal)) by simp only [map_one]; ring, hmid, ← map_mul, ← map_mul]
+    congr 1; ring
   set D := lP12 p12_N10 * (jTheta 1 2 5 (by omega) * jTheta 1 1 5 (by omega) ^ 3) *
       (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3)
   have hD_ne : D ≠ 0 := mul_ne_zero (mul_ne_zero hN10_ne
@@ -1012,84 +852,63 @@ private lemma lsDissect3_lT_phi :
         qPow 2 * lsExpand 3 (by decide) (lP12 p12_C2)) *
        (lsExpand 3 (by decide) lF_phi_d3.1 + qPow 1 * lsExpand 3 (by decide) lF_phi_d3.2.1 +
         qPow 2 * lsExpand 3 (by decide) lF_phi_d3.2.2)) := by
-    have h2ne : (2 : LSQ) ≠ 0 := lsq_nat_ne 2 (by decide)
-    apply mul_left_cancel₀ h2ne
+    apply mul_left_cancel₀ (lsq_nat_ne 2 (by decide))
     set P1 := lsExpand 3 (by decide) lA2 + qPow 2 * lsExpand 3 (by decide) lB2
     set P2 := lsExpand 3 (by decide) (toLSQ m0_30) + qPow 1 * lsExpand 3 (by decide) (toLSQ m1_30) +
       qPow 2 * lsExpand 3 (by decide) (toLSQ m2_30)
     set P3 := lsExpand 3 (by decide) (lA10 ^ 2) + qPow 1 * lsExpand 3 (by decide) (-(qPow 3 * lA10 * lB10)) +
       qPow 2 * lsExpand 3 (by decide) (qPow 6 * lB10 ^ 2)
     set Q1 := lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1)
-    set Q2 := lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) +
-      qPow 2 * lsExpand 3 (by decide) lb1
-    set Q3 := lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) +
-      qPow 2 * lsExpand 3 (by decide) lal
+    set Q2 := lsExpand 3 (by decide) (lb1 ^ 2) + qPow 1 * lsExpand 3 (by decide) (qPow 1) + qPow 2 * lsExpand 3 (by decide) lb1
+    set Q3 := lsExpand 3 (by decide) 1 + qPow 1 * lsExpand 3 (by decide) (qPow 1 * lal ^ 2) + qPow 2 * lsExpand 3 (by decide) lal
     have h1_rhs : 2 * lsExpand 3 (by decide) D * (qPow 1 * lT_phi) =
         (2 * P1) * P2 * P3 * (lsExpand 3 (by decide) lv2t_2 * Q1) *
         (lsExpand 3 (by decide) (lv2t ^ 3) * Q2) * (lsExpand 3 (by decide) (lu0_2 ^ 3) * Q3) := by
       dsimp only [D]; rw [map_mul, map_mul]
       calc 2 * (lsExpand 3 (by decide) (lP12 p12_N10) *
               lsExpand 3 (by decide) (jTheta 1 2 5 (by omega) * jTheta 1 1 5 (by omega) ^ 3) *
-              lsExpand 3 (by decide) (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3)) *
-              (qPow 1 * lT_phi)
-          = (2 * lsExpand 3 (by decide) (lP12 p12_N10)) *
-              lsExpand 3 (by decide) (jTheta 1 2 5 (by omega) * jTheta 1 1 5 (by omega) ^ 3) *
-              lsExpand 3 (by decide) (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3) *
-              (qPow 1 * lT_phi) := by ring
-        _ = (jTheta (-1) 0 10 (by omega) * jTheta 1 2 5 (by omega) * jTheta 1 2 10 (by omega) * (qPow 1 * lT_phi)) *
+              lsExpand 3 (by decide) (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3)) * (qPow 1 * lT_phi)
+          = (jTheta (-1) 0 10 (by omega) * jTheta 1 2 5 (by omega) * jTheta 1 2 10 (by omega) * (qPow 1 * lT_phi)) *
               P3 * (lsExpand 3 (by decide) (lv2t ^ 3) * Q2) * (lsExpand 3 (by decide) (lu0_2 ^ 3) * Q3) := by
-              rw [← hψ10_inv, ← h25_inv, ← h210_inv]; ring
+              rw [show 2 * (lsExpand 3 (by decide) (lP12 p12_N10) *
+                lsExpand 3 (by decide) (jTheta 1 2 5 (by omega) * jTheta 1 1 5 (by omega) ^ 3) *
+                lsExpand 3 (by decide) (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3)) * (qPow 1 * lT_phi) =
+                (2 * lsExpand 3 (by decide) (lP12 p12_N10)) *
+                lsExpand 3 (by decide) (jTheta 1 2 5 (by omega) * jTheta 1 1 5 (by omega) ^ 3) *
+                lsExpand 3 (by decide) (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3) * (qPow 1 * lT_phi) by ring,
+                ← hψ10_inv, ← h25_inv, ← h210_inv]; ring
         _ = (jTheta (-1) 0 2 (by omega) * (lJ 5 * lJ 10) * jTheta 1 4 10 (by omega)) *
-              P3 * (lsExpand 3 (by decide) (lv2t ^ 3) * Q2) * (lsExpand 3 (by decide) (lu0_2 ^ 3) * Q3) := by
-              rw [h6_phi]; ring
+              P3 * (lsExpand 3 (by decide) (lv2t ^ 3) * Q2) * (lsExpand 3 (by decide) (lu0_2 ^ 3) * Q3) := by rw [h6_phi]; ring
         _ = _ := by rw [hψ2, hJ510, hj410_d]; ring
-    rw [← mul_assoc, h1_rhs]
-    have hC_prod : P1 * P2 * P3 =
-        lsExpand 3 (by decide) (lP12 p12_C0) + qPow 1 * lsExpand 3 (by decide) (lP12 p12_C1) +
-          qPow 2 * lsExpand 3 (by decide) (lP12 p12_C2) := by
-      have h0' : P1 =
-          lsExpand 3 (by decide) lA2 + qPow 1 * lsExpand 3 (by decide) 0 + qPow 2 * lsExpand 3 (by decide) lB2 := by
-        simp [P1]
-      rw [h0', d3_expand_mul, d3_expand_mul, hC]
     have hF_prod : Q1 * Q2 * Q3 =
         lsExpand 3 (by decide) lF_phi_d3.1 + qPow 1 * lsExpand 3 (by decide) lF_phi_d3.2.1 +
           qPow 2 * lsExpand 3 (by decide) lF_phi_d3.2.2 := by
-      have h0' : Q1 =
-          lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1) +
-            qPow 2 * lsExpand 3 (by decide) 0 := by simp [Q1]
+      have h0' : Q1 = lsExpand 3 (by decide) lqb + qPow 1 * lsExpand 3 (by decide) (-qPow 1) + qPow 2 * lsExpand 3 (by decide) 0 := by simp [Q1]
       rw [h0', d3_expand_mul, d3_expand_mul]; rfl
-    rw [show (2 * P1) * P2 * P3 * (lsExpand 3 (by decide) lv2t_2 * Q1) *
+    simp only [Nat.cast_ofNat]
+    rw [← mul_assoc, h1_rhs, show (2 * P1) * P2 * P3 * (lsExpand 3 (by decide) lv2t_2 * Q1) *
           (lsExpand 3 (by decide) (lv2t ^ 3) * Q2) * (lsExpand 3 (by decide) (lu0_2 ^ 3) * Q3) =
         2 * (lsExpand 3 (by decide) lv2t_2 * lsExpand 3 (by decide) (lv2t ^ 3) * lsExpand 3 (by decide) (lu0_2 ^ 3)) *
-          ((P1 * P2 * P3) * (Q1 * Q2 * Q3)) by ring,
-      hC_prod, hF_prod, ← map_mul, ← map_mul, mul_assoc]
+          ((P1 * P2 * P3) * (Q1 * Q2 * Q3)) by ring, hC_prod_eq, hF_prod, ← map_mul, ← map_mul, mul_assoc]
   have hd := congrArg (lsDissect3 1) hD_T
   rw [lsDissect3_expand3_mul, lsDissect3_qPow_mul, show (1 : ℤ) - 1 = 0 by norm_num,
     lsDissect3_expand3_mul, d3_expand_mul, lsDissect3_of_triple_1] at hd
-  dsimp only [lD3Mul] at hd
-  apply mul_left_cancel₀ hD_ne
-  rw [hd, lFA_phi]
-  have hD_e : lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 / D =
-      lE12 * jTheta 1 2 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_phi := by
-    dsimp only [D]
-    have h1' : lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 /
-        (lP12 p12_N10 * (jTheta 1 2 5 (by omega) * jTheta 1 1 5 (by omega) ^ 3) *
-          (jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3)) =
-        jTheta 1 2 5 (by omega) / lP12 p12_N10 *
-          (lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 /
-            (jTheta 1 2 5 (by omega) ^ 2 * jTheta 1 1 5 (by omega) ^ 3 *
-              jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3)) := by field_simp
-    rw [h1', hpref.2]; ring
+  dsimp only [lD3Mul] at hd; apply mul_left_cancel₀ hD_ne; rw [hd, lFA_phi]
   have hD_mul : lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 =
       D * (lE12 * jTheta 1 2 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_phi) := by
-    rw [← hD_e]; field_simp
-  rw [hD_mul]
-  calc D * (lE12 * jTheta 1 2 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_phi) *
-        (lP12 p12_C0 * lF_phi_d3.2.1 + lP12 p12_C1 * lF_phi_d3.1 + qPow 1 * (lP12 p12_C2 * lF_phi_d3.2.2))
-      = D * (lE12 * jTheta 1 2 5 (by omega) * ((lP12 p12_etaFA_E12 / lP12 p12_N10) *
-          (lP12 p12_C0 * (lr_phi * lF_phi_d3.2.1) + lP12 p12_C1 * (lr_phi * lF_phi_d3.1) +
-            qPow 1 * lP12 p12_C2 * (lr_phi * lF_phi_d3.2.2)))) := by ring
-    _ = _ := by rw [hg.2.1, hg.2.2.1, hg.2.2.2]
+    have h1' : lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 / D =
+        jTheta 1 2 5 (by omega) / lP12 p12_N10 * (lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 /
+          (jTheta 1 2 5 (by omega) ^ 2 * jTheta 1 1 5 (by omega) ^ 3 * jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) ^ 3)) := by
+      dsimp only [D]; field_simp
+    rw [pref_FA_psi_and_phi.2] at h1'
+    have hmul : lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 = D * (lv2t_2 * lv2t ^ 3 * lu0_2 ^ 3 / D) := by field_simp
+    rw [hmul, h1']; ring
+  rw [hD_mul, show D * (lE12 * jTheta 1 2 5 (by omega) * (lP12 p12_etaFA_E12 / lP12 p12_N10) * lr_phi) *
+        (lP12 p12_C0 * lF_phi_d3.2.1 + lP12 p12_C1 * lF_phi_d3.1 + qPow 1 * (lP12 p12_C2 * lF_phi_d3.2.2)) =
+      D * (lE12 * jTheta 1 2 5 (by omega) * ((lP12 p12_etaFA_E12 / lP12 p12_N10) *
+        (lP12 p12_C0 * (lr_phi * lF_phi_d3.2.1) + lP12 p12_C1 * (lr_phi * lF_phi_d3.1) +
+          qPow 1 * lP12 p12_C2 * (lr_phi * lF_phi_d3.2.2)))) by ring,
+    g_psi_and_phi_eq.2.1, g_psi_and_phi_eq.2.2.1, g_psi_and_phi_eq.2.2.2]
 
 private lemma lsDissect3_lT_both :
     lsDissect3 1 lT_psi = lE12 * jTheta 1 1 5 (by omega) * lFA_psi ∧
@@ -1107,33 +926,9 @@ private lemma lsDissect3_lG_both :
   have h1 : (1 : ℤ) ^ 2 = 1 := by norm_num
   have hm010_ne := jTheta_ne_zero hm1 0 (Q := 10) (by omega) (by omega)
   have hN10_ne : lP12 p12_N10 ≠ 0 := lP12_singleton_ne p12_N10 rfl one_ne_zero
-  have hψ10 : jTheta (-1) 0 10 (by omega) =
-      2 * (lsExpand 3 (by decide) lA10 + qPow 1 * lsExpand 3 (by decide) (qPow 3 * lB10)) := by
-    rw [show jTheta (-1) 0 10 (by omega) = 2 * toLSQ ((ramanujanPsi ℤ).expand 10 (by decide)) from jTheta_psi (k := 10) (by decide),
-      psi10_dissect3_LSQ, map_mul, lsExpand_qPow]
-    have hq10 : qPow 1 * qPow ((3 : ℕ) * 3) = qPow 10 := by rw [qPow_mul_qPow]; norm_num
-    rw [← mul_assoc, hq10]; rfl
-  have hψ10_inv : jTheta (-1) 0 10 (by omega) *
-      (lsExpand 3 (by decide) (lA10 ^ 2) + qPow 1 * lsExpand 3 (by decide) (-(qPow 3 * lA10 * lB10)) +
-       qPow 2 * lsExpand 3 (by decide) (qPow 6 * lB10 ^ 2)) =
-      2 * lsExpand 3 (by decide) (lP12 p12_N10) := by
-    rw [hψ10, ← psi10_cubic_norm]
-    have hmul := d3_expand_mul lA10 (qPow 3 * lB10) 0 (lA10 ^ 2) (-(qPow 3 * lA10 * lB10)) (qPow 6 * lB10 ^ 2)
-    have hq10 : qPow 1 * (qPow 3 * lB10 * (qPow 6 * lB10 ^ 2)) = qPow 10 * lB10 ^ 3 := by
-      have hq : qPow 1 * qPow 3 * qPow 6 = qPow 10 := by rw [qPow_mul_qPow, qPow_mul_qPow]; norm_num
-      rw [← hq]; ring
-    dsimp only [lD3Mul] at hmul
-    rw [map_zero, mul_zero, add_zero] at hmul
-    rw [mul_assoc, hmul]
-    simp only [zero_mul, mul_zero, add_zero, hq10,
-      show lA10 * -(qPow 3 * lA10 * lB10) + qPow 3 * lB10 * lA10 ^ 2 = 0 by ring,
-      show lA10 * (qPow 6 * lB10 ^ 2) + qPow 3 * lB10 * -(qPow 3 * lA10 * lB10) = 0 by
-        have hq6 : qPow 3 * qPow 3 = qPow 6 := by rw [qPow_mul_qPow]; norm_num
-        rw [← hq6]; ring, map_zero]
-    congr 1; congr 1; ring
+  have hψ10_inv := lT_d3_setup.2.1
   have hψ30 : jTheta (-1) 0 30 (by omega) = 2 * lB10 := by
-    have h := jTheta_neg_one_0_k_mul 30 (by decide)
-    have h30 := lJ_ne 30 (by decide)
+    have h := jTheta_neg_one_0_k_mul 30 (by decide); have := lJ_ne 30 (by decide)
     rw [lB10]; field_simp; simpa using h
   have hpref := pref_FE_psi_and_phi
   have h15_ne := jTheta_ne_zero h1 1 (Q := 5) (by omega) (by omega)

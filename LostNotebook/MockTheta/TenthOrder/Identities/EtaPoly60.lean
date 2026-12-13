@@ -197,18 +197,11 @@ lemma Term12.valid_of_validB (k : ℕ) (t : Term12) (hk : Even k) (h : t.validB 
   have hcusps : ∀ c ∈ (60 : ℕ).divisors, 0 ≤ etaCuspVal24N 60 e.toFn c := by
     intro c hc
     rw [show (60 : ℕ).divisors = {1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60} by decide] at hc
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.2.2.2.2.2.1]
-    rcases Finset.mem_singleton.mp hc with rfl; · linarith [hcusp_eq.2.2.2.2.2.2.2.2.2.2.2]
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      linarith [hcusp_eq.1, hcusp_eq.2.1, hcusp_eq.2.2.1, hcusp_eq.2.2.2.1, hcusp_eq.2.2.2.2.1,
+        hcusp_eq.2.2.2.2.2.1, hcusp_eq.2.2.2.2.2.2.1, hcusp_eq.2.2.2.2.2.2.2.1, hcusp_eq.2.2.2.2.2.2.2.2.1,
+        hcusp_eq.2.2.2.2.2.2.2.2.2.1, hcusp_eq.2.2.2.2.2.2.2.2.2.2.1, hcusp_eq.2.2.2.2.2.2.2.2.2.2.2]
   have hval_eval : e.toFn 1 = e.a1 ∧ e.toFn 2 = e.a2 ∧ e.toFn 3 = e.a3 ∧ e.toFn 4 = e.a4 ∧
       e.toFn 5 = e.a5 ∧ e.toFn 6 = e.a6 ∧ e.toFn 10 = e.a10 ∧ e.toFn 12 = e.a12 ∧
       e.toFn 15 = e.a15 ∧ e.toFn 20 = e.a20 ∧ e.toFn 30 = e.a30 ∧ e.toFn 60 = e.a60 := by
@@ -216,18 +209,13 @@ lemma Term12.valid_of_validB (k : ℕ) (t : Term12) (hk : Even k) (h : t.validB 
   have hflag : ∀ (x : ℤ), (if x % 2 ≠ 0 then (1 : ℤ) else 0) = x % 2 := fun x ↦ by
     by_cases hx : x % 2 = 0
     · simp [hx]
-    · have hx1 : x % 2 = 1 := by omega
-      simp [hx1]
+    · have : x % 2 = 1 := by omega
+      simp [this]
   have hif_mul : ∀ (P : Prop) [Decidable P] (v : ℤ),
-      (if P then v else 0) = (if P then (1 : ℤ) else 0) * v := fun P _ v ↦ by
-    by_cases hP : P <;> simp [hP]
-  let b1 : ℤ := e.a5 % 2
-  let b2 : ℤ := e.a20 % 2
-  let b3 : ℤ := e.a10 % 2
-  let b4 : ℤ := (e.a15 + e.a5) % 2
-  let b5 : ℤ := (e.a60 + e.a20) % 2
-  let b6 : ℤ := (e.a3 + e.a15) % 2
-  let b7 : ℤ := (e.a12 + e.a60) % 2
+      (if P then v else 0) = (if P then (1 : ℤ) else 0) * v := fun P _ v ↦ by by_cases hP : P <;> simp [hP]
+  let b1 : ℤ := e.a5 % 2; let b2 : ℤ := e.a20 % 2; let b3 : ℤ := e.a10 % 2
+  let b4 : ℤ := (e.a15 + e.a5) % 2; let b5 : ℤ := (e.a60 + e.a20) % 2
+  let b6 : ℤ := (e.a3 + e.a15) % 2; let b7 : ℤ := (e.a12 + e.a60) % 2
   have hoff_gen : ∀ δ, fullOffset60 e.toFn δ =
       b1 * r15_60 δ + b2 * r60_60 δ + b3 * r30_60 δ + b4 * r36_60 δ +
       b5 * r72_60 δ + b6 * r6_60 δ + b7 * r12_60 δ := fun δ ↦ by
@@ -238,29 +226,20 @@ lemma Term12.valid_of_validB (k : ℕ) (t : Term12) (hk : Even k) (h : t.validB 
       hif_mul _ (r72_60 δ), hif_mul _ (r6_60 δ), hif_mul _ (r12_60 δ),
       hflag, hflag, hflag, hflag, hflag, hflag, hflag]
   have hoff :
-      fullOffset60 e.toFn 1 = b1 - 2 * b4 - b6 ∧
-      fullOffset60 e.toFn 2 = b3 + 4 * b4 - 2 * b5 - b6 - b7 ∧
-      fullOffset60 e.toFn 3 = b1 - b4 + 3 * b6 ∧
-      fullOffset60 e.toFn 4 = b2 + 4 * b5 - b7 ∧
-      fullOffset60 e.toFn 5 = b1 ∧
-      fullOffset60 e.toFn 6 = b3 + b4 - b5 + 3 * b6 + 3 * b7 ∧
-      fullOffset60 e.toFn 10 = b3 ∧
-      fullOffset60 e.toFn 12 = b2 + b5 + 3 * b7 ∧
-      fullOffset60 e.toFn 15 = b1 + 3 * b4 ∧
-      fullOffset60 e.toFn 20 = b2 ∧
-      fullOffset60 e.toFn 30 = b3 - b4 + 3 * b5 ∧
-      fullOffset60 e.toFn 60 = b2 - b5 := by
+      fullOffset60 e.toFn 1 = b1 - 2 * b4 - b6 ∧ fullOffset60 e.toFn 2 = b3 + 4 * b4 - 2 * b5 - b6 - b7 ∧
+      fullOffset60 e.toFn 3 = b1 - b4 + 3 * b6 ∧ fullOffset60 e.toFn 4 = b2 + 4 * b5 - b7 ∧
+      fullOffset60 e.toFn 5 = b1 ∧ fullOffset60 e.toFn 6 = b3 + b4 - b5 + 3 * b6 + 3 * b7 ∧
+      fullOffset60 e.toFn 10 = b3 ∧ fullOffset60 e.toFn 12 = b2 + b5 + 3 * b7 ∧
+      fullOffset60 e.toFn 15 = b1 + 3 * b4 ∧ fullOffset60 e.toFn 20 = b2 ∧
+      fullOffset60 e.toFn 30 = b3 - b4 + 3 * b5 ∧ fullOffset60 e.toFn 60 = b2 - b5 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · rw [hoff_gen]
-      simp only [r15_60, r60_60, r30_60, r36_60, r72_60, r6_60, r12_60, e60]
-      ring
+    · rw [hoff_gen]; simp only [r15_60, r60_60, r30_60, r36_60, r72_60, r6_60, r12_60, e60]; ring
   have hfw : fullWeight60 e.toFn = 2 * (b1 + b2 + b3 + b4 + b5 + b6 + b7) := by
     unfold fullWeight60
     rw [hval_eval.2.2.1, hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.1,
       hval_eval.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.2.2,
       hif_mul _ 2, hif_mul _ 2, hif_mul _ 2, hif_mul _ 2, hif_mul _ 2, hif_mul _ 2, hif_mul _ 2,
-      hflag, hflag, hflag, hflag, hflag, hflag, hflag]
-    ring
+      hflag, hflag, hflag, hflag, hflag, hflag, hflag]; ring
   clear hcusp_eq hc1 hc2 hc3 hc4 hc5 hc6 hc10 hc12 hc15 hc20 hc30 hc60 hoff_gen hflag hif_mul
   have hev_all :
       (e.a1 - fullOffset60 e.toFn 1) % 2 = 0 ∧ (e.a2 - fullOffset60 e.toFn 2) % 2 = 0 ∧
@@ -273,94 +252,68 @@ lemma Term12.valid_of_validB (k : ℕ) (t : Term12) (hk : Even k) (h : t.validB 
       hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.1,
       hoff.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.2]
     exact mod2_offset_all60 e.a1 e.a2 e.a3 e.a4 e.a5 e.a6 e.a10 e.a12 e.a15 e.a20 e.a30 e.a60
-      (mod2_of_s1 _ _ _ _ _ _ _ _ _ _ _ _ _ hs1)
-      (mod2_of_s2 _ _ _ _ _ _ _ _ _ _ _ _ hs2) hp2 hp3 hp5
-  have hdiv2 : ∀ x : ℤ, x % 2 = 0 → x = 2 * (x / 2) := fun x hx ↦
-    (Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hx)).symm
-  have h12 : ∀ x : ℤ, x % 2 = 0 → 2 * (x / 2) = x := fun x hx ↦
-    Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hx)
-  obtain ⟨k2, rfl⟩ := hk
-  refine ⟨hsum1, hcusps, ?_, ?_, ?_, ?_, ?_⟩
-  · intro δ hδ
+      (mod2_of_s1 _ _ _ _ _ _ _ _ _ _ _ _ _ hs1) (mod2_of_s2 _ _ _ _ _ _ _ _ _ _ _ _ hs2) hp2 hp3 hp5
+  have heven : ∀ δ ∈ (60 : ℕ).divisors,
+      e.toFn δ - fullOffset60 e.toFn δ = 2 * ((e.toFn δ - fullOffset60 e.toFn δ) / 2) := by
+    have hdiv2 : ∀ x : ℤ, x % 2 = 0 → x = 2 * (x / 2) := fun x hx ↦
+      (Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hx)).symm
+    intro δ hδ
     rw [show (60 : ℕ).divisors = {1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60} by decide] at hδ
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.1]; exact hdiv2 _ hev_all.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.1]; exact hdiv2 _ hev_all.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.1]; exact hdiv2 _ hev_all.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.2.2.1
-    rcases Finset.mem_singleton.mp hδ with rfl; · rw [hval_eval.2.2.2.2.2.2.2.2.2.2.2]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.2.2.2
-  · rw [sum_div60, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
-      hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1,
-      hval_eval.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.1,
-      hval_eval.2.2.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.2.2,
-      hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1, hoff.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.2, hfw]
-    have ha1 := h12 _ (hoff.1 ▸ hev_all.1)
-    have ha2 := h12 _ (hoff.2.1 ▸ hev_all.2.1)
-    have ha3 := h12 _ (hoff.2.2.1 ▸ hev_all.2.2.1)
-    have ha4 := h12 _ (hoff.2.2.2.1 ▸ hev_all.2.2.2.1)
-    have ha5 := h12 _ (hoff.2.2.2.2.1 ▸ hev_all.2.2.2.2.1)
-    have ha6 := h12 _ (hoff.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.1)
-    have ha10 := h12 _ (hoff.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.1)
-    have ha12 := h12 _ (hoff.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.1)
-    have ha15 := h12 _ (hoff.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.1)
-    have ha20 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.2.1)
-    have ha30 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.2.2.1)
-    have ha60 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.2.2 ▸ hev_all.2.2.2.2.2.2.2.2.2.2.2)
-    push_cast at hw ⊢
-    linarith
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hδ
+    rcases hδ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · rw [hval_eval.1]; exact hdiv2 _ hev_all.1
+    · rw [hval_eval.2.1]; exact hdiv2 _ hev_all.2.1
+    · rw [hval_eval.2.2.1]; exact hdiv2 _ hev_all.2.2.1
+    · rw [hval_eval.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.1
+    · rw [hval_eval.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.1
+    · rw [hval_eval.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.1
+    · rw [hval_eval.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.1
+    · rw [hval_eval.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.1
+    · rw [hval_eval.2.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.1
+    · rw [hval_eval.2.2.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.2.1
+    · rw [hval_eval.2.2.2.2.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.2.2.1
+    · rw [hval_eval.2.2.2.2.2.2.2.2.2.2.2]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2.2.2.2.2
+  have h2sum : ∀ c : ℕ → ℤ,
+      2 * (∑ δ ∈ (60 : ℕ).divisors, c δ * ((t.exp.toFn δ - fullOffset60 t.exp.toFn δ) / 2)) =
+        ∑ δ ∈ (60 : ℕ).divisors, c δ * (e.toFn δ - fullOffset60 e.toFn δ) := fun c ↦ by
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun δ hδ ↦ ?_
+    change 2 * (c δ * ((e.toFn δ - fullOffset60 e.toFn δ) / 2)) = _; conv_rhs => rw [heven δ hδ]
+    ring
+  obtain ⟨k2, rfl⟩ := hk
+  refine ⟨hsum1, hcusps, heven, ?_, ?_, ?_, ?_⟩
+  · have h := h2sum (fun _ ↦ 1)
+    simp only [one_mul] at h
+    conv_rhs at h =>
+      rw [sum_div60, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
+        hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.1,
+        hval_eval.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.2.1,
+        hval_eval.2.2.2.2.2.2.2.2.2.2.2, hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1,
+        hoff.2.2.2.2.2.1, hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.1,
+        hoff.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.2]
+    rw [hfw]; push_cast at hw ⊢; linarith
   · rw [hfw]; refine ⟨(k2 : ℤ) - b1 - b2 - b3 - b4 - b5 - b6 - b7, ?_⟩; push_cast; ring
-  · rw [sum_div60, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
-      hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1,
-      hval_eval.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.1,
-      hval_eval.2.2.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.2.2,
-      hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1, hoff.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.2]
-    have ha1 := h12 _ (hoff.1 ▸ hev_all.1)
-    have ha2 := h12 _ (hoff.2.1 ▸ hev_all.2.1)
-    have ha3 := h12 _ (hoff.2.2.1 ▸ hev_all.2.2.1)
-    have ha4 := h12 _ (hoff.2.2.2.1 ▸ hev_all.2.2.2.1)
-    have ha5 := h12 _ (hoff.2.2.2.2.1 ▸ hev_all.2.2.2.2.1)
-    have ha6 := h12 _ (hoff.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.1)
-    have ha10 := h12 _ (hoff.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.1)
-    have ha12 := h12 _ (hoff.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.1)
-    have ha15 := h12 _ (hoff.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.1)
-    have ha20 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.2.1)
-    have ha30 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.2.2.1)
-    have ha60 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.2.2 ▸ hev_all.2.2.2.2.2.2.2.2.2.2.2)
+  · have h := h2sum (fun δ ↦ (δ : ℤ))
+    conv_rhs at h =>
+      rw [sum_div60, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
+        hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.1,
+        hval_eval.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.2.1,
+        hval_eval.2.2.2.2.2.2.2.2.2.2.2, hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1,
+        hoff.2.2.2.2.2.1, hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.1,
+        hoff.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.2]
     refine ⟨(t.shift : ℤ) - b1 - 4 * b2 - 2 * b3 - b4 - 2 * b5 - b6 - 2 * b7, ?_⟩
-    norm_num; linarith
-  · rw [sum_div60, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
-      hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1,
-      hval_eval.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.1,
-      hval_eval.2.2.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.2.2,
-      hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1, hoff.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.2]
-    have ha1 := h12 _ (hoff.1 ▸ hev_all.1)
-    have ha2 := h12 _ (hoff.2.1 ▸ hev_all.2.1)
-    have ha3 := h12 _ (hoff.2.2.1 ▸ hev_all.2.2.1)
-    have ha4 := h12 _ (hoff.2.2.2.1 ▸ hev_all.2.2.2.1)
-    have ha5 := h12 _ (hoff.2.2.2.2.1 ▸ hev_all.2.2.2.2.1)
-    have ha6 := h12 _ (hoff.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.1)
-    have ha10 := h12 _ (hoff.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.1)
-    have ha12 := h12 _ (hoff.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.1)
-    have ha15 := h12 _ (hoff.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.1)
-    have ha20 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.2.1)
-    have ha30 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.2.2.2.2.1)
-    have ha60 := h12 _ (hoff.2.2.2.2.2.2.2.2.2.2.2 ▸ hev_all.2.2.2.2.2.2.2.2.2.2.2)
+    norm_num at h ⊢; linarith
+  · have h := h2sum (fun δ ↦ ((60 / δ : ℕ) : ℤ))
+    conv_rhs at h =>
+      rw [sum_div60, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
+        hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.1,
+        hval_eval.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2.2.2.2.1,
+        hval_eval.2.2.2.2.2.2.2.2.2.2.2, hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1,
+        hoff.2.2.2.2.2.1, hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.1,
+        hoff.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2.2.2.2.2]
     have hq2 := Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hs2)
     refine ⟨(60*e.a1 + 30*e.a2 + 20*e.a3 + 15*e.a4 + 12*e.a5 + 10*e.a6 +
       6*e.a10 + 5*e.a12 + 4*e.a15 + 3*e.a20 + 2*e.a30 + e.a60) / 24 - 4 * b1 - b2 - 2 * b3, ?_⟩
-    norm_num; linarith
+    norm_num at h ⊢; linarith
 
 /-! ### Section 2: `Poly12` Algebra & Exact Evaluation Homomorphisms -/
 
@@ -616,27 +569,14 @@ lemma matchesUpTo_pEvalPosPoly12 {B : ℕ} (hB : B ≤ 96) (l : Poly12)
 
 private lemma constantCoeff_E60_nonneg (D : E12) (hD : D.allNonneg = true) :
     (E60 D.a1 D.a2 D.a3 D.a4 D.a5 D.a6 D.a10 D.a12 D.a15 D.a20 D.a30 D.a60).constantCoeff = 1 := by
-  unfold E12.allNonneg at hD
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hD
+  unfold E12.allNonneg at hD; simp only [Bool.and_eq_true, decide_eq_true_eq] at hD
   rcases hD with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h10⟩, h12⟩, h15⟩, h20⟩, h30⟩, h60⟩
   rw [← Int.toNat_of_nonneg h1, ← Int.toNat_of_nonneg h2, ← Int.toNat_of_nonneg h3,
       ← Int.toNat_of_nonneg h4, ← Int.toNat_of_nonneg h5, ← Int.toNat_of_nonneg h6,
       ← Int.toNat_of_nonneg h10, ← Int.toNat_of_nonneg h12, ← Int.toNat_of_nonneg h15,
       ← Int.toNat_of_nonneg h20, ← Int.toNat_of_nonneg h30, ← Int.toNat_of_nonneg h60,
       E60_eq_eulerProdPow_nonneg]
-  simp only [map_mul, map_pow,
-    constantCoeff_eulerProdPow ℤ (by decide : (1 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (2 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (3 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (4 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (5 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (6 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (10 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (12 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (15 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (20 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (30 : ℕ) ≠ 0),
-    constantCoeff_eulerProdPow ℤ (by decide : (60 : ℕ) ≠ 0), one_pow, mul_one]
+  simp [constantCoeff_eulerProdPow]
 
 /-- **Sparse Denominator-Clearing Certificate Lemma (`Γ₀(60)`, `B ≤ 96`)**. -/
 theorem matchesUpTo_of_clear_pos60 {B : ℕ} (hB : B ≤ 96) (D : E12) (l : Poly12) (q : List ℤ)

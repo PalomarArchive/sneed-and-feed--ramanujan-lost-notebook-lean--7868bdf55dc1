@@ -41,31 +41,22 @@ theorem agrees_zero_iff {M : ℕ} {L : List ℤ} {f : ℤ⟦X⟧} (hf : Agrees M
 
 theorem agrees_le_of_lt {B : ℕ} {L : List ℤ} {f : ℤ⟦X⟧} (hf : Agrees (B + 1) L f)
     (hL : L.take (B + 1) = List.replicate (B + 1) 0) :
-    ∀ i ≤ B, f.coeff i = 0 := by
-  intro i hi
+    ∀ i ≤ B, f.coeff i = 0 := fun i hi ↦ by
   have hi' : i < B + 1 := Nat.lt_succ_of_le hi
   rw [← hf i hi']
   have h1 : (L.take (B + 1)).getD i 0 = L.getD i 0 := by
     simp [List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hi']
-  rw [← h1, hL]
-  simp [List.getD_eq_getElem?_getD, hi']
+  rw [← h1, hL]; simp [List.getD_eq_getElem?_getD, hi']
 
 private lemma getD_of_mem_range {M : ℕ} (g : ℕ → ℤ) {i : ℕ} (hi : i < M) :
     ((List.range M).map g).getD i 0 = g i := by
   simp [List.getD_eq_getElem?_getD, hi]
 
 def tZero (M : ℕ) : List ℤ := (List.range M).map (fun _ ↦ 0)
-
 def tOne (M : ℕ) : List ℤ := (List.range M).map (fun i ↦ if i = 0 then 1 else 0)
-
-def tAdd (M : ℕ) (A B : List ℤ) : List ℤ :=
-  (List.range M).map (fun i ↦ A.getD i 0 + B.getD i 0)
-
-def tSub (M : ℕ) (A B : List ℤ) : List ℤ :=
-  (List.range M).map (fun i ↦ A.getD i 0 - B.getD i 0)
-
-def tScale (M : ℕ) (c : ℤ) (A : List ℤ) : List ℤ :=
-  (List.range M).map (fun i ↦ c * A.getD i 0)
+def tAdd (M : ℕ) (A B : List ℤ) : List ℤ := (List.range M).map (fun i ↦ A.getD i 0 + B.getD i 0)
+def tSub (M : ℕ) (A B : List ℤ) : List ℤ := (List.range M).map (fun i ↦ A.getD i 0 - B.getD i 0)
+def tScale (M : ℕ) (c : ℤ) (A : List ℤ) : List ℤ := (List.range M).map (fun i ↦ c * A.getD i 0)
 
 /-- Sum of `g j` for `j ∈ [0, n)` via tail-safe fold. -/
 def sumRange (n : ℕ) (g : ℕ → ℤ) : ℤ :=
@@ -75,9 +66,7 @@ private lemma foldl_add_eq (l : List ℕ) (g : ℕ → ℤ) (init : ℤ) :
     l.foldl (fun acc j ↦ acc + g j) init = init + (l.map g).sum := by
   induction l generalizing init with
   | nil => simp
-  | cons a l ih =>
-    simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]
-    ring
+  | cons a l ih => simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; ring
 
 private lemma sumRange_eq_finset_sum (n : ℕ) (g : ℕ → ℤ) :
     sumRange n g = ∑ j ∈ Finset.range n, g j := by
@@ -85,8 +74,7 @@ private lemma sumRange_eq_finset_sum (n : ℕ) (g : ℕ → ℤ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton,
-      Finset.sum_range_succ, ih]
+    simp [List.range_succ, Finset.sum_range_succ, ih]
 
 def tMul (M : ℕ) (A B : List ℤ) : List ℤ :=
   (List.range M).map (fun i ↦ sumRange (i + 1) (fun j ↦ A.getD j 0 * B.getD (i - j) 0))
@@ -114,41 +102,30 @@ def tDiv (M : ℕ) (C A : List ℤ) : List ℤ := tDivAux C A M
 
 /-! ### Section 2: Soundness Lemmas for `Agrees` -/
 
-theorem agrees_zero (M : ℕ) : Agrees M (tZero M) 0 := by
-  intro i hi; simp [tZero]
+theorem agrees_zero (M : ℕ) : Agrees M (tZero M) 0 := fun _ _ ↦ by simp [tZero]
 
-theorem agrees_one (M : ℕ) : Agrees M (tOne M) 1 := by
-  intro i hi
+theorem agrees_one (M : ℕ) : Agrees M (tOne M) 1 := fun _ hi ↦ by
   rw [tOne, getD_of_mem_range _ hi, PowerSeries.coeff_one]
 
 theorem agrees_add {M : ℕ} {A B : List ℤ} {f g : ℤ⟦X⟧}
-    (hf : Agrees M A f) (hg : Agrees M B g) :
-    Agrees M (tAdd M A B) (f + g) := by
-  intro i hi
+    (hf : Agrees M A f) (hg : Agrees M B g) : Agrees M (tAdd M A B) (f + g) := fun i hi ↦ by
   rw [tAdd, getD_of_mem_range _ hi, map_add, hf i hi, hg i hi]
 
 theorem agrees_sub {M : ℕ} {A B : List ℤ} {f g : ℤ⟦X⟧}
-    (hf : Agrees M A f) (hg : Agrees M B g) :
-    Agrees M (tSub M A B) (f - g) := by
-  intro i hi
+    (hf : Agrees M A f) (hg : Agrees M B g) : Agrees M (tSub M A B) (f - g) := fun i hi ↦ by
   rw [tSub, getD_of_mem_range _ hi, map_sub, hf i hi, hg i hi]
 
 theorem agrees_scale {M : ℕ} {c : ℤ} {A : List ℤ} {f : ℤ⟦X⟧}
-    (hf : Agrees M A f) :
-    Agrees M (tScale M c A) (PowerSeries.C c * f) := by
-  intro i hi
+    (hf : Agrees M A f) : Agrees M (tScale M c A) (PowerSeries.C c * f) := fun i hi ↦ by
   rw [tScale, getD_of_mem_range _ hi, PowerSeries.coeff_C_mul, hf i hi]
 
 theorem agrees_mul {M : ℕ} {A B : List ℤ} {f g : ℤ⟦X⟧}
-    (hf : Agrees M A f) (hg : Agrees M B g) :
-    Agrees M (tMul M A B) (f * g) := by
-  intro i hi
+    (hf : Agrees M A f) (hg : Agrees M B g) : Agrees M (tMul M A B) (f * g) := fun i hi ↦ by
   rw [tMul, getD_of_mem_range _ hi, sumRange_eq_finset_sum, PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b ↦ f.coeff a * g.coeff b)]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
-  have hj' : j < M := lt_of_le_of_lt (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hi
-  have hij : i - j < M := lt_of_le_of_lt (Nat.sub_le i j) hi
-  rw [hf j hj', hg (i - j) hij]
+  rw [Finset.mem_range] at hj
+  rw [hf j (by omega), hg (i - j) (by omega)]
 
 theorem agrees_pow {M : ℕ} {A : List ℤ} {f : ℤ⟦X⟧} (hf : Agrees M A f) (k : ℕ) :
     Agrees M (tPow M A k) (f ^ k) := by
@@ -157,35 +134,25 @@ theorem agrees_pow {M : ℕ} {A : List ℤ} {f : ℤ⟦X⟧} (hf : Agrees M A f)
   | succ k ih =>
     cases k with
     | zero => simpa [tPow] using hf
-    | succ k' =>
-      change Agrees M (tMul M (tPow M A (k' + 1)) A) (f ^ (k' + 1 + 1))
-      rw [pow_succ]
-      exact agrees_mul ih hf
+    | succ k' => rw [pow_succ]; exact agrees_mul ih hf
 
 theorem agrees_shift {M v : ℕ} {A : List ℤ} {f : ℤ⟦X⟧} (hf : Agrees M A f) :
-    Agrees M (tShift M v A) ((X : ℤ⟦X⟧) ^ v * f) := by
-  intro i hi
+    Agrees M (tShift M v A) ((X : ℤ⟦X⟧) ^ v * f) := fun i hi ↦ by
   rw [tShift, getD_of_mem_range _ hi, PowerSeries.coeff_X_pow_mul']
   split_ifs with h
-  · exact hf (i - v) (lt_of_le_of_lt (Nat.sub_le i v) hi)
+  · exact hf (i - v) (by omega)
   · rfl
 
 theorem agrees_expand {M d : ℕ} (hd : d ≠ 0) {A : List ℤ} {f : ℤ⟦X⟧} (hf : Agrees M A f) :
-    Agrees M (tExpand M d A) (f.expand d hd) := by
-  intro i hi
+    Agrees M (tExpand M d A) (f.expand d hd) := fun i hi ↦ by
   rw [tExpand, getD_of_mem_range _ hi]
   by_cases hdiv : d ∣ i
-  · have hmod : i % d = 0 := Nat.mod_eq_zero_of_dvd hdiv
-    rw [ite_eq_left hmod]
-    obtain ⟨k, rfl⟩ := hdiv
-    have hkd : d * k / d = k := Nat.mul_div_cancel_left k (Nat.pos_of_ne_zero hd)
-    rw [hkd, PowerSeries.coeff_expand_mul]
-    have hkM : k < M := by
-      have hd1 : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr hd
-      nlinarith
-    exact hf k hkM
-  · have hmod : i % d ≠ 0 := fun h ↦ hdiv (Nat.dvd_of_mod_eq_zero h)
-    rw [ite_eq_right hmod, PowerSeries.coeff_expand_of_not_dvd d hd f hdiv]
+  · obtain ⟨k, rfl⟩ := hdiv
+    rw [ite_eq_left (Nat.mul_mod_right d k), Nat.mul_div_cancel_left k (Nat.pos_of_ne_zero hd),
+      PowerSeries.coeff_expand_mul]
+    exact hf k (by nlinarith [Nat.pos_of_ne_zero hd])
+  · rw [ite_eq_right (fun h ↦ hdiv (Nat.dvd_of_mod_eq_zero h)),
+      PowerSeries.coeff_expand_of_not_dvd d hd f hdiv]
 
 /-- Verification-based division soundness: if `LA` agrees with `a` (`a.coeff 0 = 1`),
 `LC` agrees with `c = a * b`, and `tMul M LA LB = LC.take M` (or matches `LC` entrywise),
@@ -194,26 +161,22 @@ theorem agrees_of_mul_eq {M : ℕ} {LA LB LC : List ℤ} {a b c : ℤ⟦X⟧}
     (ha : Agrees M LA a) (hc : Agrees M LC c)
     (h0 : a.coeff 0 = 1) (hmul : a * b = c)
     (hcheck : tMul M LA LB = LC) :
-    Agrees M LB b := by
-  have hchk : ∀ i < M, (tMul M LA LB).getD i 0 = LC.getD i 0 := fun i _ ↦ by rw [hcheck]
-  intro i
+    Agrees M LB b := fun i ↦ by
   induction i using Nat.strong_induction_on with
   | ind i ih =>
     intro hi
-    have h1 := hchk i hi
+    have h1 : (tMul M LA LB).getD i 0 = LC.getD i 0 := by rw [hcheck]
     rw [tMul, getD_of_mem_range _ hi, sumRange_eq_finset_sum, hc i hi, ← hmul,
-      PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun x y ↦ a.coeff x * b.coeff y)] at h1
-    rw [Finset.sum_range_succ', Finset.sum_range_succ'] at h1
-    have h0L : LA.getD 0 0 = 1 := (ha 0 (Nat.zero_lt_of_lt hi)).trans h0
+      PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun x y ↦ a.coeff x * b.coeff y),
+      Finset.sum_range_succ', Finset.sum_range_succ'] at h1
+    have h0L : LA.getD 0 0 = 1 := (ha 0 (by omega)).trans h0
     simp only [Nat.sub_zero, h0L, h0, one_mul] at h1
     have htail : ∑ j ∈ Finset.range i, LA.getD (j + 1) 0 * LB.getD (i - (j + 1)) 0 =
-        ∑ j ∈ Finset.range i, a.coeff (j + 1) * b.coeff (i - (j + 1)) := by
-      refine Finset.sum_congr rfl fun j hj ↦ ?_
-      have hj_lt : j < i := Finset.mem_range.mp hj
-      rw [ha (j + 1) (lt_of_le_of_lt (Nat.succ_le_of_lt hj_lt) hi),
-        ih (i - (j + 1)) (by omega) (by omega)]
-    rw [htail] at h1
-    linarith
+        ∑ j ∈ Finset.range i, a.coeff (j + 1) * b.coeff (i - (j + 1)) :=
+      Finset.sum_congr rfl fun j hj ↦ by
+        rw [Finset.mem_range] at hj
+        rw [ha (j + 1) (by omega), ih (i - (j + 1)) (by omega) (by omega)]
+    rw [htail] at h1; linarith
 
 /-! ### Section 3: Computable `theta1D` and Pre-Verified Base Series up to Degree `65` -/
 
@@ -228,51 +191,31 @@ def tTheta1DBounded (M K : ℕ) (Q : ℤ → ℕ) (s : ℤ → ℤ) : List ℤ :
 
 theorem agrees_theta1D_bounded {M K : ℕ} {Q : ℤ → ℕ} (hQ : ∀ m : ℤ, m.natAbs ≤ Q m + 1)
     (hK : ∀ m : ℤ, Q m < M → m.natAbs ≤ K) (s : ℤ → ℤ) :
-    Agrees M (tTheta1DBounded M K Q s) (theta1D Q s) := by
-  intro i hi
+    Agrees M (tTheta1DBounded M K Q s) (theta1D Q s) := fun i hi ↦ by
   rw [tTheta1DBounded, getD_of_mem_range _ hi, tTheta1DBoundedCoeff, sumRange_eq_finset_sum,
     sumRange_eq_finset_sum, coeff_theta1D_eq_finsum hQ]
   let f : ℤ → ℤ := fun m ↦ if Q m = i then s m else 0
-  have hsub : Function.support f ⊆ ↑(Finset.Icc (-(K : ℤ)) (K : ℤ)) := by
-    intro m hm
+  have hsub : Function.support f ⊆ ↑(Finset.Icc (-(K : ℤ)) (K : ℤ)) := fun m hm ↦ by
     simp only [Function.mem_support, ne_eq, f] at hm
-    have hQm : Q m = i := by by_contra hne; exact hm (ite_eq_right hne)
-    have hle := hK m (hQm ▸ hi)
+    have hle := hK m ((by by_contra hne; exact hm (ite_eq_right hne) : Q m = i) ▸ hi)
     simp only [Finset.coe_Icc, Set.mem_Icc]; omega
   rw [finsum_eq_sum_of_support_subset _ hsub]
-  change (∑ k ∈ Finset.range (K + 1), f (k : ℤ)) +
-      (∑ k ∈ Finset.range K, f (-((k + 1 : ℕ) : ℤ))) =
-    ∑ m ∈ Finset.Icc (-(K : ℤ)) (K : ℤ), f m
-  have hdisj : Disjoint
-      ((Finset.range (K + 1)).image (fun k : ℕ ↦ (k : ℤ)))
-      ((Finset.range K).image (fun k : ℕ ↦ -((k + 1 : ℕ) : ℤ))) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hx1
-    obtain ⟨b, _, hb⟩ := Finset.mem_image.mp hx2
-    omega
-  have hunion :
-      (Finset.range (K + 1)).image (fun k : ℕ ↦ (k : ℤ)) ∪
+  have hdisj : Disjoint ((Finset.range (K + 1)).image (fun k : ℕ ↦ (k : ℤ)))
+      ((Finset.range K).image (fun k : ℕ ↦ -((k + 1 : ℕ) : ℤ))) :=
+    Finset.disjoint_left.mpr fun _ hx1 hx2 ↦ by
+      rcases Finset.mem_image.mp hx1 with ⟨_, _, rfl⟩
+      rcases Finset.mem_image.mp hx2 with ⟨_, _, hb⟩; omega
+  have hunion : (Finset.range (K + 1)).image (fun k : ℕ ↦ (k : ℤ)) ∪
       (Finset.range K).image (fun k : ℕ ↦ -((k + 1 : ℕ) : ℤ)) =
       Finset.Icc (-(K : ℤ)) (K : ℤ) := by
-    ext m
-    simp only [Finset.mem_union, Finset.mem_image, Finset.mem_range, Finset.mem_Icc]
-    constructor
-    · rintro (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) <;> omega
-    · intro ⟨hm1, hm2⟩
-      rcases le_or_gt 0 m with h0 | h0
-      · left; exact ⟨m.toNat, by omega, by omega⟩
-      · right; exact ⟨(-m - 1).toNat, by omega, by omega⟩
-  rw [← hunion, Finset.sum_union hdisj]
-  congr 1
-  · exact (Finset.sum_image (f := f) (g := fun k : ℕ ↦ (k : ℤ))
-      (fun a _ b _ h ↦ Int.ofNat.inj h)).symm
-  · exact (Finset.sum_image (f := f) (g := fun k : ℕ ↦ -((k + 1 : ℕ) : ℤ))
-      (fun a _ b _ h ↦ by dsimp only at h; omega)).symm
-
-private lemma agrees_of_list_eq {M : ℕ} {L₁ L₂ : List ℤ} {f : ℤ⟦X⟧}
-    (h1 : Agrees M L₁ f) (heq : L₂ = L₁) :
-    Agrees M L₂ f := heq ▸ h1
+    ext m; simp only [Finset.mem_union, Finset.mem_image, Finset.mem_range, Finset.mem_Icc]
+    refine ⟨by rintro (⟨k, _, rfl⟩ | ⟨k, _, rfl⟩) <;> omega, fun ⟨_, _⟩ ↦ ?_⟩
+    rcases le_or_gt 0 m with _ | _
+    · exact Or.inl ⟨m.toNat, by omega, by omega⟩
+    · exact Or.inr ⟨(-m - 1).toNat, by omega, by omega⟩
+  rw [← hunion, Finset.sum_union hdisj,
+    Finset.sum_image (g := fun k : ℕ ↦ (k : ℤ)) (fun _ _ _ _ h ↦ Int.ofNat.inj h),
+    Finset.sum_image (g := fun k : ℕ ↦ -((k + 1 : ℕ) : ℤ)) (fun _ _ _ _ h ↦ by dsimp only at h; omega)]
 
 /-- Pre-verified literal 65-term truncations of `eulerProd ℤ`, `theta1D qA sAlt`, `theta1D qB sAlt`,
 `(eulerProdUnit ℤ)⁻¹`, `rogersG ℤ`, and `rogersH ℤ`. -/
@@ -310,63 +253,52 @@ def tRogersH65 : List ℤ :=
    364, 401, 448, 493, 551, 604, 673, 739, 820, 899, 997, 1091, 1207, 1321, 1457, 1593,
    1756, 1916, 2108, 2301, 2525]
 
-theorem agrees_tEuler65 : Agrees 65 tEuler65 (eulerProd ℤ) := by
-  rw [eulerProd_eq_theta1D]
-  refine agrees_of_list_eq (agrees_theta1D_bounded (M := 65) (K := 7) bound_qPent ?_ sAlt) (by decide)
-  intro m hm
-  have h := two_mul_qPent m
-  rcases le_or_gt 0 m with h0 | h0
-  · have : (m.natAbs : ℤ) = m := Int.natAbs_of_nonneg h0
-    by_contra hgt; have : 8 ≤ m := by omega
-    nlinarith
-  · have : (m.natAbs : ℤ) = -m := Int.ofNat_natAbs_of_nonpos h0.le
-    by_contra hgt; have : m ≤ -8 := by omega
-    nlinarith
+private lemma agrees_theta1D_quad {L : List ℤ} {Q : ℤ → ℕ} (K : ℕ) {a b : ℤ}
+    (hQ : ∀ m : ℤ, m.natAbs ≤ Q m + 1)
+    (h2Q : ∀ m : ℤ, 2 * (Q m : ℤ) = m * (a * m + b))
+    (ha : 0 < a) (hK : 130 ≤ (K + 1 : ℤ) * (a * (K + 1) - |b|))
+    (heq : L = tTheta1DBounded 65 K Q sAlt) : Agrees 65 L (theta1D Q sAlt) :=
+  heq ▸ agrees_theta1D_bounded hQ (fun m hm ↦ by
+    have h := h2Q m; zify; by_contra hgt
+    have h1 : (K : ℤ) + 1 ≤ |m| := by omega
+    have h2 : 2 * (Q m : ℤ) < 130 := by omega
+    have h3 : a * ((K : ℤ) + 1) ≤ a * |m| := mul_le_mul_of_nonneg_left h1 ha.le
+    have h4 : 0 < a * ((K : ℤ) + 1) - |b| := by nlinarith
+    have h5 : ((K : ℤ) + 1) * (a * ((K : ℤ) + 1) - |b|) ≤ |m| * (a * |m| - |b|) := by nlinarith
+    have h6 : |m| * (a * |m| - |b|) ≤ m * (a * m + b) := by
+      rcases le_or_gt 0 m with h0 | h0
+      · rw [abs_of_nonneg h0]; nlinarith [neg_le_abs b]
+      · rw [abs_of_neg h0]; nlinarith [le_abs_self b]
+    linarith) sAlt
 
-theorem agrees_tThetaA65 : Agrees 65 tThetaA65 (rogersG ℤ * eulerProd ℤ) := by
-  rw [rogersG_mul_eulerProd_eq_theta1D]
-  refine agrees_of_list_eq (agrees_theta1D_bounded (M := 65) (K := 6) bound_qA ?_ sAlt) (by decide)
-  intro m hm
-  have h := two_mul_qA m
-  rcases le_or_gt 0 m with h0 | h0
-  · have : (m.natAbs : ℤ) = m := Int.natAbs_of_nonneg h0
-    by_contra hgt; have : 7 ≤ m := by omega
-    nlinarith
-  · have : (m.natAbs : ℤ) = -m := Int.ofNat_natAbs_of_nonpos h0.le
-    by_contra hgt; have : m ≤ -7 := by omega
-    nlinarith
+theorem agrees_tEuler65 : Agrees 65 tEuler65 (eulerProd ℤ) :=
+  eulerProd_eq_theta1D.symm ▸
+    agrees_theta1D_quad 7 bound_qPent two_mul_qPent (by decide) (by decide) (by decide)
 
-theorem agrees_tThetaB65 : Agrees 65 tThetaB65 (rogersH ℤ * eulerProd ℤ) := by
-  rw [rogersH_mul_eulerProd_eq_theta1D]
-  refine agrees_of_list_eq (agrees_theta1D_bounded (M := 65) (K := 6) bound_qB ?_ sAlt) (by decide)
-  intro m hm
-  have h := two_mul_qB m
-  rcases le_or_gt 0 m with h0 | h0
-  · have : (m.natAbs : ℤ) = m := Int.natAbs_of_nonneg h0
-    by_contra hgt; have : 7 ≤ m := by omega
-    nlinarith
-  · have : (m.natAbs : ℤ) = -m := Int.ofNat_natAbs_of_nonpos h0.le
-    by_contra hgt; have : m ≤ -7 := by omega
-    nlinarith
+theorem agrees_tThetaA65 : Agrees 65 tThetaA65 (rogersG ℤ * eulerProd ℤ) :=
+  rogersG_mul_eulerProd_eq_theta1D.symm ▸
+    agrees_theta1D_quad 6 bound_qA two_mul_qA (by decide) (by decide) (by decide)
+
+theorem agrees_tThetaB65 : Agrees 65 tThetaB65 (rogersH ℤ * eulerProd ℤ) :=
+  rogersH_mul_eulerProd_eq_theta1D.symm ▸
+    agrees_theta1D_quad 6 bound_qB two_mul_qB (by decide) (by decide) (by decide)
+
+private lemma coeff_zero_eulerProd : (eulerProd ℤ).coeff 0 = 1 := by
+  rw [PowerSeries.coeff_zero_eq_constantCoeff, constantCoeff_eulerProd]
 
 theorem agrees_tEulerInv65 :
-    Agrees 65 tEulerInv65 (((eulerProdUnit ℤ one_ne_zero)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) := by
-  refine agrees_of_mul_eq (LA := tEuler65) (LB := tEulerInv65) (LC := tOne 65)
-    agrees_tEuler65 (agrees_one 65) ?_ ?_ (by decide +kernel)
-  · rw [PowerSeries.coeff_zero_eq_constantCoeff, constantCoeff_eulerProd]
-  · have h : eulerProd ℤ = (eulerProdUnit ℤ one_ne_zero : ℤ⟦X⟧) := by
-      simp [coe_eulerProdUnit, eulerProdPow_one]
-    rw [h, Units.mul_inv]
+    Agrees 65 tEulerInv65 (((eulerProdUnit ℤ one_ne_zero)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) :=
+  agrees_of_mul_eq agrees_tEuler65 (agrees_one 65) coeff_zero_eulerProd
+    (by rw [show eulerProd ℤ = (eulerProdUnit ℤ one_ne_zero : ℤ⟦X⟧) by
+      simp [coe_eulerProdUnit, eulerProdPow_one], Units.mul_inv]) (by decide +kernel)
 
-theorem agrees_tRogersG65 : Agrees 65 tRogersG65 (rogersG ℤ) := by
-  refine agrees_of_mul_eq (LA := tEuler65) (LB := tRogersG65) (LC := tThetaA65)
-    agrees_tEuler65 agrees_tThetaA65 ?_ (mul_comm _ _) (by decide +kernel)
-  rw [PowerSeries.coeff_zero_eq_constantCoeff, constantCoeff_eulerProd]
+theorem agrees_tRogersG65 : Agrees 65 tRogersG65 (rogersG ℤ) :=
+  agrees_of_mul_eq agrees_tEuler65 agrees_tThetaA65 coeff_zero_eulerProd (mul_comm _ _)
+    (by decide +kernel)
 
-theorem agrees_tRogersH65 : Agrees 65 tRogersH65 (rogersH ℤ) := by
-  refine agrees_of_mul_eq (LA := tEuler65) (LB := tRogersH65) (LC := tThetaB65)
-    agrees_tEuler65 agrees_tThetaB65 ?_ (mul_comm _ _) (by decide +kernel)
-  rw [PowerSeries.coeff_zero_eq_constantCoeff, constantCoeff_eulerProd]
+theorem agrees_tRogersH65 : Agrees 65 tRogersH65 (rogersH ℤ) :=
+  agrees_of_mul_eq agrees_tEuler65 agrees_tThetaB65 coeff_zero_eulerProd (mul_comm _ _)
+    (by decide +kernel)
 
 /-! ### Section 4: Computable `etaFormalProd` and `rrU`/`rrV` Formal Series -/
 
@@ -379,30 +311,21 @@ def tEulerPowZ (M δ : ℕ) (e : ℤ) : List ℤ :=
 
 theorem agrees_tEulerPowZ {M δ : ℕ} (hM : M ≤ 65) (hδ : δ ≠ 0) (e : ℤ) :
     Agrees M (tEulerPowZ M δ e) (((eulerProdUnit ℤ hδ ^ e : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧)) := by
-  have hunit_pos : (eulerProdUnit ℤ hδ : ℤ⟦X⟧) = (eulerProd ℤ).expand δ hδ := by
+  have hpos : (eulerProdUnit ℤ hδ : ℤ⟦X⟧) = (eulerProd ℤ).expand δ hδ := by
     rw [coe_eulerProdUnit, eulerProdPow_eq_expand ℤ hδ]
-  have hunit_inv : (((eulerProdUnit ℤ hδ)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) =
-      (((eulerProdUnit ℤ one_ne_zero)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧).expand δ hδ := by
-    have hmul : (eulerProdUnit ℤ hδ : ℤ⟦X⟧) *
-        ((((eulerProdUnit ℤ one_ne_zero)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧).expand δ hδ) = 1 := by
-      rw [hunit_pos, ← map_mul]
-      have h1 : eulerProd ℤ * (((eulerProdUnit ℤ one_ne_zero)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) = 1 := by
-        have he : eulerProd ℤ = (eulerProdUnit ℤ one_ne_zero : ℤ⟦X⟧) := by
-          simp [coe_eulerProdUnit, eulerProdPow_one]
-        rw [he, Units.mul_inv]
-      rw [h1, map_one]
-    exact (Units.isUnit (eulerProdUnit ℤ hδ)).mul_left_cancel
-      (by rw [Units.mul_inv, hmul])
-  rw [tEulerPowZ]
-  split_ifs with he
+  have hinv : (((eulerProdUnit ℤ hδ)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) =
+      (((eulerProdUnit ℤ one_ne_zero)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧).expand δ hδ :=
+    (Units.isUnit (eulerProdUnit ℤ hδ)).mul_left_cancel <| by
+      rw [Units.mul_inv, hpos, ← map_mul,
+        show eulerProd ℤ = (eulerProdUnit ℤ one_ne_zero : ℤ⟦X⟧) by
+          simp [coe_eulerProdUnit, eulerProdPow_one], Units.mul_inv, map_one]
+  rw [tEulerPowZ]; split_ifs with he
   · lift e to ℕ using he
-    simp only [Int.toNat_natCast, zpow_natCast, Units.val_pow_eq_pow_val, hunit_pos]
+    simp only [Int.toNat_natCast, zpow_natCast, Units.val_pow_eq_pow_val, hpos]
     exact agrees_pow (agrees_expand hδ (agrees_tEuler65.mono hM)) e
-  · have hneg : 0 ≤ -e := by omega
-    lift -e to ℕ using hneg with n hn
-    have he' : e = -(n : ℤ) := by omega
-    rw [he', Int.toNat_natCast, zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val,
-      hunit_inv]
+  · lift -e to ℕ using (by omega) with n hn
+    rw [show e = -(n : ℤ) by omega, Int.toNat_natCast, zpow_neg, zpow_natCast, ← inv_pow,
+      Units.val_pow_eq_pow_val, hinv]
     exact agrees_pow (agrees_expand hδ (agrees_tEulerInv65.mono hM)) n
 
 /-- Computable truncation of `etaFormalProd ℤ N r` over a divisor list `ds` (with `ds = N.divisors.toList`
@@ -418,10 +341,8 @@ private lemma agrees_tEtaList_aux {M : ℕ} (hM : M ≤ 65) (ds : List ℕ) (hnd
   | nil => simpa using hacc
   | cons d ds ih =>
     simp only [List.foldl_cons, List.toFinset_cons]
-    have hd_not : d ∉ ds.toFinset := by
-      rw [List.mem_toFinset]; exact (List.nodup_cons.mp hnd).1
     have hd0 : d ≠ 0 := hpos d (List.mem_cons_self ..)
-    rw [Finset.prod_insert hd_not, dite_eq_right hd0, ← mul_assoc]
+    rw [Finset.prod_insert (by simpa using (List.nodup_cons.mp hnd).1), dite_eq_right hd0, ← mul_assoc]
     refine ih (List.nodup_cons.mp hnd).2 (fun δ hδ ↦ hpos δ (List.mem_cons_of_mem d hδ)) ?_
     split_ifs with hr
     · simpa [hr] using hacc
@@ -430,11 +351,9 @@ private lemma agrees_tEtaList_aux {M : ℕ} (hM : M ≤ 65) (ds : List ℕ) (hnd
 theorem agrees_tEtaList {M N : ℕ} (hM : M ≤ 65) {ds : List ℕ} (hnd : ds.Nodup)
     (hds : ds.toFinset = N.divisors) (r : ℕ → ℤ) :
     Agrees M (tEtaList M ds r) (etaFormalProd ℤ N r) := by
-  have hpos : ∀ δ ∈ ds, δ ≠ 0 := fun δ hδ ↦ by
-    have hmem : δ ∈ N.divisors := hds ▸ List.mem_toFinset.mpr hδ
-    exact (Nat.pos_of_mem_divisors hmem).ne'
-  have h := agrees_tEtaList_aux hM ds hnd hpos r (agrees_one M)
-  simpa [tEtaList, etaFormalProd, hds] using h
+  simpa [tEtaList, etaFormalProd, hds] using
+    agrees_tEtaList_aux hM ds hnd (fun δ hδ ↦
+      (Nat.pos_of_mem_divisors (hds ▸ List.mem_toFinset.mpr hδ)).ne') r (agrees_one M)
 
 /-- Formal `U_{a,b}(X) = G(X^a) G(X^b) + X^{(a+b)/5} H(X^a) H(X^b)` in `ℤ⟦X⟧`. -/
 noncomputable def formalU (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) : ℤ⟦X⟧ :=

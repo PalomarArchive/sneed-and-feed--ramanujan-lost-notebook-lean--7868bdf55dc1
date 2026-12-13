@@ -210,37 +210,14 @@ theorem jTheta_dissect {m : ℕ} (hm : 0 < m) {s : ℤ} (hs : s ^ 2 = 1) (a : �
     omega
   have hsign_split : ∀ (k : ℕ) (r : ℤ),
       zSignPow (-s) (k : ℤ) * zSignPow (-(-((-s) ^ m))) r =
-        zSignPow (-s) ((m : ℤ) * r + (k : ℤ)) := by
-    intro k r
-    rw [neg_neg, add_comm, zSignPow_add hns]
-    congr 1
-    -- Show zSignPow ((-s)^m) r = zSignPow (-s) (m * r)
-    have hpow : ∀ n : ℕ, (-s) ^ n = if (n : ℤ) % 2 = 0 then 1 else -s := by
-      intro n
-      rcases Nat.even_or_odd n with ⟨t, rfl⟩ | ⟨t, rfl⟩
-      · rw [ite_eq_left (by omega), show t + t = 2 * t by ring, pow_mul, hns, one_pow]
-      · rw [ite_eq_right (by omega), pow_succ, pow_mul, hns, one_pow, one_mul]
-    rw [hpow m]
-    unfold zSignPow
-    by_cases hm2 : (m : ℤ) % 2 = 0
-    · rw [ite_eq_left hm2]
-      have hmr : ((m : ℤ) * r) % 2 = 0 := by
-        obtain ⟨t, ht⟩ : ∃ t : ℤ, (m : ℤ) = 2 * t := Int.dvd_of_emod_eq_zero hm2
-        rw [ht, show 2 * t * r = 2 * (t * r) by ring]; omega
-      rw [ite_eq_left hmr]
-      split_ifs <;> simp
-    · rw [ite_eq_right hm2]
-      have hiff : ((m : ℤ) * r) % 2 = 0 ↔ r % 2 = 0 := by
-        have hm1 : (m : ℤ) % 2 = 1 := by omega
-        constructor <;> intro h
-        · by_contra hr
-          have hr1 : r % 2 = 1 := by omega
-          have : ((m : ℤ) * r) % 2 = 1 := by rw [Int.mul_emod, hm1, hr1]; decide
-          omega
-        · rw [Int.mul_emod, hm1, h]; decide
-      by_cases hr : r % 2 = 0
-      · rw [ite_eq_left hr, ite_eq_left (hiff.mpr hr)]
-      · rw [ite_eq_right hr, ite_eq_right (fun hc ↦ hr (hiff.mp hc))]
+        zSignPow (-s) ((m : ℤ) * r + (k : ℤ)) := fun k r ↦ by
+    rw [neg_neg, add_comm, zSignPow_add hns]; congr 1
+    rcases Nat.even_or_odd m with ⟨t, rfl⟩ | ⟨t, rfl⟩
+    · rw [show t + t = 2 * t by ring, pow_mul, hns, one_pow, zSignPow_one_base,
+        show ((2 * t : ℕ) : ℤ) * r = 2 * ((t : ℤ) * r) by push_cast; ring, zSignPow_two_mul]
+    · rw [pow_succ, pow_mul, hns, one_pow, one_mul,
+        show ((2 * t + 1 : ℕ) : ℤ) * r = 2 * ((t : ℤ) * r) + r by push_cast; ring,
+        zSignPow_add hns, zSignPow_two_mul, one_mul]
   ext d
   obtain ⟨B, C, hBC⟩ := quad_exp_ge_linear hQ a
   set L : ℕ := d.natAbs + C + m + 2
@@ -269,42 +246,30 @@ theorem jTheta_dissect {m : ℕ} (hm : 0 < m) {s : ℤ} (hs : s ^ 2 = 1) (a : �
             ((m : ℤ) * (m : ℤ) * Q) hQ').coeff d =
       ∑ k ∈ Finset.range m, ∑ r ∈ Finset.Icc (-(L : ℤ)) (L : ℤ),
         (zSignPow (-s) ((m : ℤ) * r + (k : ℤ)) * qPow (jExp Q a ((m : ℤ) * r + (k : ℤ)))).coeff d := by
-    have hcoeff_sum : ∀ (S : Finset ℕ) (f : ℕ → LSQ), (∑ i ∈ S, f i).coeff d = ∑ i ∈ S, (f i).coeff d := by
-      intro S f
-      induction S using Finset.cons_induction with
-      | empty => simp
-      | cons x S hx ih => rw [Finset.sum_cons, Finset.sum_cons, HahnSeries.coeff_add, ih]
-    rw [hcoeff_sum]
+    rw [HahnSeries.coeff_sum]
     refine Finset.sum_congr rfl fun k hk ↦ ?_
     have hk_lt : k < m := Finset.mem_range.mp hk
+    have hterm : ∀ r : ℤ, zSignPow (-s) (k : ℤ) * qPow (Q * ((k : ℤ) * ((k : ℤ) - 1) / 2) + a * (k : ℤ)) *
+        (zSignPow (- -(-s) ^ m) r * qPow (jExp ((m : ℤ) * (m : ℤ) * Q)
+          (Q * ((m : ℤ) * ((m : ℤ) - 1) / 2) + (m : ℤ) * a + (m : ℤ) * (k : ℤ) * Q) r)) =
+        zSignPow (-s) ((m : ℤ) * r + (k : ℤ)) * qPow (jExp Q a ((m : ℤ) * r + (k : ℤ))) := fun r ↦ by
+      calc _ = (zSignPow (-s) (k : ℤ) * zSignPow (- -(-s) ^ m) r) *
+            (qPow (Q * ((k : ℤ) * ((k : ℤ) - 1) / 2) + a * (k : ℤ)) *
+              qPow (jExp ((m : ℤ) * (m : ℤ) * Q)
+                (Q * ((m : ℤ) * ((m : ℤ) - 1) / 2) + (m : ℤ) * a + (m : ℤ) * (k : ℤ) * Q) r)) := by ring
+        _ = _ := by rw [hsign_split k r, qPow_mul_qPow, hexp_split k r]
     unfold jTheta
-    rw [← lsSum_mul_left]
-    rw [coeff_lsSum_eq_Icc (isSummableLS_mul_left _ (isSummableLS_jTheta _ _ hQ')) (M := L) fun r hr ↦ by
-      have hterm : zSignPow (-s) (k : ℤ) * qPow (Q * ((k : ℤ) * ((k : ℤ) - 1) / 2) + a * (k : ℤ)) *
-          (zSignPow (- -(-s) ^ m) r * qPow (jExp ((m : ℤ) * (m : ℤ) * Q)
-            (Q * ((m : ℤ) * ((m : ℤ) - 1) / 2) + (m : ℤ) * a + (m : ℤ) * (k : ℤ) * Q) r)) =
-          zSignPow (-s) ((m : ℤ) * r + (k : ℤ)) * qPow (jExp Q a ((m : ℤ) * r + (k : ℤ))) := by
-        calc _ = (zSignPow (-s) (k : ℤ) * zSignPow (- -(-s) ^ m) r) *
-              (qPow (Q * ((k : ℤ) * ((k : ℤ) - 1) / 2) + a * (k : ℤ)) *
-                qPow (jExp ((m : ℤ) * (m : ℤ) * Q)
-                  (Q * ((m : ℤ) * ((m : ℤ) - 1) / 2) + (m : ℤ) * a + (m : ℤ) * (k : ℤ) * Q) r)) := by ring
-          _ = _ := by rw [hsign_split k r, qPow_mul_qPow, hexp_split k r]
-      have hna : d.natAbs + C + 1 < ((m : ℤ) * r + (k : ℤ)).natAbs := by
-        have h1 : (L : ℤ) + 1 ≤ (r.natAbs : ℤ) := by omega
-        have h2 : (L : ℤ) + 1 ≤ (m : ℤ) * (r.natAbs : ℤ) := by nlinarith
-        have h3 : (m : ℤ) * (r.natAbs : ℤ) = (((m : ℤ) * r).natAbs : ℤ) := by
-          rw [Int.natAbs_mul]; simp
-        omega
-      have hne : jExp Q a ((m : ℤ) * r + (k : ℤ)) ≠ d := by
-        have := (hBC ((m : ℤ) * r + (k : ℤ))).2 d (by omega); unfold jExp; omega
-      rw [hterm, coeff_zSignPow_mul, coeff_qPow, ite_eq_right hne, mul_zero]]
-    refine Finset.sum_congr rfl fun r _ ↦ ?_
-    congr 1
-    calc _ = (zSignPow (-s) (k : ℤ) * zSignPow (- -(-s) ^ m) r) *
-          (qPow (Q * ((k : ℤ) * ((k : ℤ) - 1) / 2) + a * (k : ℤ)) *
-            qPow (jExp ((m : ℤ) * (m : ℤ) * Q)
-              (Q * ((m : ℤ) * ((m : ℤ) - 1) / 2) + (m : ℤ) * a + (m : ℤ) * (k : ℤ) * Q) r)) := by ring
-      _ = _ := by rw [hsign_split k r, qPow_mul_qPow, hexp_split k r]
+    rw [← lsSum_mul_left,
+      coeff_lsSum_eq_Icc (isSummableLS_mul_left _ (isSummableLS_jTheta _ _ hQ')) (M := L) fun r hr ↦ by
+        have hna : d.natAbs + C + 1 < ((m : ℤ) * r + (k : ℤ)).natAbs := by
+          have h1 : (L : ℤ) + 1 ≤ (r.natAbs : ℤ) := by omega
+          have h2 : (L : ℤ) + 1 ≤ (m : ℤ) * (r.natAbs : ℤ) := by nlinarith
+          have h3 : (m : ℤ) * (r.natAbs : ℤ) = (((m : ℤ) * r).natAbs : ℤ) := by rw [Int.natAbs_mul]; simp
+          omega
+        have hne : jExp Q a ((m : ℤ) * r + (k : ℤ)) ≠ d := by
+          have := (hBC ((m : ℤ) * r + (k : ℤ))).2 d (by omega); unfold jExp; omega
+        rw [hterm r, coeff_zSignPow_mul, coeff_qPow, ite_eq_right hne, mul_zero]]
+    exact Finset.sum_congr rfl fun r _ ↦ by rw [hterm r]
   rw [hLHS, hRHS, ← Finset.sum_product']
   symm
   refine Finset.sum_nbij' (fun p : ℕ × ℤ ↦ (m : ℤ) * p.2 + (p.1 : ℤ))
@@ -703,127 +668,73 @@ theorem jTheta_split_n {n : ℕ} (hn : 0 < n) {s : ℤ} (hs : s ^ 2 = 1) (a : �
     have hr0N : 0 < rN := by omega
     have hrQN : rN < QN := by omega
     rw [hnQN, htoNatQ, ← hrN]
-    rcases hs_cases with rfl | rfl
-    · rw [jTheta_one_eq_toLSQ_fTheta hr0N hrQN]
-      have hprod_eq : ∏ k ∈ Finset.range n,
-          jTheta 1 ((rN : ℤ) + (k : ℤ) * (QN : ℤ)) ((n : ℤ) * (QN : ℤ)) (by positivity) =
-          toLSQ (∏ k ∈ Finset.range n,
-            fTheta (-((X : ℤ⟦X⟧) ^ (rN + k * QN))) (-((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN))))) := by
-        rw [map_prod]
-        refine Finset.prod_congr rfl fun k hk ↦ ?_
-        have hklt : k < n := Finset.mem_range.mp hk
-        simpa only [Nat.cast_add, Nat.cast_mul] using
-          jTheta_one_eq_toLSQ_fTheta (a := rN + k * QN) (Q := n * QN) (by omega) (by nlinarith)
-      rw [hprod_eq, ← map_pow, ← map_mul, ← map_mul]
-      congr 1
-      have hf_prod :
-          (∏ k ∈ Finset.range n,
-            fTheta (-((X : ℤ⟦X⟧) ^ (rN + k * QN))) (-((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN))))) =
-          (∏ k ∈ Finset.range n, qPochhammerInf ((X : ℤ⟦X⟧) ^ (rN + k * QN)) (X ^ (n * QN))) *
-          (∏ k ∈ Finset.range n, qPochhammerInf ((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN))) (X ^ (n * QN))) *
-          (eulerProdPow ℤ (n * QN)) ^ n := by
-        rw [show (eulerProdPow ℤ (n * QN)) ^ n =
-          ∏ _ ∈ Finset.range n, eulerProdPow ℤ (n * QN) by simp,
-          ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-        refine Finset.prod_congr rfl fun k hk ↦ ?_
-        have hklt : k < n := Finset.mem_range.mp hk
-        unfold fTheta eulerProdPow
-        have hadd : (-((X : ℤ⟦X⟧) ^ (rN + k * QN))) * (-((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) =
-            (X : ℤ⟦X⟧) ^ (n * QN) := by
-          rw [neg_mul_neg, ← pow_add, Nat.add_sub_cancel' (by nlinarith)]
-        rw [hadd, neg_neg, neg_neg]
-      have hms1 : ∏ k ∈ Finset.range n, qPochhammerInf ((X : ℤ⟦X⟧) ^ (rN + k * QN)) (X ^ (n * QN)) =
-          qPochhammerInf ((X : ℤ⟦X⟧) ^ rN) (X ^ QN) := by
-        rw [qPochhammerInf_multisection hqQ (by omega : n ≠ 0)]
-        refine Finset.prod_congr rfl fun k _ ↦ ?_
-        rw [← pow_mul, ← pow_mul, ← pow_add, mul_comm QN n, mul_comm QN k]
-      have hms2 : ∏ k ∈ Finset.range n, qPochhammerInf ((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN))) (X ^ (n * QN)) =
-          qPochhammerInf ((X : ℤ⟦X⟧) ^ (QN - rN)) (X ^ QN) := by
-        rw [qPochhammerInf_multisection hqQ (by omega : n ≠ 0)]
-        refine Finset.prod_nbij' (fun k ↦ n - 1 - k) (fun j ↦ n - 1 - j) ?_ ?_ ?_ ?_ ?_
-        · intro k hk; simp only [Finset.mem_range] at hk ⊢; omega
-        · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
-        · intro k hk; simp only [Finset.mem_range] at hk; omega
-        · intro j hj; simp only [Finset.mem_range] at hj; omega
-        · intro k hk
-          simp only [Finset.mem_range] at hk
-          rw [← pow_mul, ← pow_mul, ← pow_add, mul_comm QN n]
-          have hpow : n * QN - (rN + k * QN) = QN - rN + QN * (n - 1 - k) := by
-            have h1 : QN - rN + rN = QN := Nat.sub_add_cancel (le_of_lt hrQN)
-            have h2 : n - 1 - k + k + 1 = n := by omega
-            have : (QN - rN) + QN * (n - 1 - k) + (rN + k * QN) = n * QN := by
-              calc (QN - rN) + QN * (n - 1 - k) + (rN + k * QN)
-                  = (QN - rN + rN) + ((n - 1 - k) + k) * QN := by ring
-                _ = QN + ((n - 1 - k) + k) * QN := by rw [h1]
-                _ = (n - 1 - k + k + 1) * QN := by ring
-                _ = n * QN := by rw [h2]
-            omega
-          rw [hpow]
-      rw [hf_prod, hms1, hms2]
+    let sg : ℤ⟦X⟧ := if s = 1 then -1 else 1
+    have hsg2 : sg * sg = 1 := by rcases hs_cases with rfl | rfl <;> simp [sg]
+    have hj_eq : ∀ {a' Q' : ℕ} (ha' : 0 < a') (haQ' : a' < Q'),
+        jTheta s (a' : ℤ) (Q' : ℤ) (by omega) =
+          toLSQ (fTheta (sg * (X : ℤ⟦X⟧) ^ a') (sg * (X : ℤ⟦X⟧) ^ (Q' - a'))) := by
+      intro a' Q' ha' haQ'
+      rcases hs_cases with rfl | rfl
+      · simpa [sg] using jTheta_one_eq_toLSQ_fTheta ha' haQ'
+      · simpa [sg] using jTheta_neg_one_eq_toLSQ_fTheta ha' haQ'
+    have hprod_eq : ∏ k ∈ Finset.range n,
+        jTheta s ((rN : ℤ) + (k : ℤ) * (QN : ℤ)) ((n : ℤ) * (QN : ℤ)) (by positivity) =
+        toLSQ (∏ k ∈ Finset.range n,
+          fTheta (sg * (X : ℤ⟦X⟧) ^ (rN + k * QN)) (sg * (X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) := by
+      rw [map_prod]
+      refine Finset.prod_congr rfl fun k hk ↦ ?_
+      have hklt : k < n := Finset.mem_range.mp hk
+      simpa only [Nat.cast_add, Nat.cast_mul] using
+        hj_eq (a' := rN + k * QN) (Q' := n * QN) (by omega) (by nlinarith)
+    rw [hj_eq hr0N hrQN, hprod_eq, ← map_pow, ← map_mul, ← map_mul]
+    congr 1
+    have hf_prod :
+        (∏ k ∈ Finset.range n,
+          fTheta (sg * (X : ℤ⟦X⟧) ^ (rN + k * QN)) (sg * (X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) =
+        (∏ k ∈ Finset.range n, qPochhammerInf (-(sg * (X : ℤ⟦X⟧) ^ (rN + k * QN))) (X ^ (n * QN))) *
+        (∏ k ∈ Finset.range n, qPochhammerInf (-(sg * (X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) (X ^ (n * QN))) *
+        (eulerProdPow ℤ (n * QN)) ^ n := by
+      rw [show (eulerProdPow ℤ (n * QN)) ^ n = ∏ _ ∈ Finset.range n, eulerProdPow ℤ (n * QN) by simp,
+        ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun k hk ↦ ?_
+      have hklt : k < n := Finset.mem_range.mp hk
       unfold fTheta eulerProdPow
-      have hadd : (-((X : ℤ⟦X⟧) ^ rN)) * (-((X : ℤ⟦X⟧) ^ (QN - rN))) = (X : ℤ⟦X⟧) ^ QN := by
-        rw [neg_mul_neg, ← pow_add, Nat.add_sub_cancel' (le_of_lt hrQN)]
-      rw [hadd, neg_neg, neg_neg]; ring
-    · rw [jTheta_neg_one_eq_toLSQ_fTheta hr0N hrQN]
-      have hprod_eq : ∏ k ∈ Finset.range n,
-          jTheta (-1) ((rN : ℤ) + (k : ℤ) * (QN : ℤ)) ((n : ℤ) * (QN : ℤ)) (by positivity) =
-          toLSQ (∏ k ∈ Finset.range n,
-            fTheta ((X : ℤ⟦X⟧) ^ (rN + k * QN)) ((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) := by
-        rw [map_prod]
-        refine Finset.prod_congr rfl fun k hk ↦ ?_
-        have hklt : k < n := Finset.mem_range.mp hk
-        simpa only [Nat.cast_add, Nat.cast_mul] using
-          jTheta_neg_one_eq_toLSQ_fTheta (a := rN + k * QN) (Q := n * QN) (by omega) (by nlinarith)
-      rw [hprod_eq, ← map_pow, ← map_mul, ← map_mul]
-      congr 1
-      have hf_prod :
-          (∏ k ∈ Finset.range n,
-            fTheta ((X : ℤ⟦X⟧) ^ (rN + k * QN)) ((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) =
-          (∏ k ∈ Finset.range n, qPochhammerInf (-((X : ℤ⟦X⟧) ^ (rN + k * QN))) (X ^ (n * QN))) *
-          (∏ k ∈ Finset.range n, qPochhammerInf (-((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) (X ^ (n * QN))) *
-          (eulerProdPow ℤ (n * QN)) ^ n := by
-        rw [show (eulerProdPow ℤ (n * QN)) ^ n =
-          ∏ _ ∈ Finset.range n, eulerProdPow ℤ (n * QN) by simp,
-          ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-        refine Finset.prod_congr rfl fun k hk ↦ ?_
-        have hklt : k < n := Finset.mem_range.mp hk
-        unfold fTheta eulerProdPow
-        have hadd : (X : ℤ⟦X⟧) ^ (rN + k * QN) * (X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)) =
-            (X : ℤ⟦X⟧) ^ (n * QN) := by
-          rw [← pow_add, Nat.add_sub_cancel' (by nlinarith)]
-        rw [hadd]
-      have hms1 : ∏ k ∈ Finset.range n, qPochhammerInf (-((X : ℤ⟦X⟧) ^ (rN + k * QN))) (X ^ (n * QN)) =
-          qPochhammerInf (-((X : ℤ⟦X⟧) ^ rN)) (X ^ QN) := by
-        rw [qPochhammerInf_multisection hqQ (by omega : n ≠ 0)]
-        refine Finset.prod_congr rfl fun k _ ↦ ?_
-        rw [← pow_mul, ← pow_mul, neg_mul, ← pow_add, mul_comm QN n, mul_comm QN k]
-      have hms2 : ∏ k ∈ Finset.range n, qPochhammerInf (-((X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) (X ^ (n * QN)) =
-          qPochhammerInf (-((X : ℤ⟦X⟧) ^ (QN - rN))) (X ^ QN) := by
-        rw [qPochhammerInf_multisection hqQ (by omega : n ≠ 0)]
-        refine Finset.prod_nbij' (fun k ↦ n - 1 - k) (fun j ↦ n - 1 - j) ?_ ?_ ?_ ?_ ?_
-        · intro k hk; simp only [Finset.mem_range] at hk ⊢; omega
-        · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
-        · intro k hk; simp only [Finset.mem_range] at hk; omega
-        · intro j hj; simp only [Finset.mem_range] at hj; omega
-        · intro k hk
-          simp only [Finset.mem_range] at hk
-          rw [← pow_mul, ← pow_mul, neg_mul, ← pow_add, mul_comm QN n]
-          have hpow : n * QN - (rN + k * QN) = QN - rN + QN * (n - 1 - k) := by
-            have h1 : QN - rN + rN = QN := Nat.sub_add_cancel (le_of_lt hrQN)
-            have h2 : n - 1 - k + k + 1 = n := by omega
-            have : (QN - rN) + QN * (n - 1 - k) + (rN + k * QN) = n * QN := by
-              calc (QN - rN) + QN * (n - 1 - k) + (rN + k * QN)
-                  = (QN - rN + rN) + ((n - 1 - k) + k) * QN := by ring
-                _ = QN + ((n - 1 - k) + k) * QN := by rw [h1]
-                _ = (n - 1 - k + k + 1) * QN := by ring
-                _ = n * QN := by rw [h2]
-            omega
-          rw [hpow]
-      rw [hf_prod, hms1, hms2]
-      unfold fTheta eulerProdPow
-      have hadd : (X : ℤ⟦X⟧) ^ rN * (X : ℤ⟦X⟧) ^ (QN - rN) = (X : ℤ⟦X⟧) ^ QN := by
-        rw [← pow_add, Nat.add_sub_cancel' (le_of_lt hrQN)]
-      rw [hadd]; ring
+      have hadd : (sg * (X : ℤ⟦X⟧) ^ (rN + k * QN)) * (sg * (X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN))) =
+          (X : ℤ⟦X⟧) ^ (n * QN) := by
+        calc _ = (sg * sg) * ((X : ℤ⟦X⟧) ^ (rN + k * QN) * (X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN))) := by ring
+          _ = (X : ℤ⟦X⟧) ^ (n * QN) := by rw [hsg2, one_mul, ← pow_add, Nat.add_sub_cancel' (by nlinarith)]
+      rw [hadd]
+    have hms1 : ∏ k ∈ Finset.range n, qPochhammerInf (-(sg * (X : ℤ⟦X⟧) ^ (rN + k * QN))) (X ^ (n * QN)) =
+        qPochhammerInf (-(sg * (X : ℤ⟦X⟧) ^ rN)) (X ^ QN) := by
+      rw [qPochhammerInf_multisection hqQ (by omega : n ≠ 0)]
+      refine Finset.prod_congr rfl fun k _ ↦ ?_
+      rw [← pow_mul, ← pow_mul, mul_comm QN n, mul_comm QN k, neg_mul, mul_assoc, ← pow_add]
+    have hms2 : ∏ k ∈ Finset.range n, qPochhammerInf (-(sg * (X : ℤ⟦X⟧) ^ (n * QN - (rN + k * QN)))) (X ^ (n * QN)) =
+        qPochhammerInf (-(sg * (X : ℤ⟦X⟧) ^ (QN - rN))) (X ^ QN) := by
+      rw [qPochhammerInf_multisection hqQ (by omega : n ≠ 0)]
+      refine Finset.prod_nbij' (fun k ↦ n - 1 - k) (fun j ↦ n - 1 - j)
+        (fun k hk ↦ by simp only [Finset.mem_range] at hk ⊢; omega)
+        (fun j hj ↦ by simp only [Finset.mem_range] at hj ⊢; omega)
+        (fun k hk ↦ by simp only [Finset.mem_range] at hk; omega)
+        (fun j hj ↦ by simp only [Finset.mem_range] at hj; omega)
+        fun k hk ↦ ?_
+      simp only [Finset.mem_range] at hk
+      rw [← pow_mul, ← pow_mul, mul_comm QN n, neg_mul, mul_assoc, ← pow_add]
+      have hpow : n * QN - (rN + k * QN) = QN - rN + QN * (n - 1 - k) := by
+        have h1 : QN - rN + rN = QN := Nat.sub_add_cancel (le_of_lt hrQN)
+        have h2 : n - 1 - k + k + 1 = n := by omega
+        have : (QN - rN) + QN * (n - 1 - k) + (rN + k * QN) = n * QN := by
+          calc _ = (QN - rN + rN) + ((n - 1 - k) + k) * QN := by ring
+            _ = (n - 1 - k + k + 1) * QN := by rw [h1]; ring
+            _ = n * QN := by rw [h2]
+        omega
+      rw [hpow]
+    rw [hf_prod, hms1, hms2]
+    unfold fTheta eulerProdPow
+    have hadd : (sg * (X : ℤ⟦X⟧) ^ rN) * (sg * (X : ℤ⟦X⟧) ^ (QN - rN)) = (X : ℤ⟦X⟧) ^ QN := by
+      calc _ = (sg * sg) * ((X : ℤ⟦X⟧) ^ rN * (X : ℤ⟦X⟧) ^ (QN - rN)) := by ring
+        _ = (X : ℤ⟦X⟧) ^ QN := by rw [hsg2, one_mul, ← pow_add, Nat.add_sub_cancel' (le_of_lt hrQN)]
+    rw [hadd]; ring
 
 lemma jTheta_split2 {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     (toLSQ (eulerProdPow ℤ (2 * Q).toNat)) ^ 2 * jTheta s a Q hQ =
@@ -932,11 +843,57 @@ private lemma quintuple_sgn_odd {s : ℤ} (m n : ℤ) (hpar : (m + n) % 2 ≠ 0)
   · rw [ite_eq_left hm, ite_eq_right (by omega), one_mul]
   · rw [ite_eq_right hm, ite_eq_left (by omega), mul_one]
 
+private lemma quintuple_box_bij (M0 L : ℕ) (P Qp : ℤ × ℤ → Prop) [DecidablePred P] [DecidablePred Qp]
+    (φ ψ : ℤ × ℤ → ℤ × ℤ) (E1 E2 : ℤ × ℤ → Prop) [DecidablePred E1] [DecidablePred E2]
+    (f g : ℤ × ℤ → ℚ)
+    (hbd1 : ∀ p, E1 p → p.1.natAbs ≤ M0 ∧ p.2.natAbs ≤ M0)
+    (hML : M0 ≤ L)
+    (hφ_mem : ∀ p, p.1.natAbs ≤ M0 → p.2.natAbs ≤ M0 → P p → (φ p).1.natAbs ≤ L ∧ (φ p).2.natAbs ≤ L ∧ Qp (φ p))
+    (hψ_P : ∀ q, Qp q → P (ψ q))
+    (hφψ : ∀ q, Qp q → φ (ψ q) = q)
+    (hψφ : ∀ p, P p → ψ (φ p) = p)
+    (hE : ∀ p, P p → (E1 p ↔ E2 (φ p)))
+    (hfg : ∀ p, P p → E1 p → f p = g (φ p)) :
+    ∑ p ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter P, (if E1 p then f p else 0) =
+    ∑ q ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter Qp, (if E2 q then g q else 0) := by
+  let Box := Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)
+  let S := (Finset.Icc (-(M0 : ℤ)) (M0 : ℤ) ×ˢ Finset.Icc (-(M0 : ℤ)) (M0 : ℤ)).filter P
+  have hsub1 : S ⊆ Box.filter P := fun p hp ↦ by
+    simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢; exact ⟨⟨by omega, by omega⟩, hp.2⟩
+  have hsub2 : S.image φ ⊆ Box.filter Qp := fun q hq ↦ by
+    rcases Finset.mem_image.mp hq with ⟨p, hp, rfl⟩
+    simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+    have ⟨h1, h2, h3⟩ := hφ_mem p (by omega) (by omega) hp.2
+    exact ⟨⟨by omega, by omega⟩, h3⟩
+  rw [← Finset.sum_subset hsub1 (fun p hp hnot ↦ by
+    by_cases he : E1 p
+    · exfalso; have ⟨h1, h2⟩ := hbd1 p he
+      simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp hnot
+      exact hnot ⟨⟨by omega, by omega⟩, hp.2⟩
+    · rw [ite_eq_right he]),
+    ← Finset.sum_subset hsub2 (fun q hq hnot ↦ by
+    by_cases he : E2 q
+    · exfalso
+      simp only [Box, Finset.mem_filter] at hq
+      have hpP := hψ_P q hq.2
+      have hE1 : E1 (ψ q) := (hE (ψ q) hpP).mpr (by rw [hφψ q hq.2]; exact he)
+      have ⟨h1, h2⟩ := hbd1 (ψ q) hE1
+      exact hnot (Finset.mem_image.mpr ⟨ψ q, by
+        simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]; exact ⟨⟨by omega, by omega⟩, hpP⟩,
+        hφψ q hq.2⟩)
+    · rw [ite_eq_right he]),
+    Finset.sum_image (fun p1 hp1 p2 hp2 h ↦ by
+      have := congrArg ψ h
+      rw [hψφ p1 (Finset.mem_filter.mp hp1).2, hψφ p2 (Finset.mem_filter.mp hp2).2] at this; exact this)]
+  refine Finset.sum_congr rfl fun p hp ↦ ?_
+  have hpP := (Finset.mem_filter.mp hp).2
+  by_cases hcond : E1 p
+  · rw [ite_eq_left hcond, ite_eq_left ((hE p hpP).mp hcond), hfg p hpP hcond]
+  · rw [ite_eq_right hcond, ite_eq_right (fun hc ↦ hcond ((hE p hpP).mpr hc))]
+
 private lemma quintuple_part1 {s : ℤ} (hsq : (s : ℚ) * (s : ℚ) = 1) (a Q d : ℤ) (M0 L : ℕ)
     (hML : 4 * M0 + 4 ≤ L)
     (hbd1 : ∀ p : ℤ × ℤ, jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d →
-      p.1.natAbs ≤ M0 ∧ p.2.natAbs ≤ M0)
-    (hbdR : ∀ p : ℤ × ℤ, jExp (3 * Q) Q p.1 + jExp Q (2 * a) p.2 = d →
       p.1.natAbs ≤ M0 ∧ p.2.natAbs ≤ M0) :
     ∑ p ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter
         (fun p ↦ (p.1 + p.2) % 2 = 0),
@@ -948,87 +905,34 @@ private lemma quintuple_part1 {s : ℤ} (hsq : (s : ℚ) * (s : ℚ) = 1) (a Q d
       (if jExp (3 * Q) Q q.1 + jExp Q (2 * a) q.2 = d then
         (if q.1 % 2 = 0 then (1 : ℚ) else (-1 : ℚ)) * (if q.2 % 2 = 0 then (1 : ℚ) else (-1 : ℚ))
       else 0) := by
-  let Box := Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)
-  let S := (Finset.Icc (-(M0 : ℤ)) (M0 : ℤ) ×ˢ Finset.Icc (-(M0 : ℤ)) (M0 : ℤ)).filter
-    (fun p ↦ (p.1 + p.2) % 2 = 0)
-  let φ : ℤ × ℤ → ℤ × ℤ := fun p ↦ ((p.1 - p.2) / 2, (p.1 + 3 * p.2) / 2)
-  have hsub1 : S ⊆ Box.filter (fun p ↦ (p.1 + p.2) % 2 = 0) := by
-    intro p hp; simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢; omega
-  have hsub2 : S.image φ ⊆ Box.filter (fun p ↦ (p.1 + p.2) % 2 = 0) := by
-    intro q hq; rcases Finset.mem_image.mp hq with ⟨p, hp, rfl⟩
-    simp only [S, Box, φ, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢; omega
-  rw [← Finset.sum_subset hsub1 (fun p hp hnot ↦ by
-    by_cases he : jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d
-    · exfalso; have ⟨h1, h2⟩ := hbd1 p he
-      simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp hnot
-      exact hnot ⟨⟨by omega, by omega⟩, hp.2⟩
-    · rw [ite_eq_right he])]
-  rw [← Finset.sum_subset hsub2 (fun q hq hnot ↦ by
-    by_cases he : jExp (3 * Q) Q q.1 + jExp Q (2 * a) q.2 = d
-    · exfalso; have ⟨h1, h2⟩ := hbdR q he
-      simp only [Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hq
-      have hp_mem : ((3 * q.1 + q.2) / 2, (q.2 - q.1) / 2) ∈ S := by
-        have hexp' : jExp Q a ((3 * q.1 + q.2) / 2) + jExp (3 * Q) (Q + 3 * a) ((q.2 - q.1) / 2) = d := by
-          rw [← he]; unfold jExp
-          have e1 := two_mul_div_two_mul_pred ((3 * q.1 + q.2) / 2)
-          have e2 := two_mul_div_two_mul_pred ((q.2 - q.1) / 2)
-          have e3 := two_mul_div_two_mul_pred q.1
-          have e4 := two_mul_div_two_mul_pred q.2
-          have hm : 2 * ((3 * q.1 + q.2) / 2) = 3 * q.1 + q.2 := by omega
-          have hn : 2 * ((q.2 - q.1) / 2) = q.2 - q.1 := by omega
-          have : 8 * (Q * (((3 * q.1 + q.2) / 2) * ((3 * q.1 + q.2) / 2 - 1) / 2) + a * ((3 * q.1 + q.2) / 2) +
-              (3 * Q * (((q.2 - q.1) / 2) * ((q.2 - q.1) / 2 - 1) / 2) + (Q + 3 * a) * ((q.2 - q.1) / 2))) =
-              8 * (3 * Q * (q.1 * (q.1 - 1) / 2) + Q * q.1 + (Q * (q.2 * (q.2 - 1) / 2) + 2 * a * q.2)) := by
-            linear_combination 4 * Q * e1 + 12 * Q * e2 - 12 * Q * e3 - 4 * Q * e4 +
-              Q * (2 * ((3 * q.1 + q.2) / 2) + 3 * q.1 + q.2 - 2) * hm +
-              3 * Q * (2 * ((q.2 - q.1) / 2) + q.2 - q.1 - 2) * hn +
-              4 * a * hm + (4 * Q + 12 * a) * hn
-          omega
-        have ⟨hb1, hb2⟩ := hbd1 ((3 * q.1 + q.2) / 2, (q.2 - q.1) / 2) hexp'
-        simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]; omega
-      apply hnot
-      refine Finset.mem_image.mpr ⟨((3 * q.1 + q.2) / 2, (q.2 - q.1) / 2), hp_mem, ?_⟩
-      ext <;> dsimp only [φ] <;> omega
-    · rw [ite_eq_right he])]
-  rw [Finset.sum_image (fun p1 hp1 p2 hp2 h ↦ by
-    simp only [S] at hp1 hp2
-    have h1 := (Finset.mem_filter.mp hp1).2
-    have h2 := (Finset.mem_filter.mp hp2).2
-    simp only [φ, Prod.mk.injEq] at h
-    ext <;> omega)]
-  refine Finset.sum_congr rfl fun p hp ↦ ?_
-  simp only [S, Finset.mem_filter] at hp
-  have hexp : jExp (3 * Q) Q (φ p).1 + jExp Q (2 * a) (φ p).2 =
-      jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 := by
-    unfold jExp; dsimp only [φ]
-    have e1 := two_mul_div_two_mul_pred ((p.1 - p.2) / 2)
-    have e2 := two_mul_div_two_mul_pred ((p.1 + 3 * p.2) / 2)
-    have e3 := two_mul_div_two_mul_pred p.1
-    have e4 := two_mul_div_two_mul_pred p.2
-    have hu : 2 * ((p.1 - p.2) / 2) = p.1 - p.2 := by omega
-    have hv : 2 * ((p.1 + 3 * p.2) / 2) = p.1 + 3 * p.2 := by omega
-    have : 8 * (3 * Q * (((p.1 - p.2) / 2) * ((p.1 - p.2) / 2 - 1) / 2) + Q * ((p.1 - p.2) / 2) +
-        (Q * (((p.1 + 3 * p.2) / 2) * ((p.1 + 3 * p.2) / 2 - 1) / 2) + 2 * a * ((p.1 + 3 * p.2) / 2))) =
-        8 * (Q * (p.1 * (p.1 - 1) / 2) + a * p.1 + (3 * Q * (p.2 * (p.2 - 1) / 2) + (Q + 3 * a) * p.2)) := by
-      linear_combination 12 * Q * e1 + 4 * Q * e2 - 4 * Q * e3 - 12 * Q * e4 +
-        3 * Q * (2 * ((p.1 - p.2) / 2) + p.1 - p.2 - 2) * hu +
-        Q * (2 * ((p.1 + 3 * p.2) / 2) + p.1 + 3 * p.2 - 2) * hv +
-        4 * Q * hu + 8 * a * hv
-    omega
-  rw [hexp]
-  by_cases hcond : jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d
-  · rw [ite_eq_left hcond, ite_eq_left hcond, quintuple_sgn_even hsq p.1 p.2 hp.2]
-    have hpar' : ((φ p).1 + (φ p).2) % 2 = 0 := by dsimp only [φ]; omega
-    by_cases h1 : (φ p).1 % 2 = 0
+  refine quintuple_box_bij M0 L _ _ (fun p ↦ ((p.1 - p.2) / 2, (p.1 + 3 * p.2) / 2))
+    (fun q ↦ ((3 * q.1 + q.2) / 2, (q.2 - q.1) / 2)) _ _ _ _ hbd1 (by omega)
+    (fun p h1 h2 hp ↦ ⟨by omega, by omega, by omega⟩) (fun q hq ↦ by omega)
+    (fun q hq ↦ by ext <;> dsimp only <;> omega) (fun p hp ↦ by ext <;> dsimp only <;> omega)
+    (fun p hp ↦ ?_) (fun p hp _ ↦ ?_)
+  · have hexp : jExp (3 * Q) Q ((p.1 - p.2) / 2) + jExp Q (2 * a) ((p.1 + 3 * p.2) / 2) =
+        jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 := by
+      unfold jExp
+      have hu : 2 * ((p.1 - p.2) / 2) = p.1 - p.2 := by omega
+      have hv : 2 * ((p.1 + 3 * p.2) / 2) = p.1 + 3 * p.2 := by omega
+      have : 8 * (3 * Q * (((p.1 - p.2) / 2) * ((p.1 - p.2) / 2 - 1) / 2) + Q * ((p.1 - p.2) / 2) +
+          (Q * (((p.1 + 3 * p.2) / 2) * ((p.1 + 3 * p.2) / 2 - 1) / 2) + 2 * a * ((p.1 + 3 * p.2) / 2))) =
+          8 * (Q * (p.1 * (p.1 - 1) / 2) + a * p.1 + (3 * Q * (p.2 * (p.2 - 1) / 2) + (Q + 3 * a) * p.2)) := by
+        linear_combination 12 * Q * two_mul_div_two_mul_pred ((p.1 - p.2) / 2) +
+          4 * Q * two_mul_div_two_mul_pred ((p.1 + 3 * p.2) / 2) -
+          4 * Q * two_mul_div_two_mul_pred p.1 - 12 * Q * two_mul_div_two_mul_pred p.2 +
+          3 * Q * (2 * ((p.1 - p.2) / 2) + p.1 - p.2 - 2) * hu +
+          Q * (2 * ((p.1 + 3 * p.2) / 2) + p.1 + 3 * p.2 - 2) * hv + 4 * Q * hu + 8 * a * hv
+      omega
+    rw [hexp]
+  · rw [quintuple_sgn_even hsq p.1 p.2 hp]
+    by_cases h1 : ((p.1 - p.2) / 2) % 2 = 0
     · rw [ite_eq_left h1, ite_eq_left (by omega), one_mul]
     · rw [ite_eq_right h1, ite_eq_right (by omega)]; norm_num
-  · rw [ite_eq_right hcond, ite_eq_right hcond]
 
 private lemma quintuple_part2 {s : ℤ} (hsq : (s : ℚ) * (s : ℚ) = 1) (a Q d : ℤ) (M0 L : ℕ)
     (hML : 4 * M0 + 4 ≤ L)
     (hbd2 : ∀ p : ℤ × ℤ, jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 = d - a →
-      p.1.natAbs ≤ M0 ∧ p.2.natAbs ≤ M0)
-    (hbdR : ∀ p : ℤ × ℤ, jExp (3 * Q) Q p.1 + jExp Q (2 * a) p.2 = d →
       p.1.natAbs ≤ M0 ∧ p.2.natAbs ≤ M0) :
     ∑ p ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter
         (fun p ↦ ¬ (p.1 + p.2) % 2 = 0),
@@ -1040,91 +944,41 @@ private lemma quintuple_part2 {s : ℤ} (hsq : (s : ℚ) * (s : ℚ) = 1) (a Q d
       (if jExp (3 * Q) Q q.1 + jExp Q (2 * a) q.2 = d then
         (if q.1 % 2 = 0 then (1 : ℚ) else (-1 : ℚ)) * (if q.2 % 2 = 0 then (1 : ℚ) else (-1 : ℚ))
       else 0) := by
-  let Box := Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)
-  let S := (Finset.Icc (-(M0 : ℤ)) (M0 : ℤ) ×ˢ Finset.Icc (-(M0 : ℤ)) (M0 : ℤ)).filter
-    (fun p ↦ ¬ (p.1 + p.2) % 2 = 0)
-  let φ : ℤ × ℤ → ℤ × ℤ := fun p ↦ ((p.2 - p.1 + 1) / 2, (p.1 + 3 * p.2 + 1) / 2)
-  have hsub1 : S ⊆ Box.filter (fun p ↦ ¬ (p.1 + p.2) % 2 = 0) := by
-    intro p hp; simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢; omega
-  have hsub2 : S.image φ ⊆ Box.filter (fun p ↦ ¬ (p.1 + p.2) % 2 = 0) := by
-    intro q hq; rcases Finset.mem_image.mp hq with ⟨p, hp, rfl⟩
-    simp only [S, Box, φ, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢; omega
-  rw [← Finset.sum_subset hsub1 (fun p hp hnot ↦ by
-    by_cases he : jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 = d - a
-    · exfalso; have ⟨h1, h2⟩ := hbd2 p he
-      simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp hnot
-      exact hnot ⟨⟨by omega, by omega⟩, hp.2⟩
-    · rw [ite_eq_right he, mul_zero])]
-  rw [← Finset.sum_subset hsub2 (fun q hq hnot ↦ by
-    by_cases he : jExp (3 * Q) Q q.1 + jExp Q (2 * a) q.2 = d
-    · exfalso; have ⟨h1, h2⟩ := hbdR q he
-      simp only [Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hq
-      have hp_mem : ((q.2 - 3 * q.1 + 1) / 2, (q.1 + q.2 - 1) / 2) ∈ S := by
-        have hexp' : jExp Q a ((q.2 - 3 * q.1 + 1) / 2) +
-            jExp (3 * Q) (2 * Q + 3 * a) ((q.1 + q.2 - 1) / 2) = d - a := by
-          rw [← he]; unfold jExp
-          have e1 := two_mul_div_two_mul_pred ((q.2 - 3 * q.1 + 1) / 2)
-          have e2 := two_mul_div_two_mul_pred ((q.1 + q.2 - 1) / 2)
-          have e3 := two_mul_div_two_mul_pred q.1
-          have e4 := two_mul_div_two_mul_pred q.2
-          have hm : 2 * ((q.2 - 3 * q.1 + 1) / 2) = q.2 - 3 * q.1 + 1 := by omega
-          have hn : 2 * ((q.1 + q.2 - 1) / 2) = q.1 + q.2 - 1 := by omega
-          have : 8 * (Q * (((q.2 - 3 * q.1 + 1) / 2) * ((q.2 - 3 * q.1 + 1) / 2 - 1) / 2) +
-              a * ((q.2 - 3 * q.1 + 1) / 2) +
-              (3 * Q * (((q.1 + q.2 - 1) / 2) * ((q.1 + q.2 - 1) / 2 - 1) / 2) +
-                (2 * Q + 3 * a) * ((q.1 + q.2 - 1) / 2))) =
-              8 * (3 * Q * (q.1 * (q.1 - 1) / 2) + Q * q.1 + (Q * (q.2 * (q.2 - 1) / 2) + 2 * a * q.2) - a) := by
-            linear_combination 4 * Q * e1 + 12 * Q * e2 - 12 * Q * e3 - 4 * Q * e4 +
-              Q * (2 * ((q.2 - 3 * q.1 + 1) / 2) + q.2 - 3 * q.1 - 1) * hm +
-              3 * Q * (2 * ((q.1 + q.2 - 1) / 2) + q.1 + q.2 - 3) * hn +
-              4 * a * hm + (8 * Q + 12 * a) * hn
-          omega
-        have ⟨hb1, hb2⟩ := hbd2 ((q.2 - 3 * q.1 + 1) / 2, (q.1 + q.2 - 1) / 2) hexp'
-        simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]; omega
-      apply hnot
-      refine Finset.mem_image.mpr ⟨((q.2 - 3 * q.1 + 1) / 2, (q.1 + q.2 - 1) / 2), hp_mem, ?_⟩
-      ext <;> dsimp only [φ] <;> omega
-    · rw [ite_eq_right he])]
-  rw [Finset.sum_image (fun p1 hp1 p2 hp2 h ↦ by
-    simp only [S] at hp1 hp2
-    have h1 := (Finset.mem_filter.mp hp1).2
-    have h2 := (Finset.mem_filter.mp hp2).2
-    simp only [φ, Prod.mk.injEq] at h
-    ext <;> omega)]
-  refine Finset.sum_congr rfl fun p hp ↦ ?_
-  simp only [S, Finset.mem_filter] at hp
-  have hexp : jExp (3 * Q) Q (φ p).1 + jExp Q (2 * a) (φ p).2 =
-      jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 + a := by
-    unfold jExp; dsimp only [φ]
-    have e1 := two_mul_div_two_mul_pred ((p.2 - p.1 + 1) / 2)
-    have e2 := two_mul_div_two_mul_pred ((p.1 + 3 * p.2 + 1) / 2)
-    have e3 := two_mul_div_two_mul_pred p.1
-    have e4 := two_mul_div_two_mul_pred p.2
-    have hu : 2 * ((p.2 - p.1 + 1) / 2) = p.2 - p.1 + 1 := by omega
-    have hv : 2 * ((p.1 + 3 * p.2 + 1) / 2) = p.1 + 3 * p.2 + 1 := by omega
-    have : 8 * (3 * Q * (((p.2 - p.1 + 1) / 2) * ((p.2 - p.1 + 1) / 2 - 1) / 2) + Q * ((p.2 - p.1 + 1) / 2) +
-        (Q * (((p.1 + 3 * p.2 + 1) / 2) * ((p.1 + 3 * p.2 + 1) / 2 - 1) / 2) + 2 * a * ((p.1 + 3 * p.2 + 1) / 2))) =
-        8 * (Q * (p.1 * (p.1 - 1) / 2) + a * p.1 + (3 * Q * (p.2 * (p.2 - 1) / 2) + (2 * Q + 3 * a) * p.2) + a) := by
-      linear_combination 12 * Q * e1 + 4 * Q * e2 - 4 * Q * e3 - 12 * Q * e4 +
-        3 * Q * (2 * ((p.2 - p.1 + 1) / 2) + p.2 - p.1 - 1) * hu +
-        Q * (2 * ((p.1 + 3 * p.2 + 1) / 2) + p.1 + 3 * p.2 - 1) * hv +
-        4 * Q * hu + 8 * a * hv
-    omega
-  have hiff : jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 = d - a ↔
-      jExp (3 * Q) Q (φ p).1 + jExp Q (2 * a) (φ p).2 = d := by omega
-  by_cases hcond : jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 = d - a
-  · rw [ite_eq_left hcond, ite_eq_left (hiff.mp hcond), quintuple_sgn_odd p.1 p.2 hp.2]
-    have hpar' : ((φ p).1 + (φ p).2) % 2 ≠ 0 := by dsimp only [φ]; omega
-    by_cases h1 : (φ p).1 % 2 = 0
+  trans (∑ p ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter
+      (fun p ↦ ¬ (p.1 + p.2) % 2 = 0),
+    if jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 = d - a then
+      (s : ℚ) * ((if p.1 % 2 = 0 then (1 : ℚ) else (-s : ℚ)) * (if p.2 % 2 = 0 then (1 : ℚ) else (-s : ℚ)))
+    else 0)
+  · exact Finset.sum_congr rfl fun p _ ↦ by
+      by_cases h : jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 = d - a <;> simp [h]
+  refine quintuple_box_bij M0 L _ _ (fun p ↦ ((p.2 - p.1 + 1) / 2, (p.1 + 3 * p.2 + 1) / 2))
+    (fun q ↦ ((q.2 - 3 * q.1 + 1) / 2, (q.1 + q.2 - 1) / 2)) _ _ _ _ hbd2 (by omega)
+    (fun p h1 h2 hp ↦ ⟨by omega, by omega, by omega⟩) (fun q hq ↦ by omega)
+    (fun q hq ↦ by ext <;> dsimp only <;> omega) (fun p hp ↦ by ext <;> dsimp only <;> omega)
+    (fun p hp ↦ ?_) (fun p hp _ ↦ ?_)
+  · have hexp : jExp (3 * Q) Q ((p.2 - p.1 + 1) / 2) + jExp Q (2 * a) ((p.1 + 3 * p.2 + 1) / 2) =
+        jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 + a := by
+      unfold jExp
+      have hu : 2 * ((p.2 - p.1 + 1) / 2) = p.2 - p.1 + 1 := by omega
+      have hv : 2 * ((p.1 + 3 * p.2 + 1) / 2) = p.1 + 3 * p.2 + 1 := by omega
+      have : 8 * (3 * Q * (((p.2 - p.1 + 1) / 2) * ((p.2 - p.1 + 1) / 2 - 1) / 2) + Q * ((p.2 - p.1 + 1) / 2) +
+          (Q * (((p.1 + 3 * p.2 + 1) / 2) * ((p.1 + 3 * p.2 + 1) / 2 - 1) / 2) + 2 * a * ((p.1 + 3 * p.2 + 1) / 2))) =
+          8 * (Q * (p.1 * (p.1 - 1) / 2) + a * p.1 + (3 * Q * (p.2 * (p.2 - 1) / 2) + (2 * Q + 3 * a) * p.2) + a) := by
+        linear_combination 12 * Q * two_mul_div_two_mul_pred ((p.2 - p.1 + 1) / 2) +
+          4 * Q * two_mul_div_two_mul_pred ((p.1 + 3 * p.2 + 1) / 2) -
+          4 * Q * two_mul_div_two_mul_pred p.1 - 12 * Q * two_mul_div_two_mul_pred p.2 +
+          3 * Q * (2 * ((p.2 - p.1 + 1) / 2) + p.2 - p.1 - 1) * hu +
+          Q * (2 * ((p.1 + 3 * p.2 + 1) / 2) + p.1 + 3 * p.2 - 1) * hv + 4 * Q * hu + 8 * a * hv
+      omega
+    dsimp only; omega
+  · dsimp only; rw [quintuple_sgn_odd p.1 p.2 hp]
+    by_cases h1 : ((p.2 - p.1 + 1) / 2) % 2 = 0
     · rw [ite_eq_left h1, ite_eq_right (by omega), one_mul]; linarith
     · rw [ite_eq_right h1, ite_eq_left (by omega), mul_one]; linarith
-  · rw [ite_eq_right hcond, ite_eq_right (fun hc ↦ hcond (hiff.mpr hc)), mul_zero]
 
 private lemma quintuple_part3 {s : ℤ} (hsq : (s : ℚ) * (s : ℚ) = 1) (a Q d : ℤ) (M0 L : ℕ)
     (hML : 4 * M0 + 4 ≤ L)
     (hbd1 : ∀ p : ℤ × ℤ, jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d →
-      p.1.natAbs ≤ M0 ∧ p.2.natAbs ≤ M0)
-    (hbd2 : ∀ p : ℤ × ℤ, jExp Q a p.1 + jExp (3 * Q) (2 * Q + 3 * a) p.2 = d - a →
       p.1.natAbs ≤ M0 ∧ p.2.natAbs ≤ M0) :
     (∑ p ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter
         (fun p ↦ ¬ (p.1 + p.2) % 2 = 0),
@@ -1136,85 +990,42 @@ private lemma quintuple_part3 {s : ℤ} (hsq : (s : ℚ) * (s : ℚ) = 1) (a Q d
       (s : ℚ) * (if jExp Q a q.1 + jExp (3 * Q) (2 * Q + 3 * a) q.2 = d - a then
         (if q.1 % 2 = 0 then (1 : ℚ) else (-s : ℚ)) * (if q.2 % 2 = 0 then (1 : ℚ) else (-s : ℚ))
       else 0)) = 0 := by
-  let Box := Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)
-  let S := (Finset.Icc (-(M0 : ℤ)) (M0 : ℤ) ×ˢ Finset.Icc (-(M0 : ℤ)) (M0 : ℤ)).filter
-    (fun p ↦ ¬ (p.1 + p.2) % 2 = 0)
-  let ψ : ℤ × ℤ → ℤ × ℤ := fun p ↦ ((-p.1 + 3 * p.2 + 1) / 2, (p.1 + p.2 - 1) / 2)
-  have hsub1 : S ⊆ Box.filter (fun p ↦ ¬ (p.1 + p.2) % 2 = 0) := by
-    intro p hp; simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢; omega
-  have hsub2 : S.image ψ ⊆ Box.filter (fun p ↦ (p.1 + p.2) % 2 = 0) := by
-    intro q hq; rcases Finset.mem_image.mp hq with ⟨p, hp, rfl⟩
-    simp only [S, Box, ψ, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢; omega
-  rw [← Finset.sum_subset hsub1 (fun p hp hnot ↦ by
-    by_cases he : jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d
-    · exfalso; have ⟨h1, h2⟩ := hbd1 p he
-      simp only [S, Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp hnot
-      exact hnot ⟨⟨by omega, by omega⟩, hp.2⟩
-    · rw [ite_eq_right he])]
-  rw [← Finset.sum_subset hsub2 (fun q hq hnot ↦ by
-    by_cases he : jExp Q a q.1 + jExp (3 * Q) (2 * Q + 3 * a) q.2 = d - a
-    · exfalso; have ⟨h1, h2⟩ := hbd2 q he
-      simp only [Box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hq
-      have hp_mem : ((-q.1 + 3 * q.2 + 2) / 2, (q.1 + q.2) / 2) ∈ S := by
-        have hexp' : jExp Q a ((-q.1 + 3 * q.2 + 2) / 2) +
-            jExp (3 * Q) (Q + 3 * a) ((q.1 + q.2) / 2) = d := by
-          have he' : jExp Q a q.1 + jExp (3 * Q) (2 * Q + 3 * a) q.2 + a = d := by omega
-          rw [← he']; unfold jExp
-          have e1 := two_mul_div_two_mul_pred ((-q.1 + 3 * q.2 + 2) / 2)
-          have e2 := two_mul_div_two_mul_pred ((q.1 + q.2) / 2)
-          have e3 := two_mul_div_two_mul_pred q.1
-          have e4 := two_mul_div_two_mul_pred q.2
-          have hm : 2 * ((-q.1 + 3 * q.2 + 2) / 2) = -q.1 + 3 * q.2 + 2 := by omega
-          have hn : 2 * ((q.1 + q.2) / 2) = q.1 + q.2 := by omega
-          have : 8 * (Q * (((-q.1 + 3 * q.2 + 2) / 2) * ((-q.1 + 3 * q.2 + 2) / 2 - 1) / 2) +
-              a * ((-q.1 + 3 * q.2 + 2) / 2) +
-              (3 * Q * (((q.1 + q.2) / 2) * ((q.1 + q.2) / 2 - 1) / 2) + (Q + 3 * a) * ((q.1 + q.2) / 2))) =
-              8 * (Q * (q.1 * (q.1 - 1) / 2) + a * q.1 + (3 * Q * (q.2 * (q.2 - 1) / 2) + (2 * Q + 3 * a) * q.2) + a) := by
-            linear_combination 4 * Q * e1 + 12 * Q * e2 - 4 * Q * e3 - 12 * Q * e4 +
-              Q * (2 * ((-q.1 + 3 * q.2 + 2) / 2) - q.1 + 3 * q.2) * hm +
-              3 * Q * (2 * ((q.1 + q.2) / 2) + q.1 + q.2 - 2) * hn +
-              4 * a * hm + (4 * Q + 12 * a) * hn
-          omega
-        have ⟨hb1, hb2⟩ := hbd1 ((-q.1 + 3 * q.2 + 2) / 2, (q.1 + q.2) / 2) hexp'
-        simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]; omega
-      apply hnot
-      refine Finset.mem_image.mpr ⟨((-q.1 + 3 * q.2 + 2) / 2, (q.1 + q.2) / 2), hp_mem, ?_⟩
-      ext <;> dsimp only [ψ] <;> omega
-    · rw [ite_eq_right he, mul_zero])]
-  rw [Finset.sum_image (fun p1 hp1 p2 hp2 h ↦ by
-    simp only [S] at hp1 hp2
-    have h1 := (Finset.mem_filter.mp hp1).2
-    have h2 := (Finset.mem_filter.mp hp2).2
-    simp only [ψ, Prod.mk.injEq] at h
-    ext <;> omega), ← Finset.sum_add_distrib]
-  refine Finset.sum_eq_zero fun p hp ↦ ?_
-  simp only [S, Finset.mem_filter] at hp
-  have hexp : jExp Q a (ψ p).1 + jExp (3 * Q) (2 * Q + 3 * a) (ψ p).2 + a =
-      jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 := by
-    unfold jExp; dsimp only [ψ]
-    have e1 := two_mul_div_two_mul_pred ((-p.1 + 3 * p.2 + 1) / 2)
-    have e2 := two_mul_div_two_mul_pred ((p.1 + p.2 - 1) / 2)
-    have e3 := two_mul_div_two_mul_pred p.1
-    have e4 := two_mul_div_two_mul_pred p.2
-    have hu : 2 * ((-p.1 + 3 * p.2 + 1) / 2) = -p.1 + 3 * p.2 + 1 := by omega
-    have hv : 2 * ((p.1 + p.2 - 1) / 2) = p.1 + p.2 - 1 := by omega
-    have : 8 * (Q * (((-p.1 + 3 * p.2 + 1) / 2) * ((-p.1 + 3 * p.2 + 1) / 2 - 1) / 2) +
-        a * ((-p.1 + 3 * p.2 + 1) / 2) +
-        (3 * Q * (((p.1 + p.2 - 1) / 2) * ((p.1 + p.2 - 1) / 2 - 1) / 2) +
-          (2 * Q + 3 * a) * ((p.1 + p.2 - 1) / 2)) + a) =
-        8 * (Q * (p.1 * (p.1 - 1) / 2) + a * p.1 + (3 * Q * (p.2 * (p.2 - 1) / 2) + (Q + 3 * a) * p.2)) := by
-      linear_combination 4 * Q * e1 + 12 * Q * e2 - 4 * Q * e3 - 12 * Q * e4 +
-        Q * (2 * ((-p.1 + 3 * p.2 + 1) / 2) - p.1 + 3 * p.2 - 1) * hu +
-        3 * Q * (2 * ((p.1 + p.2 - 1) / 2) + p.1 + p.2 - 3) * hv +
-        4 * a * hu + (8 * Q + 12 * a) * hv
-    omega
-  have hiff : jExp Q a (ψ p).1 + jExp (3 * Q) (2 * Q + 3 * a) (ψ p).2 = d - a ↔
-      jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d := by omega
-  by_cases hcond : jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d
-  · rw [ite_eq_left hcond, ite_eq_left (hiff.mpr hcond), quintuple_sgn_odd p.1 p.2 hp.2,
-      quintuple_sgn_even hsq (ψ p).1 (ψ p).2 (by dsimp only [ψ]; omega)]
-    ring
-  · rw [ite_eq_right hcond, ite_eq_right (fun hc ↦ hcond (hiff.mp hc)), mul_zero, add_zero]
+  have heq :
+      (∑ p ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter
+          (fun p ↦ ¬ (p.1 + p.2) % 2 = 0),
+        (if jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 = d then
+          (if p.1 % 2 = 0 then (1 : ℚ) else (-s : ℚ)) * (if p.2 % 2 = 0 then (1 : ℚ) else (-s : ℚ))
+        else 0)) =
+      ∑ q ∈ (Finset.Icc (-(L : ℤ)) (L : ℤ) ×ˢ Finset.Icc (-(L : ℤ)) (L : ℤ)).filter
+          (fun p ↦ (p.1 + p.2) % 2 = 0),
+        (if jExp Q a q.1 + jExp (3 * Q) (2 * Q + 3 * a) q.2 = d - a then
+          -((s : ℚ) * ((if q.1 % 2 = 0 then (1 : ℚ) else (-s : ℚ)) * (if q.2 % 2 = 0 then (1 : ℚ) else (-s : ℚ))))
+        else 0) := by
+    refine quintuple_box_bij M0 L _ _ (fun p ↦ ((-p.1 + 3 * p.2 + 1) / 2, (p.1 + p.2 - 1) / 2))
+      (fun q ↦ ((-q.1 + 3 * q.2 + 2) / 2, (q.1 + q.2) / 2)) _ _ _ _ hbd1 (by omega)
+      (fun p h1 h2 hp ↦ ⟨by omega, by omega, by omega⟩) (fun q hq ↦ by omega)
+      (fun q hq ↦ by ext <;> dsimp only <;> omega) (fun p hp ↦ by ext <;> dsimp only <;> omega)
+      (fun p hp ↦ ?_) (fun p hp _ ↦ ?_)
+    · have hexp : jExp Q a ((-p.1 + 3 * p.2 + 1) / 2) + jExp (3 * Q) (2 * Q + 3 * a) ((p.1 + p.2 - 1) / 2) + a =
+          jExp Q a p.1 + jExp (3 * Q) (Q + 3 * a) p.2 := by
+        unfold jExp
+        have hu : 2 * ((-p.1 + 3 * p.2 + 1) / 2) = -p.1 + 3 * p.2 + 1 := by omega
+        have hv : 2 * ((p.1 + p.2 - 1) / 2) = p.1 + p.2 - 1 := by omega
+        have : 8 * (Q * (((-p.1 + 3 * p.2 + 1) / 2) * ((-p.1 + 3 * p.2 + 1) / 2 - 1) / 2) +
+            a * ((-p.1 + 3 * p.2 + 1) / 2) +
+            (3 * Q * (((p.1 + p.2 - 1) / 2) * ((p.1 + p.2 - 1) / 2 - 1) / 2) +
+              (2 * Q + 3 * a) * ((p.1 + p.2 - 1) / 2)) + a) =
+            8 * (Q * (p.1 * (p.1 - 1) / 2) + a * p.1 + (3 * Q * (p.2 * (p.2 - 1) / 2) + (Q + 3 * a) * p.2)) := by
+          linear_combination 4 * Q * two_mul_div_two_mul_pred ((-p.1 + 3 * p.2 + 1) / 2) +
+            12 * Q * two_mul_div_two_mul_pred ((p.1 + p.2 - 1) / 2) -
+            4 * Q * two_mul_div_two_mul_pred p.1 - 12 * Q * two_mul_div_two_mul_pred p.2 +
+            Q * (2 * ((-p.1 + 3 * p.2 + 1) / 2) - p.1 + 3 * p.2 - 1) * hu +
+            3 * Q * (2 * ((p.1 + p.2 - 1) / 2) + p.1 + p.2 - 3) * hv + 4 * a * hu + (8 * Q + 12 * a) * hv
+        omega
+      dsimp only; omega
+    · dsimp only; rw [quintuple_sgn_odd p.1 p.2 hp, quintuple_sgn_even hsq _ _ (by omega)]; ring
+  rw [heq, ← Finset.sum_add_distrib]
+  exact Finset.sum_eq_zero fun q _ ↦ by split_ifs <;> ring
 
 /-- **Quintuple Product Identity for `jTheta`** (Hickerson 1988, Theorem 1.0 / HM (1.4a)):
 for `s² = 1`, `a : ℤ`, `Q > 0`:
@@ -1268,9 +1079,9 @@ theorem quintuple_product_jTheta {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} 
   rw [← Finset.sum_filter_add_sum_filter_not Box (fun p ↦ (p.1 + p.2) % 2 = 0)]
   rw [← Finset.sum_filter_add_sum_filter_not Box (fun p ↦ (p.1 + p.2) % 2 = 0)]
   rw [← Finset.sum_filter_add_sum_filter_not Box (fun p ↦ (p.1 + p.2) % 2 = 0)]
-  have h1 := quintuple_part1 hsq a Q d M0 L (le_refl _) hbd1 hbdR
-  have h2 := quintuple_part2 hsq a Q d M0 L (le_refl _) hbd2 hbdR
-  have h3 := quintuple_part3 hsq a Q d M0 L (le_refl _) hbd1 hbd2
+  have h1 := quintuple_part1 hsq a Q d M0 L (le_refl _) hbd1
+  have h2 := quintuple_part2 hsq a Q d M0 L (le_refl _) hbd2
+  have h3 := quintuple_part3 hsq a Q d M0 L (le_refl _) hbd1
   linear_combination h1 + h2 + h3
 
 end LostNotebook.Core.HickersonG

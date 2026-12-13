@@ -31,28 +31,21 @@ namespace LostNotebook.Core.HickersonG
 /-- Exponent `Q * n * (n - 1) / 2 + a * n` appearing in `j(s · q^a; q^Q)`. -/
 def jExp (Q a n : ℤ) : ℤ := Q * (n * (n - 1) / 2) + a * n
 
-lemma two_mul_div_two_mul_pred (n : ℤ) : 2 * (n * (n - 1) / 2) = n * (n - 1) := by
-  have heven : 2 ∣ n * (n - 1) := by
+lemma two_mul_div_two_mul_pred (n : ℤ) : 2 * (n * (n - 1) / 2) = n * (n - 1) :=
+  Int.mul_ediv_cancel' (by
     rcases Int.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
     · exact ⟨k * (k + k - 1), by ring⟩
-    · exact ⟨(2 * k + 1) * k, by ring⟩
-  exact Int.mul_ediv_cancel' heven
+    · exact ⟨(2 * k + 1) * k, by ring⟩)
 
 lemma jExp_shift_one (Q a n : ℤ) : jExp Q a (n + 1) = jExp Q (a + Q) n + a := by
   unfold jExp
-  have h1 := two_mul_div_two_mul_pred (n + 1)
-  have h0 := two_mul_div_two_mul_pred n
-  have hdiff : (n + 1) * (n + 1 - 1) = n * (n - 1) + 2 * n := by ring
-  have hdiv : (n + 1) * (n + 1 - 1) / 2 = n * (n - 1) / 2 + n := by omega
-  rw [hdiv]; ring
+  have h1 := two_mul_div_two_mul_pred (n + 1); have h0 := two_mul_div_two_mul_pred n
+  rw [show (n + 1) * (n + 1 - 1) / 2 = n * (n - 1) / 2 + n by nlinarith]; ring
 
 lemma jExp_neg_idx (Q a n : ℤ) : jExp Q (-a) (-n) = jExp Q (a + Q) n := by
   unfold jExp
-  have h1 := two_mul_div_two_mul_pred (-n)
-  have h0 := two_mul_div_two_mul_pred n
-  have hdiff : (-n) * (-n - 1) = n * (n - 1) + 2 * n := by ring
-  have hdiv : (-n) * (-n - 1) / 2 = n * (n - 1) / 2 + n := by omega
-  rw [hdiv]; ring
+  have h1 := two_mul_div_two_mul_pred (-n); have h0 := two_mul_div_two_mul_pred n
+  rw [show (-n) * (-n - 1) / 2 = n * (n - 1) / 2 + n by nlinarith]; ring
 
 private lemma coeff_zSignPow_qPow_eq_zero {s e d : ℤ} (n : ℤ) (h : e ≠ d) :
     (zSignPow s n * qPow e).coeff d = 0 := by
@@ -83,93 +76,70 @@ lemma jTheta_shift {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     unfold jTheta
     rw [← lsSum_shift (isSummableLS_jTheta s a hQ) 1, ← lsSum_mul_left]
     refine lsSum_congr _ _ fun n ↦ ?_
-    rw [jExp_shift_one, zSignPow_add hns, zSignPow_one, qPow_add]
-    simp only [zC_neg]
-    ring
+    rw [jExp_shift_one, zSignPow_add hns, zSignPow_one, qPow_add, zC_neg]; ring
   have hs2 : zC s * zC s = 1 := by rw [← zC_mul, ← sq, hs, zC_one]
-  calc jTheta s (a + Q) Q hQ
-      = (zC s * zC s) * (qPow (-a) * qPow a) * jTheta s (a + Q) Q hQ := by
-          rw [hs2, qPow_mul_qPow, neg_add_cancel, qPow_zero, one_mul, one_mul]
-    _ = -zC s * qPow (-a) * (-zC s * qPow a * jTheta s (a + Q) Q hQ) := by ring
-    _ = -zC s * qPow (-a) * jTheta s a Q hQ := by rw [← h1]
+  linear_combination zC s * qPow (-a) * h1 -
+    qPow (-a) * qPow a * jTheta s (a + Q) Q hQ * hs2 -
+    jTheta s (a + Q) Q hQ * (by rw [qPow_mul_qPow, neg_add_cancel, qPow_zero] : qPow (-a) * qPow a = 1)
 
 lemma jTheta_shift_sub {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     jTheta s (a - Q) Q hQ = -zC s * qPow (a - Q) * jTheta s a Q hQ := by
   have h := jTheta_shift hs (a - Q) hQ
-  have ha : a - Q + Q = a := by ring
-  rw [ha] at h
+  rw [show a - Q + Q = a by ring] at h
   have hs2 : zC s * zC s = 1 := by rw [← zC_mul, ← sq, hs, zC_one]
-  calc jTheta s (a - Q) Q hQ
-      = (zC s * zC s) * (qPow (a - Q) * qPow (-(a - Q))) * jTheta s (a - Q) Q hQ := by
-          rw [hs2, qPow_mul_qPow, add_neg_cancel, qPow_zero, one_mul, one_mul]
-    _ = -zC s * qPow (a - Q) * (-zC s * qPow (-(a - Q)) * jTheta s (a - Q) Q hQ) := by ring
-    _ = -zC s * qPow (a - Q) * jTheta s a Q hQ := by rw [← h]
+  linear_combination zC s * qPow (a - Q) * h -
+    qPow (a - Q) * qPow (-(a - Q)) * jTheta s (a - Q) Q hQ * hs2 -
+    jTheta s (a - Q) Q hQ * (by rw [qPow_mul_qPow, add_neg_cancel, qPow_zero] :
+      qPow (a - Q) * qPow (-(a - Q)) = 1)
 
 lemma jTheta_shift_mul {s : ℤ} (hs : s ^ 2 = 1) (a k : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     jTheta s (a + k * Q) Q hQ =
       zSignPow (-s) k * qPow (-(Q * (k * (k - 1) / 2) + a * k)) * jTheta s a Q hQ := by
   have hns : (-s) ^ 2 = 1 := by ring_nf; exact hs
-  have hshift : ∀ m : ℤ, jTheta s (a + m * Q) Q hQ =
-      zSignPow (-s) m * qPow (-(jExp Q a m)) * jTheta s a Q hQ := by
-    intro m
-    induction m using Int.induction_on with
-    | zero => simp [jExp]
-    | succ n ih =>
-      have heq : a + ((n : ℤ) + 1) * Q = (a + (n : ℤ) * Q) + Q := by ring
-      rw [heq, jTheta_shift hs _ hQ, ih, zSignPow_add hns, zSignPow_one, jExp_shift_one]
-      have hexp : -(a + (n : ℤ) * Q) + -(jExp Q a (n : ℤ)) = -(jExp Q (a + Q) (n : ℤ) + a) := by
-        unfold jExp; ring
-      have hmul : qPow (-(a + (n : ℤ) * Q)) * qPow (-(jExp Q a (n : ℤ))) =
-          qPow (-(jExp Q (a + Q) (n : ℤ) + a)) := by
-        rw [qPow_mul_qPow, hexp]
-      simp only [zC_neg]
-      linear_combination (-zC s * zSignPow (-s) (n : ℤ) * jTheta s a Q hQ) * hmul
-    | pred n ih =>
-      have heq : a + (-(n : ℤ) - 1) * Q = (a + (-(n : ℤ)) * Q) - Q := by ring
-      rw [heq, jTheta_shift_sub hs _ hQ, ih]
-      have hsub : zSignPow (-s) (-(n : ℤ) - 1) = -zC s * zSignPow (-s) (-(n : ℤ)) := by
-        have hm1 : zSignPow (-s) (-1) = -zC s := by rw [zSignPow_neg, zSignPow_one, zC_neg]
-        rw [show -(n : ℤ) - 1 = -(n : ℤ) + (-1) by ring, zSignPow_add hns, hm1]
-        ring
-      have h2 := two_mul_div_two_mul_pred (-(n : ℤ) - 1)
-      have h1 := two_mul_div_two_mul_pred (-(n : ℤ))
-      have hexp : (a + -(n : ℤ) * Q - Q) + -(jExp Q a (-(n : ℤ))) = -(jExp Q a (-(n : ℤ) - 1)) := by
-        unfold jExp
-        have hd : (-(n : ℤ) - 1) * (-(n : ℤ) - 1 - 1) = (-(n : ℤ)) * (-(n : ℤ) - 1) + 2 * ((n : ℤ) + 1) := by ring
-        have hdiv : (-(n : ℤ) - 1) * (-(n : ℤ) - 1 - 1) / 2 = (-(n : ℤ)) * (-(n : ℤ) - 1) / 2 + ((n : ℤ) + 1) := by omega
-        rw [hdiv]; ring
-      have hmul : qPow (a + -(n : ℤ) * Q - Q) * qPow (-(jExp Q a (-(n : ℤ)))) =
-          qPow (-(jExp Q a (-(n : ℤ) - 1))) := by
-        rw [qPow_mul_qPow, hexp]
-      rw [hsub]
-      linear_combination (-zC s * zSignPow (-s) (-(n : ℤ)) * jTheta s a Q hQ) * hmul
-  exact hshift k
+  change jTheta s (a + k * Q) Q hQ = zSignPow (-s) k * qPow (-(jExp Q a k)) * jTheta s a Q hQ
+  induction k using Int.induction_on with
+  | zero => simp [jExp]
+  | succ n ih =>
+    rw [show a + ((n : ℤ) + 1) * Q = (a + (n : ℤ) * Q) + Q by ring,
+      jTheta_shift hs _ hQ, ih, zSignPow_add hns, zSignPow_one, jExp_shift_one, zC_neg]
+    have hmul : qPow (-(a + (n : ℤ) * Q)) * qPow (-(jExp Q a (n : ℤ))) =
+        qPow (-(jExp Q (a + Q) (n : ℤ) + a)) := by
+      rw [qPow_mul_qPow]; congr 1; unfold jExp; ring
+    linear_combination (-zC s * zSignPow (-s) (n : ℤ) * jTheta s a Q hQ) * hmul
+  | pred n ih =>
+    rw [show a + (-(n : ℤ) - 1) * Q = (a + (-(n : ℤ)) * Q) - Q by ring,
+      jTheta_shift_sub hs _ hQ, ih]
+    have hsub : zSignPow (-s) (-(n : ℤ) - 1) = -zC s * zSignPow (-s) (-(n : ℤ)) := by
+      have hm1 : zSignPow (-s) (-1) = -zC s := by rw [zSignPow_neg, zSignPow_one, zC_neg]
+      rw [show -(n : ℤ) - 1 = -(n : ℤ) + (-1) by ring, zSignPow_add hns, hm1]; ring
+    have hmul : qPow (a + -(n : ℤ) * Q - Q) * qPow (-(jExp Q a (-(n : ℤ)))) =
+        qPow (-(jExp Q a (-(n : ℤ) - 1))) := by
+      rw [qPow_mul_qPow]; congr 1; unfold jExp
+      have h2 := two_mul_div_two_mul_pred (-(n : ℤ) - 1); have h1 := two_mul_div_two_mul_pred (-(n : ℤ))
+      rw [show (-(n : ℤ) - 1) * (-(n : ℤ) - 1 - 1) / 2 = (-(n : ℤ)) * (-(n : ℤ) - 1) / 2 + ((n : ℤ) + 1)
+        by nlinarith]; ring
+    rw [hsub]
+    linear_combination (-zC s * zSignPow (-s) (-(n : ℤ)) * jTheta s a Q hQ) * hmul
 
 lemma jTheta_neg {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     jTheta s (-a) Q hQ = -zC s * qPow (-a) * jTheta s a Q hQ := by
   rw [← jTheta_shift hs a hQ]
   unfold jTheta
   rw [← lsSum_neg_idx (isSummableLS_jTheta s (-a) hQ)]
-  refine lsSum_congr _ _ fun n ↦ ?_
-  rw [zSignPow_neg, jExp_neg_idx]
+  exact lsSum_congr _ _ fun n ↦ by rw [zSignPow_neg, jExp_neg_idx]
 
 lemma jTheta_sub {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     jTheta s (Q - a) Q hQ = jTheta s a Q hQ := by
-  have h1 : Q - a = (-a) + Q := by ring
-  rw [h1, jTheta_shift hs (-a) hQ, jTheta_neg hs a hQ]
+  rw [show Q - a = (-a) + Q by ring, jTheta_shift hs (-a) hQ, jTheta_neg hs a hQ, neg_neg]
   have hs2 : zC s * zC s = 1 := by rw [← zC_mul, ← sq, hs, zC_one]
-  calc -zC s * qPow (- -a) * (-zC s * qPow (-a) * jTheta s a Q hQ)
-      = (zC s * zC s) * (qPow a * qPow (-a)) * jTheta s a Q hQ := by rw [neg_neg]; ring
-    _ = jTheta s a Q hQ := by rw [hs2, qPow_mul_qPow, add_neg_cancel, qPow_zero, one_mul, one_mul]
+  linear_combination qPow a * qPow (-a) * jTheta s a Q hQ * hs2 +
+    jTheta s a Q hQ * (by rw [qPow_mul_qPow, add_neg_cancel, qPow_zero] : qPow a * qPow (-a) = 1)
 
 lemma jTheta_zero_one {Q : ℤ} (hQ : 0 < Q) : jTheta 1 0 Q hQ = 0 := by
   have h := jTheta_neg (s := 1) (by decide) 0 hQ
   simp only [neg_zero, zC_one, qPow_zero, mul_one, neg_mul, one_mul] at h
-  have h2 : (2 : LSQ) * jTheta 1 0 Q hQ = 0 := by linear_combination h
-  have h2ne : (2 : LSQ) ≠ 0 := by
-    have : (2 : LSQ) = zC 2 := rfl
-    rw [this]; exact zC_ne_zero (by decide)
-  exact (mul_eq_zero.mp h2).resolve_left h2ne
+  exact (mul_eq_zero.mp (by linear_combination h : (2 : LSQ) * jTheta 1 0 Q hQ = 0)).resolve_left
+    (zC_ne_zero (n := 2) (by decide))
 
 lemma coeff_zero_jTheta_of_between {s a Q : ℤ} (ha0 : 0 < a) (haQ : a < Q) :
     (jTheta s a Q (by omega)).coeff 0 = 1 := by
@@ -248,113 +218,68 @@ lemma jTheta_ne_zero {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ} (hQ : 0 < Q)
 
 /-! ### Section 2: Bridges to `fTheta`, `eulerProdPow`, `ramanujanPhi`, and `ramanujanPsi` -/
 
+private lemma natAbs_le_jtpPowExp {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q) (m : ℤ) :
+    m.natAbs ≤ jtpPowExp Q a m := by
+  have h1 := jtpPowExp_cast ha0 haQ m; have h2 := two_mul_triInt m
+  cases m with
+  | ofNat n =>
+    simp only [Int.ofNat_eq_natCast, Int.natAbs_natCast] at h1 h2 ⊢
+    rcases eq_or_ne n 0 with rfl | hn; · exact Nat.zero_le _
+    zify
+    have : (0 : ℤ) ≤ (n : ℤ) * ((n : ℤ) - 1) * Q := mul_nonneg (mul_nonneg (by omega) (by omega)) (by omega)
+    have : (0 : ℤ) ≤ (n : ℤ) * ((Q : ℤ) - a - 1) := mul_nonneg (by omega) (by omega)
+    nlinarith
+  | negSucc n =>
+    simp only [Int.natAbs_negSucc]
+    have hneg : (Int.negSucc n : ℤ) = -((n : ℤ) + 1) := Int.negSucc_eq n
+    rw [hneg] at h1 h2; zify; rw [hneg]
+    have : (0 : ℤ) ≤ ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * Q := mul_nonneg (mul_nonneg (by omega) (by omega)) (by omega)
+    have : (0 : ℤ) ≤ ((n : ℤ) + 1) * ((a : ℤ) - 1) := mul_nonneg (by omega) (by omega)
+    nlinarith
+
+private lemma jExp_neg_eq_jtpPowExp {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q) (m : ℤ) :
+    jExp (Q : ℤ) (a : ℤ) (-m) = (jtpPowExp Q a m : ℤ) := by
+  have h1 := jtpPowExp_cast ha0 haQ m; have h2 := two_mul_triInt m
+  have h3 := two_mul_div_two_mul_pred (-m)
+  unfold jExp
+  rw [show (-m) * (-m - 1) / 2 = (triInt m : ℤ) by nlinarith]; linarith
+
 lemma jTheta_one_eq_toLSQ_fTheta {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q) :
     jTheta 1 (a : ℤ) (Q : ℤ) (by omega) =
       toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ a)) (-((X : ℤ⟦X⟧) ^ (Q - a)))) := by
   have hQ : (0 : ℤ) < Q := by omega
-  have hmul : (-((X : ℤ⟦X⟧) ^ a)) * (-((X : ℤ⟦X⟧) ^ (Q - a))) = (X : ℤ⟦X⟧) ^ Q := by
-    rw [neg_mul_neg, ← pow_add, Nat.add_sub_cancel' (le_of_lt haQ)]
   have hf : fTheta (-((X : ℤ⟦X⟧) ^ a)) (-((X : ℤ⟦X⟧) ^ (Q - a))) = jtpPowSeries ℤ Q a := by
     unfold fTheta
-    rw [hmul, neg_neg, neg_neg, show qPochhammerInf ((X : ℤ⟦X⟧) ^ Q) (X ^ Q) = eulerProdPow ℤ Q from rfl,
-      ← jacobi_triple_product_pow ℤ ha0 haQ]
-    ring
+    rw [neg_mul_neg, ← pow_add, Nat.add_sub_cancel' (le_of_lt haQ), neg_neg, neg_neg,
+      show qPochhammerInf ((X : ℤ⟦X⟧) ^ Q) (X ^ Q) = eulerProdPow ℤ Q from rfl,
+      ← jacobi_triple_product_pow ℤ ha0 haQ]; ring
   rw [hf, jtpPowSeries_eq_psBilateralSum ℤ ha0 haQ]
-  have hvan : ∀ (m : ℤ) (d : ℕ), d < m.natAbs →
-      (((m.negOnePow : ℤ) : ℤ⟦X⟧) * (X : ℤ⟦X⟧) ^ jtpPowExp Q a m).coeff d = 0 := by
-    intro m d hd
-    have hle : m.natAbs ≤ jtpPowExp Q a m := by
-      have h1 := jtpPowExp_cast ha0 haQ m
-      have h2 := two_mul_triInt m
-      cases m with
-      | ofNat n =>
-        simp only [Int.ofNat_eq_natCast, Int.natAbs_natCast] at h1 h2 ⊢
-        by_cases hn : n = 0
-        · subst hn; exact Nat.zero_le _
-        · have ht1 : (0 : ℤ) ≤ (n : ℤ) * ((n : ℤ) - 1) * Q :=
-            mul_nonneg (mul_nonneg (by omega) (by omega)) (by omega)
-          have ht2 : (0 : ℤ) ≤ (n : ℤ) * ((Q : ℤ) - a - 1) :=
-            mul_nonneg (by omega) (by omega)
-          zify; nlinarith
-      | negSucc n =>
-        simp only [Int.natAbs_negSucc]
-        have hneg : (Int.negSucc n : ℤ) = -((n : ℤ) + 1) := Int.negSucc_eq n
-        rw [hneg] at h1 h2
-        have ht1 : (0 : ℤ) ≤ ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * Q :=
-          mul_nonneg (mul_nonneg (by omega) (by omega)) (by omega)
-        have ht2 : (0 : ℤ) ≤ ((n : ℤ) + 1) * ((a : ℤ) - 1) :=
-          mul_nonneg (by omega) (by omega)
-        zify; rw [hneg]; nlinarith
+  obtain ⟨hsum, hbridge⟩ := toLSQ_psBilateralSum
+    (f := fun m : ℤ ↦ ((m.negOnePow : ℤ) : ℤ⟦X⟧) * X ^ jtpPowExp Q a m) fun m d hd ↦ by
+    have := natAbs_le_jtpPowExp ha0 haQ m
     rw [PowerSeries.coeff_intCast_mul, PowerSeries.coeff_X_pow, ite_eq_right (by omega), mul_zero]
-  obtain ⟨hsum, hbridge⟩ := toLSQ_psBilateralSum hvan
-  rw [hbridge]
-  unfold jTheta
+  rw [hbridge]; unfold jTheta
   rw [← lsSum_neg_idx (isSummableLS_jTheta 1 (a : ℤ) hQ)]
   refine lsSum_congr _ _ fun m ↦ ?_
-  have hexp : jExp (Q : ℤ) (a : ℤ) (-m) = (jtpPowExp Q a m : ℤ) := by
-    have h1 := jtpPowExp_cast ha0 haQ m
-    have h2 := two_mul_triInt m
-    have h3 := two_mul_div_two_mul_pred (-m)
-    unfold jExp
-    have h4 : (-m) * (-m - 1) = m * (m + 1) := by ring
-    have hdiv : (-m) * (-m - 1) / 2 = (triInt m : ℤ) := by omega
-    rw [hdiv]; linarith
-  rw [hexp, map_mul, toLSQ_X_pow, toLSQ_intCast]
-  congr 1
-  unfold zSignPow
+  rw [jExp_neg_eq_jtpPowExp ha0 haQ m, map_mul, toLSQ_X_pow, toLSQ_intCast]
+  congr 1; unfold zSignPow
   rcases Int.even_or_odd m with ⟨k, hk⟩ | ⟨k, hk⟩
-  · have hmod : (-m) % 2 = 0 := by omega
-    rw [ite_eq_left hmod, hk, show k + k = 2 * k by ring, Int.negOnePow_even _ ⟨k, by ring⟩]
-    simp [zC]
-  · have hmod : (-m) % 2 ≠ 0 := by omega
-    rw [ite_eq_right hmod, hk, Int.negOnePow_odd _ ⟨k, rfl⟩]
-    simp [zC]
+  · rw [ite_eq_left (by omega : (-m) % 2 = 0), hk, Int.negOnePow_even _ ⟨k, rfl⟩]; simp [zC]
+  · rw [ite_eq_right (by omega : (-m) % 2 ≠ 0), hk, Int.negOnePow_odd _ ⟨k, rfl⟩]; simp [zC]
 
 lemma jTheta_neg_one_eq_toLSQ_fTheta {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q) :
     jTheta (-1) (a : ℤ) (Q : ℤ) (by omega) =
       toLSQ (fTheta ((X : ℤ⟦X⟧) ^ a) ((X : ℤ⟦X⟧) ^ (Q - a))) := by
   have hQ : (0 : ℤ) < Q := by omega
-  rw [jacobi_triple_product_pos_pow ℤ ha0 haQ]
-  unfold jtpPosPowSeries
-  have hvan : ∀ (m : ℤ) (d : ℕ), d < m.natAbs → ((X : ℤ⟦X⟧) ^ jtpPowExp Q a m).coeff d = 0 := by
-    intro m d hd
-    have hle : m.natAbs ≤ jtpPowExp Q a m := by
-      have h1 := jtpPowExp_cast ha0 haQ m
-      have h2 := two_mul_triInt m
-      cases m with
-      | ofNat n =>
-        simp only [Int.ofNat_eq_natCast, Int.natAbs_natCast] at h1 h2 ⊢
-        by_cases hn : n = 0
-        · subst hn; exact Nat.zero_le _
-        · have ht1 : (0 : ℤ) ≤ (n : ℤ) * ((n : ℤ) - 1) * Q :=
-            mul_nonneg (mul_nonneg (by omega) (by omega)) (by omega)
-          have ht2 : (0 : ℤ) ≤ (n : ℤ) * ((Q : ℤ) - a - 1) :=
-            mul_nonneg (by omega) (by omega)
-          zify; nlinarith
-      | negSucc n =>
-        simp only [Int.natAbs_negSucc]
-        have hneg : (Int.negSucc n : ℤ) = -((n : ℤ) + 1) := Int.negSucc_eq n
-        rw [hneg] at h1 h2
-        have ht1 : (0 : ℤ) ≤ ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * Q :=
-          mul_nonneg (mul_nonneg (by omega) (by omega)) (by omega)
-        have ht2 : (0 : ℤ) ≤ ((n : ℤ) + 1) * ((a : ℤ) - 1) :=
-          mul_nonneg (by omega) (by omega)
-        zify; rw [hneg]; nlinarith
-    simp [PowerSeries.coeff_X_pow, show d ≠ jtpPowExp Q a m by omega]
-  obtain ⟨hsum, hbridge⟩ := toLSQ_psBilateralSum hvan
-  rw [hbridge]
-  unfold jTheta
+  rw [jacobi_triple_product_pos_pow ℤ ha0 haQ]; unfold jtpPosPowSeries
+  obtain ⟨hsum, hbridge⟩ := toLSQ_psBilateralSum
+    (f := fun m : ℤ ↦ (X : ℤ⟦X⟧) ^ jtpPowExp Q a m) fun m d hd ↦ by
+    have := natAbs_le_jtpPowExp ha0 haQ m
+    rw [PowerSeries.coeff_X_pow, ite_eq_right (by omega)]
+  rw [hbridge]; unfold jTheta
   rw [← lsSum_neg_idx (isSummableLS_jTheta (-1) (a : ℤ) hQ)]
-  refine lsSum_congr _ _ fun m ↦ ?_
-  have hexp : jExp (Q : ℤ) (a : ℤ) (-m) = (jtpPowExp Q a m : ℤ) := by
-    have h1 := jtpPowExp_cast ha0 haQ m
-    have h2 := two_mul_triInt m
-    have h3 := two_mul_div_two_mul_pred (-m)
-    unfold jExp
-    have h4 : (-m) * (-m - 1) = m * (m + 1) := by ring
-    have hdiv : (-m) * (-m - 1) / 2 = (triInt m : ℤ) := by omega
-    rw [hdiv]; linarith
-  rw [hexp, neg_neg, zSignPow_one_base, one_mul, toLSQ_X_pow]
+  exact lsSum_congr _ _ fun m ↦ by
+    rw [jExp_neg_eq_jtpPowExp ha0 haQ m, neg_neg, zSignPow_one_base, one_mul, toLSQ_X_pow]
 
 lemma jTheta_euler {k : ℕ} (hk : 0 < k) :
     jTheta 1 (k : ℤ) (3 * (k : ℤ)) (by omega) = toLSQ (eulerProdPow ℤ k) := by
@@ -432,164 +357,92 @@ lemma jTheta_euler {k : ℕ} (hk : 0 < k) :
       coeff_qPochhammer_eq_coeff_qPochhammerInf hq1 (by omega)]
   exact hprod
 
+private lemma jExp_two_k_k (k : ℕ) (n : ℤ) :
+    jExp (2 * (k : ℤ)) (k : ℤ) n = (k : ℤ) * (n * n) := by
+  unfold jExp; have := two_mul_div_two_mul_pred n; nlinarith
+
+private lemma int_sq_eq_natAbs_sq (n : ℤ) : (n * n : ℤ) = ((n.natAbs * n.natAbs : ℕ) : ℤ) := by
+  cases n <;> simp [Int.negSucc_eq]
+
+private lemma jTheta_phi_cutoff (s : ℤ) {k : ℕ} (hk : 0 < k) (d : ℤ) :
+    (jTheta s (k : ℤ) (2 * (k : ℤ)) (by omega)).coeff d =
+      ∑ n ∈ Finset.Icc (-((d.natAbs + 1 : ℕ) : ℤ)) ((d.natAbs + 1 : ℕ) : ℤ),
+        (zSignPow (-s) n * qPow ((k : ℤ) * (n * n))).coeff d := by
+  unfold jTheta
+  rw [coeff_lsSum_eq_Icc (isSummableLS_jTheta s (k : ℤ) (by omega)) (M := d.natAbs + 1) fun n hn ↦
+    coeff_zSignPow_qPow_eq_zero n (by
+      rw [jExp_two_k_k, int_sq_eq_natAbs_sq, Nat.cast_mul]
+      have : d ≤ (d.natAbs : ℤ) := (le_abs_self d).trans (by rw [Int.abs_eq_natAbs])
+      have : (d.natAbs : ℤ) + 2 ≤ (n.natAbs : ℤ) := by omega
+      nlinarith)]
+  exact Finset.sum_congr rfl fun n _ ↦ by rw [jExp_two_k_k]
+
 lemma jTheta_phi_pos {k : ℕ} (hk : 0 < k) :
     jTheta (-1) (k : ℤ) (2 * (k : ℤ)) (by omega) =
       toLSQ ((ramanujanPhi ℤ).expand k (by omega)) := by
-  have hQ : (0 : ℤ) < 2 * k := by omega
-  ext d
-  unfold jTheta
-  have hker : ∀ n : ℤ, jExp (2 * (k : ℤ)) (k : ℤ) n = (k : ℤ) * (n * n) := by
-    intro n
-    unfold jExp
-    have h2 := two_mul_div_two_mul_pred n
-    nlinarith
-  have hM : ∀ n : ℤ, d.natAbs + 1 < n.natAbs →
-      (zSignPow (-(-1 : ℤ)) n * qPow (jExp (2 * (k : ℤ)) (k : ℤ) n)).coeff d = 0 := by
-    intro n hn
-    rw [neg_neg, zSignPow_one_base, one_mul, hker n, coeff_qPow, ite_eq_right]
-    have hna : (n.natAbs : ℤ) * (n.natAbs : ℤ) = n * n := by
-      cases n <;> simp [Int.negSucc_eq]
-    have : d < (k : ℤ) * (n * n) := by
-      rw [← hna]
-      have h1 : (d.natAbs : ℤ) + 2 ≤ (n.natAbs : ℤ) := by omega
-      have h2 : (1 : ℤ) ≤ (k : ℤ) := by omega
-      have h3 : d ≤ (d.natAbs : ℤ) := le_trans (le_abs_self d) (by rw [Int.abs_eq_natAbs])
-      nlinarith
-    omega
-  rw [coeff_lsSum_eq_Icc (isSummableLS_jTheta (-1) (k : ℤ) hQ) hM]
+  ext d; rw [jTheta_phi_cutoff (-1) hk d]
   cases d with
   | negSucc m =>
     rw [coeff_toLSQ_neg _ (Int.negSucc_lt_zero m)]
-    refine Finset.sum_eq_zero fun n _ ↦ ?_
-    rw [neg_neg, zSignPow_one_base, one_mul, hker n, coeff_qPow, ite_eq_right]
-    have : 0 ≤ (k : ℤ) * (n * n) := mul_nonneg (by omega) (mul_self_nonneg n)
-    omega
+    exact Finset.sum_eq_zero fun n _ ↦ coeff_zSignPow_qPow_eq_zero n
+      (by have : 0 ≤ (k : ℤ) * (n * n) := mul_nonneg (by omega) (mul_self_nonneg n); omega)
   | ofNat m =>
-    simp only [Int.ofNat_eq_natCast, Int.natAbs_natCast]
-    rw [coeff_toLSQ_ofNat]
+    simp only [Int.ofNat_eq_natCast, Int.natAbs_natCast]; rw [coeff_toLSQ_ofNat]
     by_cases hdiv : k ∣ m
     · obtain ⟨r, rfl⟩ := hdiv
-      rw [PowerSeries.coeff_expand_mul]
-      have hphi := ramanujanPhi_eq_psBilateralSum ℤ
-      rw [hphi, coeff_psBilateralSum_eq_Icc (fun n s hs ↦ by
-        rw [PowerSeries.coeff_X_pow, ite_eq_right]
-        have hsq : n.natAbs ≤ n.natAbs * n.natAbs := Nat.le_mul_self _
-        omega) (N := (k * r) + 1) (by nlinarith), map_sum, Int.cast_sum]
+      rw [PowerSeries.coeff_expand_mul, ramanujanPhi_eq_psBilateralSum ℤ,
+        coeff_psBilateralSum_eq_Icc (fun n s hs ↦ by
+          rw [PowerSeries.coeff_X_pow, ite_eq_right]; have := Nat.le_mul_self n.natAbs; omega)
+          (N := k * r + 1) (by nlinarith), map_sum, Int.cast_sum]
       refine Finset.sum_congr rfl fun n _ ↦ ?_
-      rw [neg_neg, zSignPow_one_base, one_mul, hker n, coeff_qPow, PowerSeries.coeff_X_pow]
-      have hnn : (n * n : ℤ) = ((n.natAbs * n.natAbs : ℕ) : ℤ) := by
-        cases n <;> simp [Int.negSucc_eq]
-      rw [hnn]
+      rw [neg_neg, zSignPow_one_base, one_mul, int_sq_eq_natAbs_sq, coeff_qPow, PowerSeries.coeff_X_pow]
       by_cases heq : r = n.natAbs * n.natAbs
       · rw [ite_eq_left heq, ite_eq_left (by rw [heq]; push_cast; rfl), Int.cast_one]
-      · have hne : (k : ℤ) * ((n.natAbs * n.natAbs : ℕ) : ℤ) ≠ ((k * r : ℕ) : ℤ) := by
-          push_cast; intro h; exact heq (by nlinarith)
-        rw [ite_eq_right heq, ite_eq_right hne, Int.cast_zero]
-    · rw [PowerSeries.coeff_expand_of_not_dvd k (by omega) (ramanujanPhi ℤ) hdiv, Int.cast_zero]
-      refine Finset.sum_eq_zero fun n _ ↦ ?_
-      rw [neg_neg, zSignPow_one_base, one_mul, hker n, coeff_qPow, ite_eq_right]
-      intro heq
-      apply hdiv
-      have hnn : (n * n : ℤ) = ((n.natAbs * n.natAbs : ℕ) : ℤ) := by
-        cases n <;> simp [Int.negSucc_eq]
-      rw [hnn] at heq
-      exact ⟨n.natAbs * n.natAbs, by exact_mod_cast heq.symm⟩
+      · rw [ite_eq_right heq, ite_eq_right (by push_cast; intro h; exact heq (by nlinarith)), Int.cast_zero]
+    · rw [PowerSeries.coeff_expand_of_not_dvd k (by omega) _ hdiv, Int.cast_zero]
+      exact Finset.sum_eq_zero fun n _ ↦ coeff_zSignPow_qPow_eq_zero n fun heq ↦ hdiv
+        ⟨n.natAbs * n.natAbs, by rw [int_sq_eq_natAbs_sq] at heq; exact_mod_cast heq.symm⟩
 
 lemma jTheta_phi_neg {k : ℕ} (hk : 0 < k) :
     jTheta 1 (k : ℤ) (2 * (k : ℤ)) (by omega) =
       toLSQ ((negSubst ℤ (ramanujanPhi ℤ)).expand k (by omega)) := by
-  have hQ : (0 : ℤ) < 2 * k := by omega
-  ext d
-  unfold jTheta
-  have hker : ∀ n : ℤ, jExp (2 * (k : ℤ)) (k : ℤ) n = (k : ℤ) * (n * n) := by
-    intro n
-    unfold jExp
-    have h2 := two_mul_div_two_mul_pred n
-    nlinarith
-  have hM : ∀ n : ℤ, d.natAbs + 1 < n.natAbs →
-      (zSignPow (-1 : ℤ) n * qPow (jExp (2 * (k : ℤ)) (k : ℤ) n)).coeff d = 0 := by
-    intro n hn
-    refine coeff_zSignPow_qPow_eq_zero n ?_
-    rw [hker n]
-    have hna : (n.natAbs : ℤ) * (n.natAbs : ℤ) = n * n := by
-      cases n <;> simp [Int.negSucc_eq]
-    have : d < (k : ℤ) * (n * n) := by
-      rw [← hna]
-      have h1 : (d.natAbs : ℤ) + 2 ≤ (n.natAbs : ℤ) := by omega
-      have h2 : (1 : ℤ) ≤ (k : ℤ) := by omega
-      have h3 : d ≤ (d.natAbs : ℤ) := le_trans (le_abs_self d) (by rw [Int.abs_eq_natAbs])
-      nlinarith
-    omega
-  rw [coeff_lsSum_eq_Icc (isSummableLS_jTheta 1 (k : ℤ) hQ) hM]
+  ext d; rw [jTheta_phi_cutoff 1 hk d]
   cases d with
   | negSucc m =>
     rw [coeff_toLSQ_neg _ (Int.negSucc_lt_zero m)]
-    refine Finset.sum_eq_zero fun n _ ↦ coeff_zSignPow_qPow_eq_zero n ?_
-    rw [hker n]
-    have : 0 ≤ (k : ℤ) * (n * n) := mul_nonneg (by omega) (mul_self_nonneg n)
-    omega
+    exact Finset.sum_eq_zero fun n _ ↦ coeff_zSignPow_qPow_eq_zero n
+      (by have : 0 ≤ (k : ℤ) * (n * n) := mul_nonneg (by omega) (mul_self_nonneg n); omega)
   | ofNat m =>
-    simp only [Int.ofNat_eq_natCast, Int.natAbs_natCast]
-    rw [coeff_toLSQ_ofNat]
+    simp only [Int.ofNat_eq_natCast, Int.natAbs_natCast]; rw [coeff_toLSQ_ofNat]
     by_cases hdiv : k ∣ m
     · obtain ⟨r, rfl⟩ := hdiv
-      rw [PowerSeries.coeff_expand_mul, coeff_negSubst]
-      have hphi := ramanujanPhi_eq_psBilateralSum ℤ
-      rw [hphi, coeff_psBilateralSum_eq_Icc (fun n s hs ↦ by
-        rw [PowerSeries.coeff_X_pow, ite_eq_right]
-        have hsq : n.natAbs ≤ n.natAbs * n.natAbs := Nat.le_mul_self _
-        omega) (N := (k * r) + 1) (by nlinarith), map_sum, Finset.mul_sum, Int.cast_sum]
+      rw [PowerSeries.coeff_expand_mul, coeff_negSubst, ramanujanPhi_eq_psBilateralSum ℤ,
+        coeff_psBilateralSum_eq_Icc (fun n s hs ↦ by
+          rw [PowerSeries.coeff_X_pow, ite_eq_right]; have := Nat.le_mul_self n.natAbs; omega)
+          (N := k * r + 1) (by nlinarith), map_sum, Finset.mul_sum, Int.cast_sum]
       refine Finset.sum_congr rfl fun n _ ↦ ?_
-      rw [coeff_zSignPow_mul, hker n, coeff_qPow, PowerSeries.coeff_X_pow]
-      have hnn : (n * n : ℤ) = ((n.natAbs * n.natAbs : ℕ) : ℤ) := by
-        cases n <;> simp [Int.negSucc_eq]
-      rw [hnn]
+      rw [coeff_zSignPow_mul, int_sq_eq_natAbs_sq, coeff_qPow, PowerSeries.coeff_X_pow]
       by_cases heq : r = n.natAbs * n.natAbs
-      · have hqeq : (k : ℤ) * ((n.natAbs * n.natAbs : ℕ) : ℤ) = ((k * r : ℕ) : ℤ) := by
-          rw [heq]; push_cast; rfl
-        rw [show (if (k : ℤ) * ((n.natAbs * n.natAbs : ℕ) : ℤ) = ((k * r : ℕ) : ℤ) then (1 : ℚ) else 0) = 1
-              from ite_eq_left hqeq,
+      · rw [show (if (k : ℤ) * ((n.natAbs * n.natAbs : ℕ) : ℤ) = ((k * r : ℕ) : ℤ) then (1 : ℚ) else 0) = 1
+              from ite_eq_left (by rw [heq]; push_cast; rfl),
             show (if r = n.natAbs * n.natAbs then (1 : ℤ) else 0) = 1 from ite_eq_left heq,
             mul_one, mul_one]
         subst heq
         have hpar : (n.natAbs * n.natAbs) % 2 = 0 ↔ n % 2 = 0 := by
-          cases n with
-          | ofNat a =>
-            simp only [Int.natAbs_natCast, Int.ofNat_eq_natCast]
-            rcases Nat.even_or_odd a with ⟨t, rfl⟩ | ⟨t, rfl⟩
-            · have hsq : (t + t) * (t + t) = 2 * (2 * t * t) := by ring
-              omega
-            · have hsq : (2 * t + 1) * (2 * t + 1) = 2 * (2 * t * t + 2 * t) + 1 := by ring
-              omega
-          | negSucc a =>
-            rw [Int.natAbs_negSucc, Int.negSucc_eq, Nat.succ_eq_add_one]
-            rcases Nat.even_or_odd a with ⟨t, rfl⟩ | ⟨t, rfl⟩
-            · have hsq : (t + t + 1) * (t + t + 1) = 2 * (2 * t * t + 2 * t) + 1 := by ring
-              rw [hsq]; omega
-            · have hsq : (2 * t + 1 + 1) * (2 * t + 1 + 1) = 2 * (2 * (t + 1) * (t + 1)) := by ring
-              rw [hsq]; omega
+          have h1 : n.natAbs % 2 = 0 ↔ n % 2 = 0 := by cases n <;> simp [Int.negSucc_eq] <;> omega
+          rw [Nat.mul_mod, ← h1]; rcases Nat.mod_two_eq_zero_or_one n.natAbs with h | h <;> simp [h]
         split_ifs with h1
-        · have hev : Even (n.natAbs * n.natAbs) := Nat.even_iff.mpr (hpar.mpr h1)
-          simp [hev.neg_one_pow]
-        · have hodd : Odd (n.natAbs * n.natAbs) := Nat.odd_iff.mpr (by
-            have : (n.natAbs * n.natAbs) % 2 ≠ 0 := fun hc ↦ h1 (hpar.mp hc); omega)
-          simp [hodd.neg_one_pow]
-      · have hne : (k : ℤ) * ((n.natAbs * n.natAbs : ℕ) : ℤ) ≠ ((k * r : ℕ) : ℤ) := by
-          push_cast; intro h; exact heq (by nlinarith)
-        rw [show (if (k : ℤ) * ((n.natAbs * n.natAbs : ℕ) : ℤ) = ((k * r : ℕ) : ℤ) then (1 : ℚ) else 0) = 0
-              from ite_eq_right hne,
+        · simp [(Nat.even_iff.mpr (hpar.mpr h1)).neg_one_pow]
+        · have hodd : (n.natAbs * n.natAbs) % 2 = 1 := by
+            have : (n.natAbs * n.natAbs) % 2 ≠ 0 := fun hc ↦ h1 (hpar.mp hc); omega
+          simp [(Nat.odd_iff.mpr hodd).neg_one_pow]
+      · rw [show (if (k : ℤ) * ((n.natAbs * n.natAbs : ℕ) : ℤ) = ((k * r : ℕ) : ℤ) then (1 : ℚ) else 0) = 0
+              from ite_eq_right (by push_cast; intro h; exact heq (by nlinarith)),
             show (if r = n.natAbs * n.natAbs then (1 : ℤ) else 0) = 0 from ite_eq_right heq,
             mul_zero, mul_zero, Int.cast_zero]
-    · rw [PowerSeries.coeff_expand_of_not_dvd k (by omega) (negSubst ℤ (ramanujanPhi ℤ)) hdiv,
-        Int.cast_zero]
-      refine Finset.sum_eq_zero fun n _ ↦ coeff_zSignPow_qPow_eq_zero n ?_
-      rw [hker n]
-      intro heq
-      apply hdiv
-      have hnn : (n * n : ℤ) = ((n.natAbs * n.natAbs : ℕ) : ℤ) := by
-        cases n <;> simp [Int.negSucc_eq]
-      rw [hnn] at heq
-      exact ⟨n.natAbs * n.natAbs, by exact_mod_cast heq.symm⟩
+    · rw [PowerSeries.coeff_expand_of_not_dvd k (by omega) _ hdiv, Int.cast_zero]
+      exact Finset.sum_eq_zero fun n _ ↦ coeff_zSignPow_qPow_eq_zero n fun heq ↦ hdiv
+        ⟨n.natAbs * n.natAbs, by rw [int_sq_eq_natAbs_sq] at heq; exact_mod_cast heq.symm⟩
 
 /-! ### Section 3: Schröter's 2-Term Theta Identity and Determinant -/
 
@@ -985,108 +838,51 @@ theorem theta_deg2_evalZ_eq_basis {s₀ : ℤ} (hs₀ : s₀ ^ 2 = 1) (a₀ : �
     lsSum (fun n ↦ c n * zSignPow s n * qPow (a * n)) hsum =
       c 0 * jTheta (-s₀) (a₀ + 2 * a) (2 * Q) (by omega) +
       c 1 * (zC s * qPow a * jTheta (-s₀) (Q + a₀ + 2 * a) (2 * Q) (by omega)) := by
-  have h2Q : 0 < 2 * Q := by omega
-  have heven : ∀ k : ℤ, c (2 * k) =
-      c 0 * zSignPow s₀ k * qPow (Q * k * (k - 1) + a₀ * k) := by
-    intro k
+  have hs0s0 : zC s₀ * zC s₀ = 1 := by rw [← zC_mul, ← sq, hs₀, zC_one]
+  have hstep : ∀ (r k : ℤ),
+      c (2 * k + r) = c r * zSignPow s₀ k * qPow (Q * k * (k - 1 + r) + a₀ * k) := fun r k ↦ by
     induction k using Int.induction_on with
     | zero => simp
     | succ m ih =>
-      rw [show 2 * ((m : ℤ) + 1) = 2 * (m : ℤ) + 2 by ring, hrec, ih,
+      rw [show 2 * ((m : ℤ) + 1) + r = (2 * (m : ℤ) + r) + 2 by ring, hrec, ih,
         zSignPow_add hs₀, zSignPow_one]
-      have hexp : (a₀ + Q * (2 * (m : ℤ))) + (Q * (m : ℤ) * ((m : ℤ) - 1) + a₀ * (m : ℤ)) =
-          Q * ((m : ℤ) + 1) * ((m : ℤ) + 1 - 1) + a₀ * ((m : ℤ) + 1) := by ring
-      have hq : qPow (a₀ + Q * (2 * (m : ℤ))) * qPow (Q * (m : ℤ) * ((m : ℤ) - 1) + a₀ * (m : ℤ)) =
-          qPow (Q * ((m : ℤ) + 1) * ((m : ℤ) + 1 - 1) + a₀ * ((m : ℤ) + 1)) := by
-        rw [qPow_mul_qPow, hexp]
-      linear_combination (c 0 * zC s₀ * zSignPow s₀ (m : ℤ)) * hq
+      have hq : qPow (a₀ + Q * (2 * (m : ℤ) + r)) * qPow (Q * (m : ℤ) * ((m : ℤ) - 1 + r) + a₀ * (m : ℤ)) =
+          qPow (Q * ((m : ℤ) + 1) * ((m : ℤ) + 1 - 1 + r) + a₀ * ((m : ℤ) + 1)) := by
+        rw [qPow_mul_qPow]; congr 1; ring
+      linear_combination (c r * zC s₀ * zSignPow s₀ (m : ℤ)) * hq
     | pred m ih =>
-      have hstep := hrec (2 * (-(m : ℤ) - 1))
-      rw [show 2 * (-(m : ℤ) - 1) + 2 = 2 * (-(m : ℤ)) by ring, ih] at hstep
-      have hs0s0 : zC s₀ * zC s₀ = 1 := by rw [← zC_mul, ← sq, hs₀, zC_one]
+      have hr := hrec (2 * (-(m : ℤ) - 1) + r)
+      rw [show 2 * (-(m : ℤ) - 1) + r + 2 = 2 * (-(m : ℤ)) + r by ring, ih] at hr
       have hsign : zSignPow s₀ (-(m : ℤ) - 1) = zC s₀ * zSignPow s₀ (-(m : ℤ)) := by
         have hm1 : zSignPow s₀ (-1) = zC s₀ := by rw [zSignPow_neg, zSignPow_one]
-        rw [show -(m : ℤ) - 1 = -(m : ℤ) + (-1) by ring, zSignPow_add hs₀, hm1]
-        ring
-      have hexp : -(a₀ + Q * (2 * (-(m : ℤ) - 1))) + (Q * (-(m : ℤ)) * (-(m : ℤ) - 1) + a₀ * (-(m : ℤ))) =
-          Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1 - 1) + a₀ * (-(m : ℤ) - 1) := by ring
-      calc c (2 * (-(m : ℤ) - 1))
-          = (zC s₀ * zC s₀) * (qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1)))) * qPow (a₀ + Q * (2 * (-(m : ℤ) - 1)))) *
-              c (2 * (-(m : ℤ) - 1)) := by
-              rw [hs0s0, qPow_mul_qPow, neg_add_cancel, qPow_zero, one_mul, one_mul]
-        _ = zC s₀ * qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1)))) *
-              (zC s₀ * qPow (a₀ + Q * (2 * (-(m : ℤ) - 1))) * c (2 * (-(m : ℤ) - 1))) := by ring
-        _ = zC s₀ * qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1)))) *
-              (c 0 * zSignPow s₀ (-(m : ℤ)) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ) - 1) + a₀ * (-(m : ℤ)))) := by
-              rw [← hstep]
-        _ = c 0 * (zC s₀ * zSignPow s₀ (-(m : ℤ))) *
-              (qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1)))) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ) - 1) + a₀ * (-(m : ℤ)))) := by
-              ring
-        _ = c 0 * zSignPow s₀ (-(m : ℤ) - 1) *
-              qPow (Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1 - 1) + a₀ * (-(m : ℤ) - 1)) := by
-              rw [← hsign, qPow_mul_qPow, hexp]
-  have hodd : ∀ k : ℤ, c (2 * k + 1) =
-      c 1 * zSignPow s₀ k * qPow (Q * k * k + a₀ * k) := by
-    intro k
-    induction k using Int.induction_on with
-    | zero => simp
-    | succ m ih =>
-      rw [show 2 * ((m : ℤ) + 1) + 1 = (2 * (m : ℤ) + 1) + 2 by ring, hrec, ih,
-        zSignPow_add hs₀, zSignPow_one]
-      have hexp : (a₀ + Q * (2 * (m : ℤ) + 1)) + (Q * (m : ℤ) * (m : ℤ) + a₀ * (m : ℤ)) =
-          Q * ((m : ℤ) + 1) * ((m : ℤ) + 1) + a₀ * ((m : ℤ) + 1) := by ring
-      have hq : qPow (a₀ + Q * (2 * (m : ℤ) + 1)) * qPow (Q * (m : ℤ) * (m : ℤ) + a₀ * (m : ℤ)) =
-          qPow (Q * ((m : ℤ) + 1) * ((m : ℤ) + 1) + a₀ * ((m : ℤ) + 1)) := by
-        rw [qPow_mul_qPow, hexp]
-      linear_combination (c 1 * zC s₀ * zSignPow s₀ (m : ℤ)) * hq
-    | pred m ih =>
-      have hstep := hrec (2 * (-(m : ℤ) - 1) + 1)
-      rw [show 2 * (-(m : ℤ) - 1) + 1 + 2 = 2 * (-(m : ℤ)) + 1 by ring, ih] at hstep
-      have hs0s0 : zC s₀ * zC s₀ = 1 := by rw [← zC_mul, ← sq, hs₀, zC_one]
-      have hsign : zSignPow s₀ (-(m : ℤ) - 1) = zC s₀ * zSignPow s₀ (-(m : ℤ)) := by
-        have hm1 : zSignPow s₀ (-1) = zC s₀ := by rw [zSignPow_neg, zSignPow_one]
-        rw [show -(m : ℤ) - 1 = -(m : ℤ) + (-1) by ring, zSignPow_add hs₀, hm1]
-        ring
-      have hexp : -(a₀ + Q * (2 * (-(m : ℤ) - 1) + 1)) + (Q * (-(m : ℤ)) * (-(m : ℤ)) + a₀ * (-(m : ℤ))) =
-          Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1) + a₀ * (-(m : ℤ) - 1) := by ring
-      calc c (2 * (-(m : ℤ) - 1) + 1)
-          = (zC s₀ * zC s₀) * (qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + 1))) *
-              qPow (a₀ + Q * (2 * (-(m : ℤ) - 1) + 1))) * c (2 * (-(m : ℤ) - 1) + 1) := by
-              rw [hs0s0, qPow_mul_qPow, neg_add_cancel, qPow_zero, one_mul, one_mul]
-        _ = zC s₀ * qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + 1))) *
-              (zC s₀ * qPow (a₀ + Q * (2 * (-(m : ℤ) - 1) + 1)) * c (2 * (-(m : ℤ) - 1) + 1)) := by ring
-        _ = zC s₀ * qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + 1))) *
-              (c 1 * zSignPow s₀ (-(m : ℤ)) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ)) + a₀ * (-(m : ℤ)))) := by
-              rw [← hstep]
-        _ = c 1 * (zC s₀ * zSignPow s₀ (-(m : ℤ))) *
-              (qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + 1))) *
-                qPow (Q * (-(m : ℤ)) * (-(m : ℤ)) + a₀ * (-(m : ℤ)))) := by ring
-        _ = c 1 * zSignPow s₀ (-(m : ℤ) - 1) *
-              qPow (Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1) + a₀ * (-(m : ℤ) - 1)) := by
-              rw [← hsign, qPow_mul_qPow, hexp]
+        rw [show -(m : ℤ) - 1 = -(m : ℤ) + (-1) by ring, zSignPow_add hs₀, hm1]; ring
+      have hq1 : qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + r))) * qPow (a₀ + Q * (2 * (-(m : ℤ) - 1) + r)) = 1 := by
+        rw [qPow_mul_qPow, neg_add_cancel, qPow_zero]
+      have hq2 : qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + r))) *
+          qPow (Q * (-(m : ℤ)) * (-(m : ℤ) - 1 + r) + a₀ * (-(m : ℤ))) =
+          qPow (Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1 - 1 + r) + a₀ * (-(m : ℤ) - 1)) := by
+        rw [qPow_mul_qPow]; congr 1; ring
+      rw [hsign]
+      linear_combination zC s₀ * qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + r))) * hr.symm -
+        qPow (-(a₀ + Q * (2 * (-(m : ℤ) - 1) + r))) * qPow (a₀ + Q * (2 * (-(m : ℤ) - 1) + r)) *
+          c (2 * (-(m : ℤ) - 1) + r) * hs0s0 -
+        c (2 * (-(m : ℤ) - 1) + r) * hq1 + (c r * zC s₀ * zSignPow s₀ (-(m : ℤ))) * hq2
   rw [lsSum_even_add_odd hsum]
   congr 1
-  · unfold jTheta
-    rw [← lsSum_mul_left]
+  · unfold jTheta; rw [← lsSum_mul_left]
     refine lsSum_congr _ _ fun k ↦ ?_
-    rw [heven k, zSignPow_two_mul, mul_one, neg_neg]
-    have hexp : Q * k * (k - 1) + a₀ * k + a * (2 * k) = jExp (2 * Q) (a₀ + 2 * a) k := by
-      unfold jExp
-      have h2 := two_mul_div_two_mul_pred k
-      nlinarith
+    have he := hstep 0 k; simp only [add_zero] at he
+    rw [he, zSignPow_two_mul, mul_one, neg_neg]
     have hq : qPow (Q * k * (k - 1) + a₀ * k) * qPow (a * (2 * k)) =
-        qPow (jExp (2 * Q) (a₀ + 2 * a) k) := by rw [qPow_mul_qPow, hexp]
+        qPow (jExp (2 * Q) (a₀ + 2 * a) k) := by
+      rw [qPow_mul_qPow]; congr 1; unfold jExp; have := two_mul_div_two_mul_pred k; nlinarith
     linear_combination (c 0 * zSignPow s₀ k) * hq
-  · unfold jTheta
-    rw [← lsSum_mul_left, ← lsSum_mul_left]
+  · unfold jTheta; rw [← lsSum_mul_left, ← lsSum_mul_left]
     refine lsSum_congr _ _ fun k ↦ ?_
-    rw [hodd k, zSignPow_two_mul_add_one, neg_neg]
-    have hexp : Q * k * k + a₀ * k + a * (2 * k + 1) = a + jExp (2 * Q) (Q + a₀ + 2 * a) k := by
-      unfold jExp
-      have h2 := two_mul_div_two_mul_pred k
-      nlinarith
-    have hq : qPow (Q * k * k + a₀ * k) * qPow (a * (2 * k + 1)) =
-        qPow a * qPow (jExp (2 * Q) (Q + a₀ + 2 * a) k) := by rw [qPow_mul_qPow, qPow_mul_qPow, hexp]
+    rw [hstep 1 k, zSignPow_two_mul_add_one, neg_neg]
+    have hq : qPow (Q * k * (k - 1 + 1) + a₀ * k) * qPow (a * (2 * k + 1)) =
+        qPow a * qPow (jExp (2 * Q) (Q + a₀ + 2 * a) k) := by
+      rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; unfold jExp; have := two_mul_div_two_mul_pred k; nlinarith
     linear_combination (c 1 * zC s * zSignPow s₀ k) * hq
 
 /-- Corollary: if a degree-2 formal theta series vanishes at two points with nonzero Schröter
@@ -1144,27 +940,17 @@ theorem weierstrass_three_term
   let α : ℤ → LSQ := fun e ↦ jTheta (-S) (Q - E + 2 * e) (2 * Q) h2Q
   let β : ℤ → ℤ → LSQ := fun s e ↦ zC s * qPow (-e) * jTheta (-S) (-E + 2 * e) (2 * Q) h2Q
   have hP : ∀ (s e : ℤ), s ^ 2 = 1 →
-      jTheta s e Q hQ * jTheta (S * s) (E - e) Q hQ = e₀ * α e - e₁b * β s e := by
-    intro s e hs
-    have hSs : (S * s) ^ 2 = 1 := by
-      calc (S * s) ^ 2 = S ^ 2 * s ^ 2 := by ring
-        _ = 1 := by rw [hS, hs, mul_one]
-    have hsch := schroeter_identity hs hSs e (E - e) hQ
-    have hsign : -(s * (S * s)) = -S := by
-      calc -(s * (S * s)) = -S * s ^ 2 := by ring
-        _ = -S := by rw [hs, mul_one]
-    rw [hsign, show e + (E - e) = E by ring, show Q + e - (E - e) = Q - E + 2 * e by ring,
+      jTheta s e Q hQ * jTheta (S * s) (E - e) Q hQ = e₀ * α e - e₁b * β s e := fun s e hs ↦ by
+    have hsch := schroeter_identity hs (by rw [mul_pow, hS, hs, one_mul] : (S * s) ^ 2 = 1) e (E - e) hQ
+    rw [show -(s * (S * s)) = -S by linear_combination -S * hs,
+      show e + (E - e) = E by ring, show Q + e - (E - e) = Q - E + 2 * e by ring,
       show Q + e + (E - e) = Q + E by ring, show e - (E - e) = -E + 2 * e by ring] at hsch
-    rw [hsch]
-    simp only [e₀, e₁b, α, β, zC_mul]
-    have hq : qPow (E - e) = qPow E * qPow (-e) := by rw [qPow_mul_qPow]; congr 1
-    rw [hq]
-    ring
+    rw [hsch]; simp only [e₀, e₁b, α, β, zC_mul, show qPow (E - e) = qPow E * qPow (-e) by
+      rw [qPow_mul_qPow]; congr 1]; ring
   have hD : ∀ (sa sb ea eb : ℤ), sa ^ 2 = 1 → sb ^ 2 = 1 →
       zC (sa * sb) * qPow (ea + eb) * (α ea * β sb eb - β sa ea * α eb) =
         zC sa * qPow ea * jTheta (sa * sb) (eb - ea) Q hQ *
-          jTheta (S * sa * sb) (ea + eb - E) Q hQ := by
-    intro sa sb ea eb hsa hsb
+          jTheta (S * sa * sb) (ea + eb - E) Q hQ := fun sa sb ea eb hsa hsb ↦ by
     have hdet := schroeter_det hS hsa hsb (-E) ea eb hQ
     rw [show -E + ea + eb = ea + eb - E by ring,
       show Q + -E + 2 * ea = Q - E + 2 * ea by ring,
@@ -1173,55 +959,22 @@ theorem weierstrass_three_term
     have hsbsb : zC sb * zC sb = 1 := by rw [← zC_mul, ← sq, hsb, zC_one]
     have hqa : qPow (ea + eb) * qPow (-eb) = qPow ea := by rw [qPow_mul_qPow]; congr 1; ring
     have hqb : qPow (ea + eb) * qPow (-ea) = qPow eb := by rw [qPow_mul_qPow]; congr 1; ring
-    have hlhs : zC (sa * sb) * qPow (ea + eb) * (α ea * β sb eb - β sa ea * α eb) =
-        -(jTheta (-S) (-E + 2 * ea) (2 * Q) h2Q *
-            (zC sb * qPow eb * jTheta (-S) (Q - E + 2 * eb) (2 * Q) h2Q) -
-          (zC sa * qPow ea * jTheta (-S) (Q - E + 2 * ea) (2 * Q) h2Q) *
-            jTheta (-S) (-E + 2 * eb) (2 * Q) h2Q) := by
-      simp only [α, β, zC_mul]
-      calc zC sa * zC sb * qPow (ea + eb) *
-            (jTheta (-S) (Q - E + 2 * ea) (2 * Q) h2Q * (zC sb * qPow (-eb) * jTheta (-S) (-E + 2 * eb) (2 * Q) h2Q) -
-              zC sa * qPow (-ea) * jTheta (-S) (-E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (Q - E + 2 * eb) (2 * Q) h2Q)
-          = zC sa * (zC sb * zC sb) * (qPow (ea + eb) * qPow (-eb)) *
-              jTheta (-S) (Q - E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (-E + 2 * eb) (2 * Q) h2Q -
-            (zC sa * zC sa) * zC sb * (qPow (ea + eb) * qPow (-ea)) *
-              jTheta (-S) (-E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (Q - E + 2 * eb) (2 * Q) h2Q := by ring
-        _ = zC sa * qPow ea * jTheta (-S) (Q - E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (-E + 2 * eb) (2 * Q) h2Q -
-            zC sb * qPow eb * jTheta (-S) (-E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (Q - E + 2 * eb) (2 * Q) h2Q := by
-              rw [hsasa, hsbsb, hqa, hqb]; ring
-        _ = -(jTheta (-S) (-E + 2 * ea) (2 * Q) h2Q *
-              (zC sb * qPow eb * jTheta (-S) (Q - E + 2 * eb) (2 * Q) h2Q) -
-            (zC sa * qPow ea * jTheta (-S) (Q - E + 2 * ea) (2 * Q) h2Q) *
-              jTheta (-S) (-E + 2 * eb) (2 * Q) h2Q) := by ring
-    rw [hlhs, hdet]; ring
-  have hP1 := hP s₁ e₁ hs₁
-  have hP2 := hP s₂ e₂ hs₂
-  have hP3 := hP s₃ e₃ hs₃
-  have hD23 := hD s₂ s₃ e₂ e₃ hs₂ hs₃
-  have hD13 := hD s₁ s₃ e₁ e₃ hs₁ hs₃
-  have hD12 := hD s₁ s₂ e₁ e₂ hs₁ hs₂
-  -- Pure 3×2 determinant identity in LSQ:
+    simp only [α, β, zC_mul]
+    linear_combination -hdet +
+      zC sa * qPow ea * jTheta (-S) (Q - E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (-E + 2 * eb) (2 * Q) h2Q * hsbsb +
+      zC sa * zC sb * zC sb * jTheta (-S) (Q - E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (-E + 2 * eb) (2 * Q) h2Q * hqa -
+      zC sb * qPow eb * jTheta (-S) (-E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (Q - E + 2 * eb) (2 * Q) h2Q * hsasa -
+      zC sa * zC sa * zC sb * jTheta (-S) (-E + 2 * ea) (2 * Q) h2Q * jTheta (-S) (Q - E + 2 * eb) (2 * Q) h2Q * hqb
   have hdet0 : (α e₂ * β s₃ e₃ - β s₂ e₂ * α e₃) * (e₀ * α e₁ - e₁b * β s₁ e₁) -
       (α e₁ * β s₃ e₃ - β s₁ e₁ * α e₃) * (e₀ * α e₂ - e₁b * β s₂ e₂) +
       (α e₁ * β s₂ e₂ - β s₁ e₁ * α e₂) * (e₀ * α e₃ - e₁b * β s₃ e₃) = 0 := by ring
-  -- Multiply hdet0 by zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) and clear unit zC (s₁ * s₂) * qPow (e₁ + e₂):
-  have hs1s1 : zC s₁ * zC s₁ = 1 := by rw [← zC_mul, ← sq, hs₁, zC_one]
   have hs2s2 : zC s₂ * zC s₂ = 1 := by rw [← zC_mul, ← sq, hs₂, zC_one]
-  have hunit1 : zC s₃ * qPow e₃ * (zC (s₁ * s₂) * qPow (e₁ + e₂)) =
-      zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) := by
-    have hq : qPow e₃ * qPow (e₁ + e₂) = qPow (e₁ + e₂ + e₃) := by rw [qPow_mul_qPow]; congr 1; ring
-    simp only [zC_mul]
-    linear_combination (zC s₁ * zC s₂ * zC s₃) * hq
-  have hunit2 : zC s₂ * qPow e₂ * (zC (s₁ * s₃) * qPow (e₁ + e₃)) =
-      zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) := by
-    have hq : qPow e₂ * qPow (e₁ + e₃) = qPow (e₁ + e₂ + e₃) := by rw [qPow_mul_qPow]; congr 1; ring
-    simp only [zC_mul]
-    linear_combination (zC s₁ * zC s₂ * zC s₃) * hq
-  have hunit3 : zC s₁ * qPow e₁ * (zC (s₂ * s₃) * qPow (e₂ + e₃)) =
-      zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) := by
-    have hq : qPow e₁ * qPow (e₂ + e₃) = qPow (e₁ + e₂ + e₃) := by rw [qPow_mul_qPow]; congr 1; ring
-    simp only [zC_mul]
-    linear_combination (zC s₁ * zC s₂ * zC s₃) * hq
+  have hD23 := hD s₂ s₃ e₂ e₃ hs₂ hs₃; have hD13 := hD s₁ s₃ e₁ e₃ hs₁ hs₃; have hD12 := hD s₁ s₂ e₁ e₂ hs₁ hs₂
+  have hP1 := hP s₁ e₁ hs₁; have hP2 := hP s₂ e₂ hs₂; have hP3 := hP s₃ e₃ hs₃
+  have hq12 : qPow (e₁ + e₂) = qPow e₁ * qPow e₂ := qPow_add e₁ e₂
+  have hq3 : qPow (e₁ + e₂) * qPow (e₃ - e₂) = qPow e₃ * qPow e₁ := by rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; ring
+  have hq123 (a b c : ℤ) (h : a + b + c = e₁ + e₂ + e₃) : qPow a * qPow (b + c) = qPow (e₁ + e₂ + e₃) := by
+    rw [qPow_mul_qPow, ← h, add_assoc]
   have hscaled : zC s₁ * zC s₂ * qPow (e₁ + e₂) *
       (jTheta s₁ e₁ Q hQ * jTheta (S * s₁) (E - e₁) Q hQ *
         jTheta (s₂ * s₃) (e₃ - e₂) Q hQ * jTheta (S * s₂ * s₃) (e₂ + e₃ - E) Q hQ -
@@ -1233,64 +986,34 @@ theorem weierstrass_three_term
     have ht1 : zC s₁ * zC s₂ * qPow (e₁ + e₂) *
         (jTheta s₁ e₁ Q hQ * jTheta (S * s₁) (E - e₁) Q hQ *
           jTheta (s₂ * s₃) (e₃ - e₂) Q hQ * jTheta (S * s₂ * s₃) (e₂ + e₃ - E) Q hQ) =
-        zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) *
+        zC s₁ * zC s₂ * zC s₃ * qPow (e₁ + e₂ + e₃) *
           ((α e₂ * β s₃ e₃ - β s₂ e₂ * α e₃) * (e₀ * α e₁ - e₁b * β s₁ e₁)) := by
-      rw [← hP1, ← hunit3]
-      calc zC s₁ * zC s₂ * qPow (e₁ + e₂) *
-            (jTheta s₁ e₁ Q hQ * jTheta (S * s₁) (E - e₁) Q hQ *
-              jTheta (s₂ * s₃) (e₃ - e₂) Q hQ * jTheta (S * s₂ * s₃) (e₂ + e₃ - E) Q hQ)
-          = (zC s₁ * qPow e₁) *
-              (zC s₂ * qPow e₂ * jTheta (s₂ * s₃) (e₃ - e₂) Q hQ * jTheta (S * s₂ * s₃) (e₂ + e₃ - E) Q hQ) *
-              (jTheta s₁ e₁ Q hQ * jTheta (S * s₁) (E - e₁) Q hQ) := by
-                rw [qPow_add]; ring
-        _ = (zC s₁ * qPow e₁) * (zC (s₂ * s₃) * qPow (e₂ + e₃) * (α e₂ * β s₃ e₃ - β s₂ e₂ * α e₃)) *
-              (jTheta s₁ e₁ Q hQ * jTheta (S * s₁) (E - e₁) Q hQ) := by rw [← hD23]
-        _ = _ := by ring
+      rw [← hP1, hq12, ← hq123 e₁ e₂ e₃ (by ring)]; simp only [zC_mul] at hD23
+      linear_combination -(zC s₁ * qPow e₁ * (jTheta s₁ e₁ Q hQ * jTheta (S * s₁) (E - e₁) Q hQ)) * hD23
     have ht2 : zC s₁ * zC s₂ * qPow (e₁ + e₂) *
         (jTheta s₂ e₂ Q hQ * jTheta (S * s₂) (E - e₂) Q hQ *
           jTheta (s₁ * s₃) (e₃ - e₁) Q hQ * jTheta (S * s₁ * s₃) (e₁ + e₃ - E) Q hQ) =
-        zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) *
+        zC s₁ * zC s₂ * zC s₃ * qPow (e₁ + e₂ + e₃) *
           ((α e₁ * β s₃ e₃ - β s₁ e₁ * α e₃) * (e₀ * α e₂ - e₁b * β s₂ e₂)) := by
-      rw [← hP2, ← hunit2]
-      calc zC s₁ * zC s₂ * qPow (e₁ + e₂) *
-            (jTheta s₂ e₂ Q hQ * jTheta (S * s₂) (E - e₂) Q hQ *
-              jTheta (s₁ * s₃) (e₃ - e₁) Q hQ * jTheta (S * s₁ * s₃) (e₁ + e₃ - E) Q hQ)
-          = (zC s₂ * qPow e₂) *
-              (zC s₁ * qPow e₁ * jTheta (s₁ * s₃) (e₃ - e₁) Q hQ * jTheta (S * s₁ * s₃) (e₁ + e₃ - E) Q hQ) *
-              (jTheta s₂ e₂ Q hQ * jTheta (S * s₂) (E - e₂) Q hQ) := by
-                rw [qPow_add]; ring
-        _ = (zC s₂ * qPow e₂) * (zC (s₁ * s₃) * qPow (e₁ + e₃) * (α e₁ * β s₃ e₃ - β s₁ e₁ * α e₃)) *
-              (jTheta s₂ e₂ Q hQ * jTheta (S * s₂) (E - e₂) Q hQ) := by rw [← hD13]
-        _ = _ := by ring
+      rw [← hP2, hq12, ← hq123 e₂ e₁ e₃ (by ring)]; simp only [zC_mul] at hD13
+      linear_combination -(zC s₂ * qPow e₂ * (jTheta s₂ e₂ Q hQ * jTheta (S * s₂) (E - e₂) Q hQ)) * hD13
     have ht3 : zC s₁ * zC s₂ * qPow (e₁ + e₂) *
         (zC (s₂ * s₃) * qPow (e₃ - e₂) *
           jTheta s₃ e₃ Q hQ * jTheta (S * s₃) (E - e₃) Q hQ *
           jTheta (s₁ * s₂) (e₂ - e₁) Q hQ * jTheta (S * s₁ * s₂) (e₁ + e₂ - E) Q hQ) =
-        zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) *
+        zC s₁ * zC s₂ * zC s₃ * qPow (e₁ + e₂ + e₃) *
           ((α e₁ * β s₂ e₂ - β s₁ e₁ * α e₂) * (e₀ * α e₃ - e₁b * β s₃ e₃)) := by
-      rw [← hP3, ← hunit1]
-      have hq3 : qPow (e₁ + e₂) * qPow (e₃ - e₂) = qPow e₃ * qPow e₁ := by
-        rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; ring
-      calc zC s₁ * zC s₂ * qPow (e₁ + e₂) *
-            (zC (s₂ * s₃) * qPow (e₃ - e₂) *
-              jTheta s₃ e₃ Q hQ * jTheta (S * s₃) (E - e₃) Q hQ *
-              jTheta (s₁ * s₂) (e₂ - e₁) Q hQ * jTheta (S * s₁ * s₂) (e₁ + e₂ - E) Q hQ)
-          = (zC s₂ * zC s₂) * (zC s₃ * qPow e₃) *
-              (zC s₁ * qPow e₁ * jTheta (s₁ * s₂) (e₂ - e₁) Q hQ * jTheta (S * s₁ * s₂) (e₁ + e₂ - E) Q hQ) *
-              (jTheta s₃ e₃ Q hQ * jTheta (S * s₃) (E - e₃) Q hQ) := by
-                rw [zC_mul]
-                linear_combination (zC s₁ * zC s₂ * zC s₂ * zC s₃ *
-                  jTheta s₃ e₃ Q hQ * jTheta (S * s₃) (E - e₃) Q hQ *
-                  jTheta (s₁ * s₂) (e₂ - e₁) Q hQ * jTheta (S * s₁ * s₂) (e₁ + e₂ - E) Q hQ) * hq3
-        _ = (zC s₃ * qPow e₃) * (zC (s₁ * s₂) * qPow (e₁ + e₂) * (α e₁ * β s₂ e₂ - β s₁ e₁ * α e₂)) *
-              (jTheta s₃ e₃ Q hQ * jTheta (S * s₃) (E - e₃) Q hQ) := by rw [hs2s2, one_mul, ← hD12]
-        _ = _ := by ring
-    linear_combination ht1 - ht2 + ht3 + zC (s₁ * s₂ * s₃) * qPow (e₁ + e₂ + e₃) * hdet0
-  have hunit_ne : zC s₁ * zC s₂ * qPow (e₁ + e₂) ≠ 0 := by
-    refine mul_ne_zero (mul_ne_zero ?_ ?_) (qPow_ne_zero _)
-    · exact zC_ne_zero (by intro h; rw [h] at hs₁; norm_num at hs₁)
-    · exact zC_ne_zero (by intro h; rw [h] at hs₂; norm_num at hs₂)
-  exact (mul_eq_zero.mp hscaled).resolve_left hunit_ne
+      rw [← hP3, ← hq123 e₃ e₁ e₂ (by ring)]; simp only [zC_mul] at hD12 ⊢
+      linear_combination (zC s₁ * zC s₂ * zC s₂ * zC s₃ * jTheta s₃ e₃ Q hQ *
+        jTheta (S * s₃) (E - e₃) Q hQ * jTheta (s₁ * s₂) (e₂ - e₁) Q hQ *
+        jTheta (S * s₁ * s₂) (e₁ + e₂ - E) Q hQ) * hq3 +
+        (zC s₁ * zC s₃ * qPow e₃ * qPow e₁ * jTheta s₃ e₃ Q hQ * jTheta (S * s₃) (E - e₃) Q hQ *
+        jTheta (s₁ * s₂) (e₂ - e₁) Q hQ * jTheta (S * s₁ * s₂) (e₁ + e₂ - E) Q hQ) * hs2s2 -
+        (zC s₃ * qPow e₃ * (jTheta s₃ e₃ Q hQ * jTheta (S * s₃) (E - e₃) Q hQ)) * hD12
+    linear_combination ht1 - ht2 + ht3 + zC s₁ * zC s₂ * zC s₃ * qPow (e₁ + e₂ + e₃) * hdet0
+  exact (mul_eq_zero.mp hscaled).resolve_left (mul_ne_zero (mul_ne_zero
+    (zC_ne_zero fun h ↦ by rw [h] at hs₁; norm_num at hs₁)
+    (zC_ne_zero fun h ↦ by rw [h] at hs₂; norm_num at hs₂)) (qPow_ne_zero _))
 
 end LostNotebook.Core.HickersonG
 

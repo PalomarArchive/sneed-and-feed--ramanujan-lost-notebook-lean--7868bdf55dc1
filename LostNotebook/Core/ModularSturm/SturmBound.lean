@@ -84,30 +84,22 @@ theorem dedekindPsi_prime {p : ℕ} (hp : p.Prime) : dedekindPsi p = p + 1 := by
 
 theorem dedekindPsi_mul_of_coprime {m n : ℕ} (hcop : m.Coprime n) :
     dedekindPsi (m * n) = dedekindPsi m * dedekindPsi n := by
-  rcases eq_or_ne m 0 with rfl | hm
-  · simp
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp
+  rcases eq_or_ne m 0 with rfl | hm; · simp
+  rcases eq_or_ne n 0 with rfl | hn; · simp
   rw [dedekindPsi_eq_prod_primeFactors (mul_ne_zero hm hn),
     dedekindPsi_eq_prod_primeFactors hm, dedekindPsi_eq_prod_primeFactors hn,
     Nat.primeFactors_mul hm hn, Finset.prod_union hcop.disjoint_primeFactors]
-  congr 1
-  · refine Finset.prod_congr rfl fun p hp ↦ ?_
-    have hnot : p ∉ n.primeFactors := Finset.disjoint_left.mp hcop.disjoint_primeFactors hp
-    have hfn : n.factorization p = 0 := by
-      rwa [← Finsupp.notMem_support_iff, Nat.support_factorization]
-    rw [Nat.factorization_mul hm hn, Finsupp.add_apply, hfn, add_zero]
-  · refine Finset.prod_congr rfl fun p hp ↦ ?_
-    have hnot : p ∉ m.primeFactors := Finset.disjoint_right.mp hcop.disjoint_primeFactors hp
-    have hfm : m.factorization p = 0 := by
-      rwa [← Finsupp.notMem_support_iff, Nat.support_factorization]
-    rw [Nat.factorization_mul hm hn, Finsupp.add_apply, hfm, zero_add]
+  have hfac {b p : ℕ} (h : p ∉ b.primeFactors) : b.factorization p = 0 := by
+    rwa [← Finsupp.notMem_support_iff, Nat.support_factorization]
+  congr 1 <;> refine Finset.prod_congr rfl fun p hp ↦ ?_
+  · rw [Nat.factorization_mul hm hn, Finsupp.add_apply,
+      hfac (Finset.disjoint_left.mp hcop.disjoint_primeFactors hp), add_zero]
+  · rw [Nat.factorization_mul hm hn, Finsupp.add_apply,
+      hfac (Finset.disjoint_right.mp hcop.disjoint_primeFactors hp), zero_add]
 
 theorem dedekindPsi_pos {N : ℕ} (hN : N ≠ 0) : 0 < dedekindPsi N := by
   rw [dedekindPsi_eq_prod_primeFactors hN]
-  refine Finset.prod_pos fun p hp ↦ ?_
-  have hp_pos : 0 < p := (Nat.prime_of_mem_primeFactors hp).pos
-  positivity
+  exact Finset.prod_pos fun p hp ↦ by have := (Nat.prime_of_mem_primeFactors hp).pos; positivity
 
 /-- Concrete evaluations of `dedekindPsi` for common prime and composite levels. -/
 theorem dedekindPsi_two : dedekindPsi 2 = 3 := dedekindPsi_prime (by decide)
@@ -116,61 +108,46 @@ theorem dedekindPsi_four : dedekindPsi 4 = 6 := by
   simpa using dedekindPsi_prime_pow (p := 2) (e := 2) (by decide) (by decide)
 theorem dedekindPsi_five : dedekindPsi 5 = 6 := dedekindPsi_prime (by decide)
 theorem dedekindPsi_six : dedekindPsi 6 = 12 := by
-  rw [show (6 : ℕ) = 2 * 3 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_three]
+  rw [show (6 : ℕ) = 2 * 3 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_three]
 theorem dedekindPsi_seven : dedekindPsi 7 = 8 := dedekindPsi_prime (by decide)
 theorem dedekindPsi_eight : dedekindPsi 8 = 12 := by
   simpa using dedekindPsi_prime_pow (p := 2) (e := 3) (by decide) (by decide)
 theorem dedekindPsi_nine : dedekindPsi 9 = 12 := by
   simpa using dedekindPsi_prime_pow (p := 3) (e := 2) (by decide) (by decide)
 theorem dedekindPsi_ten : dedekindPsi 10 = 18 := by
-  rw [show (10 : ℕ) = 2 * 5 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_five]
+  rw [show (10 : ℕ) = 2 * 5 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_five]
 theorem dedekindPsi_eleven : dedekindPsi 11 = 12 := dedekindPsi_prime (by decide)
 theorem dedekindPsi_twelve : dedekindPsi 12 = 24 := by
-  rw [show (12 : ℕ) = 4 * 3 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_four, dedekindPsi_three]
+  rw [show (12 : ℕ) = 4 * 3 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_four, dedekindPsi_three]
 theorem dedekindPsi_thirteen : dedekindPsi 13 = 14 := dedekindPsi_prime (by decide)
 theorem dedekindPsi_fourteen : dedekindPsi 14 = 24 := by
-  rw [show (14 : ℕ) = 2 * 7 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_seven]
+  rw [show (14 : ℕ) = 2 * 7 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_seven]
 theorem dedekindPsi_fifteen : dedekindPsi 15 = 24 := by
-  rw [show (15 : ℕ) = 3 * 5 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_three, dedekindPsi_five]
+  rw [show (15 : ℕ) = 3 * 5 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_three, dedekindPsi_five]
 theorem dedekindPsi_twentyOne : dedekindPsi 21 = 32 := by
-  rw [show (21 : ℕ) = 3 * 7 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_three, dedekindPsi_seven]
+  rw [show (21 : ℕ) = 3 * 7 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_three, dedekindPsi_seven]
 theorem dedekindPsi_twentyFive : dedekindPsi 25 = 30 := by
   simpa using dedekindPsi_prime_pow (p := 5) (e := 2) (by decide) (by decide)
 theorem dedekindPsi_twentySix : dedekindPsi 26 = 42 := by
-  rw [show (26 : ℕ) = 2 * 13 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_thirteen]
+  rw [show (26 : ℕ) = 2 * 13 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_thirteen]
 theorem dedekindPsi_thirtyOne : dedekindPsi 31 = 32 := dedekindPsi_prime (by decide)
 theorem dedekindPsi_thirtyFour : dedekindPsi 34 = 54 := by
-  rw [show (34 : ℕ) = 2 * 17 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_prime (by decide)]
+  rw [show (34 : ℕ) = 2 * 17 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_prime (by decide)]
 theorem dedekindPsi_thirtyFive : dedekindPsi 35 = 48 := by
-  rw [show (35 : ℕ) = 5 * 7 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_five, dedekindPsi_seven]
+  rw [show (35 : ℕ) = 5 * 7 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_five, dedekindPsi_seven]
 theorem dedekindPsi_thirtySix : dedekindPsi 36 = 72 := by
-  rw [show (36 : ℕ) = 4 * 9 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_four, dedekindPsi_nine]
+  rw [show (36 : ℕ) = 4 * 9 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_four, dedekindPsi_nine]
 theorem dedekindPsi_fortyFour : dedekindPsi 44 = 72 := by
-  rw [show (44 : ℕ) = 4 * 11 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_four, dedekindPsi_eleven]
+  rw [show (44 : ℕ) = 4 * 11 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_four, dedekindPsi_eleven]
 theorem dedekindPsi_fortySix : dedekindPsi 46 = 72 := by
-  rw [show (46 : ℕ) = 2 * 23 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_prime (by decide)]
+  rw [show (46 : ℕ) = 2 * 23 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_prime (by decide)]
 theorem dedekindPsi_fiftyFour : dedekindPsi 54 = 108 := by
-  rw [show (54 : ℕ) = 2 * 3 ^ 3 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_prime_pow (by decide) (by decide)]
+  rw [show (54 : ℕ) = 2 * 3 ^ 3 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_prime_pow (by decide) (by decide)]
   norm_num
 theorem dedekindPsi_sixtySix : dedekindPsi 66 = 144 := by
-  rw [show (66 : ℕ) = 6 * 11 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_six, dedekindPsi_eleven]
+  rw [show (66 : ℕ) = 6 * 11 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_six, dedekindPsi_eleven]
 theorem dedekindPsi_ninetyFour : dedekindPsi 94 = 144 := by
-  rw [show (94 : ℕ) = 2 * 47 by decide, dedekindPsi_mul_of_coprime (by decide),
-    dedekindPsi_two, dedekindPsi_prime (by decide)]
+  rw [show (94 : ℕ) = 2 * 47 by rfl, dedekindPsi_mul_of_coprime (by decide), dedekindPsi_two, dedekindPsi_prime (by decide)]
 
 end DedekindPsi
 
@@ -186,13 +163,12 @@ private instance instMulActionUnitsPrimPair (N : ℕ) : MulAction (ZMod N)ˣ (Pr
   smul u p :=
     ⟨((u : ZMod N) * p.1.1, (u : ZMod N) * p.1.2), by
       obtain ⟨r, s, hrs⟩ := p.2
-      refine ⟨r * (u⁻¹ : (ZMod N)ˣ), s * (u⁻¹ : (ZMod N)ˣ), ?_⟩
-      calc r * ↑u⁻¹ * (↑u * p.1.1) + s * ↑u⁻¹ * (↑u * p.1.2)
-          = r * ((↑u⁻¹ : ZMod N) * ↑u) * p.1.1 + s * ((↑u⁻¹ : ZMod N) * ↑u) * p.1.2 := by ring
-        _ = r * p.1.1 + s * p.1.2 := by simp
-        _ = 1 := hrs⟩
-  one_smul p := Subtype.ext (Prod.ext (one_mul _) (one_mul _))
-  mul_smul u v p := Subtype.ext (Prod.ext (mul_assoc _ _ _) (mul_assoc _ _ _))
+      exact ⟨r * (u⁻¹ : (ZMod N)ˣ), s * (u⁻¹ : (ZMod N)ˣ), by
+        rw [show r * ↑u⁻¹ * (↑u * p.1.1) + s * ↑u⁻¹ * (↑u * p.1.2) =
+            r * ((↑u⁻¹ : ZMod N) * ↑u) * p.1.1 + s * ((↑u⁻¹ : ZMod N) * ↑u) * p.1.2 by ring]
+        simp [hrs]⟩⟩
+  one_smul _ := Subtype.ext (Prod.ext (one_mul _) (one_mul _))
+  mul_smul _ _ _ := Subtype.ext (Prod.ext (mul_assoc _ _ _) (mul_assoc _ _ _))
 
 /-- The projective line `ℙ¹(ℤ/Nℤ) = (ZMod N)ˣ \ PrimPair N`. -/
 private abbrev P1 (N : ℕ) : Type :=
@@ -203,114 +179,54 @@ private lemma P1_mk_eq_iff {N : ℕ} {p q : PrimPair N} :
       Quotient.mk (MulAction.orbitRel (ZMod N)ˣ (PrimPair N)) q ↔
       ∃ u : (ZMod N)ˣ, (u : ZMod N) * q.1.1 = p.1.1 ∧ (u : ZMod N) * q.1.2 = p.1.2 := by
   rw [Quotient.eq'']
-  change (∃ u : (ZMod N)ˣ, u • q = p) ↔ _
-  constructor
-  · rintro ⟨u, hu⟩
-    exact ⟨u, congrArg (fun x : PrimPair N ↦ x.1.1) hu, congrArg (fun x : PrimPair N ↦ x.1.2) hu⟩
-  · rintro ⟨u, h1, h2⟩
-    exact ⟨u, Subtype.ext (Prod.ext h1 h2)⟩
+  exact ⟨fun ⟨u, hu⟩ ↦ ⟨u, congrArg (·.1.1) hu, congrArg (·.1.2) hu⟩,
+    fun ⟨u, h1, h2⟩ ↦ ⟨u, Subtype.ext (Prod.ext h1 h2)⟩⟩
 
-private lemma primPair_of_coprime_pair {m n : ℕ} (hcop : m.Coprime n)
-    (pm : PrimPair m) (pn : PrimPair n) :
-    ∃ u v : ZMod (m * n),
-      u * (ZMod.chineseRemainder hcop).symm (pm.1.1, pn.1.1) +
-        v * (ZMod.chineseRemainder hcop).symm (pm.1.2, pn.1.2) = 1 := by
-  obtain ⟨um, vm, hm⟩ := pm.2
-  obtain ⟨un, vn, hn⟩ := pn.2
-  refine ⟨(ZMod.chineseRemainder hcop).symm (um, un),
-    (ZMod.chineseRemainder hcop).symm (vm, vn), ?_⟩
-  apply (ZMod.chineseRemainder hcop).injective
-  simp [map_add, map_mul, map_one, hm, hn]
-
-private lemma primPair_fst_of_mul {m n : ℕ} (hcop : m.Coprime n) (p : PrimPair (m * n)) :
-    ∃ u v : ZMod m,
-      u * (ZMod.chineseRemainder hcop p.1.1).1 + v * (ZMod.chineseRemainder hcop p.1.2).1 = 1 := by
-  obtain ⟨u, v, huv⟩ := p.2
-  refine ⟨(ZMod.chineseRemainder hcop u).1, (ZMod.chineseRemainder hcop v).1, ?_⟩
-  have h := congrArg (fun x ↦ (ZMod.chineseRemainder hcop x).1) huv
-  simpa [map_add, map_mul, map_one] using h
-
-private lemma primPair_snd_of_mul {m n : ℕ} (hcop : m.Coprime n) (p : PrimPair (m * n)) :
-    ∃ u v : ZMod n,
-      u * (ZMod.chineseRemainder hcop p.1.1).2 + v * (ZMod.chineseRemainder hcop p.1.2).2 = 1 := by
-  obtain ⟨u, v, huv⟩ := p.2
-  refine ⟨(ZMod.chineseRemainder hcop u).2, (ZMod.chineseRemainder hcop v).2, ?_⟩
-  have h := congrArg (fun x ↦ (ZMod.chineseRemainder hcop x).2) huv
-  simpa [map_add, map_mul, map_one] using h
+private lemma primPair_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) {x y : R}
+    (h : ∃ u v, u * x + v * y = 1) : ∃ u v, u * f x + v * f y = 1 :=
+  let ⟨u, v, huv⟩ := h; ⟨f u, f v, by simpa [map_add, map_mul, map_one] using congrArg f huv⟩
 
 /-- Chinese Remainder Theorem decomposition `ℙ¹(ℤ/mnℤ) ≃ ℙ¹(ℤ/mℤ) × ℙ¹(ℤ/nℤ)` for coprime `m, n`. -/
 private noncomputable def P1_equiv_prod {m n : ℕ} (hcop : m.Coprime n) :
     P1 (m * n) ≃ P1 m × P1 n := by
   let e := ZMod.chineseRemainder hcop
+  let f1 : ZMod (m * n) →+* ZMod m := (RingHom.fst _ _).comp e.toRingHom
+  let f2 : ZMod (m * n) →+* ZMod n := (RingHom.snd _ _).comp e.toRingHom
   let toF : P1 (m * n) → P1 m × P1 n :=
     Quotient.lift
-      (fun p : PrimPair (m * n) ↦
-        (Quotient.mk (MulAction.orbitRel (ZMod m)ˣ (PrimPair m))
-            ⟨((e p.1.1).1, (e p.1.2).1), primPair_fst_of_mul hcop p⟩,
-         Quotient.mk (MulAction.orbitRel (ZMod n)ˣ (PrimPair n))
-            ⟨((e p.1.1).2, (e p.1.2).2), primPair_snd_of_mul hcop p⟩))
-      (fun p q hpq ↦ by
-        obtain ⟨u, hu⟩ := hpq
-        have h1 : (u : ZMod (m * n)) * q.1.1 = p.1.1 := congrArg (fun x : PrimPair _ ↦ x.1.1) hu
-        have h2 : (u : ZMod (m * n)) * q.1.2 = p.1.2 := congrArg (fun x : PrimPair _ ↦ x.1.2) hu
-        have hu1 : IsUnit (e u).1 := by
-          refine ⟨⟨(e u).1, (e u.inv).1, ?_, ?_⟩, rfl⟩
-          · have h := congrArg (fun x ↦ (e x).1) u.val_inv
-            simpa only [map_mul, map_one, Prod.fst_mul, Prod.fst_one] using h
-          · have h := congrArg (fun x ↦ (e x).1) u.inv_val
-            simpa only [map_mul, map_one, Prod.fst_mul, Prod.fst_one] using h
-        have hu2 : IsUnit (e u).2 := by
-          refine ⟨⟨(e u).2, (e u.inv).2, ?_, ?_⟩, rfl⟩
-          · have h := congrArg (fun x ↦ (e x).2) u.val_inv
-            simpa only [map_mul, map_one, Prod.snd_mul, Prod.snd_one] using h
-          · have h := congrArg (fun x ↦ (e x).2) u.inv_val
-            simpa only [map_mul, map_one, Prod.snd_mul, Prod.snd_one] using h
-        apply Prod.ext
-        · dsimp only
-          rw [P1_mk_eq_iff]
-          refine ⟨hu1.unit, ?_, ?_⟩
-          · have h := congrArg (fun x ↦ (e x).1) h1
-            simpa only [IsUnit.unit_spec, map_mul, Prod.fst_mul] using h
-          · have h := congrArg (fun x ↦ (e x).1) h2
-            simpa only [IsUnit.unit_spec, map_mul, Prod.fst_mul] using h
-        · dsimp only
-          rw [P1_mk_eq_iff]
-          refine ⟨hu2.unit, ?_, ?_⟩
-          · have h := congrArg (fun x ↦ (e x).2) h1
-            simpa only [IsUnit.unit_spec, map_mul, Prod.snd_mul] using h
-          · have h := congrArg (fun x ↦ (e x).2) h2
-            simpa only [IsUnit.unit_spec, map_mul, Prod.snd_mul] using h)
+      (fun p ↦ (Quotient.mk _ ⟨(f1 p.1.1, f1 p.1.2), primPair_map f1 p.2⟩,
+        Quotient.mk _ ⟨(f2 p.1.1, f2 p.1.2), primPair_map f2 p.2⟩))
+      (fun p q ⟨u, hu⟩ ↦ by
+        have h1 : (u : ZMod (m * n)) * q.1.1 = p.1.1 := congrArg (·.1.1) hu
+        have h2 : (u : ZMod (m * n)) * q.1.2 = p.1.2 := congrArg (·.1.2) hu
+        apply Prod.ext <;> rw [P1_mk_eq_iff]
+        · exact ⟨Units.map f1.toMonoidHom u,
+            by simpa [map_mul] using congrArg f1 h1, by simpa [map_mul] using congrArg f1 h2⟩
+        · exact ⟨Units.map f2.toMonoidHom u,
+            by simpa [map_mul] using congrArg f2 h1, by simpa [map_mul] using congrArg f2 h2⟩)
   let invF : P1 m × P1 n → P1 (m * n) := fun xy ↦
     Quotient.liftOn₂ xy.1 xy.2
-      (fun pm pn ↦ Quotient.mk (MulAction.orbitRel (ZMod (m * n))ˣ (PrimPair (m * n)))
-        ⟨(e.symm (pm.1.1, pn.1.1), e.symm (pm.1.2, pn.1.2)),
-          primPair_of_coprime_pair hcop pm pn⟩)
-      (fun pm₁ pn₁ pm₂ pn₂ hpm hpn ↦ by
-        obtain ⟨um, hum⟩ := hpm
-        obtain ⟨un, hun⟩ := hpn
-        have hm1 : (um : ZMod m) * pm₂.1.1 = pm₁.1.1 := congrArg (fun x : PrimPair _ ↦ x.1.1) hum
-        have hm2 : (um : ZMod m) * pm₂.1.2 = pm₁.1.2 := congrArg (fun x : PrimPair _ ↦ x.1.2) hum
-        have hn1 : (un : ZMod n) * pn₂.1.1 = pn₁.1.1 := congrArg (fun x : PrimPair _ ↦ x.1.1) hun
-        have hn2 : (un : ZMod n) * pn₂.1.2 = pn₁.1.2 := congrArg (fun x : PrimPair _ ↦ x.1.2) hun
-        let u : (ZMod (m * n))ˣ :=
-          { val := e.symm (um, un)
-            inv := e.symm (↑um⁻¹, ↑un⁻¹)
-            val_inv := by apply e.injective; simp [map_mul, map_one]
-            inv_val := by apply e.injective; simp [map_mul, map_one] }
+      (fun pm pn ↦ Quotient.mk _
+        ⟨(e.symm (pm.1.1, pn.1.1), e.symm (pm.1.2, pn.1.2)), by
+          obtain ⟨um, vm, hm⟩ := pm.2; obtain ⟨un, vn, hn⟩ := pn.2
+          exact ⟨e.symm (um, un), e.symm (vm, vn),
+            e.injective (by simp [map_add, map_mul, map_one, hm, hn])⟩⟩)
+      (fun _ _ _ _ ⟨um, hum⟩ ⟨un, hun⟩ ↦ by
         rw [P1_mk_eq_iff]
-        refine ⟨u, ?_, ?_⟩
-        · apply e.injective; simp [u, map_mul, hm1, hn1]
-        · apply e.injective; simp [u, map_mul, hm2, hn2])
-  refine ⟨toF, invF, ?_, ?_⟩
-  · intro x
-    refine Quotient.inductionOn x fun p ↦ ?_
-    change Quotient.mk _ _ = Quotient.mk _ _
-    congr 1
-    exact Subtype.ext (by ext <;> simp)
-  · rintro ⟨xm, xn⟩
-    refine Quotient.inductionOn₂ xm xn fun pm pn ↦ ?_
-    apply Prod.ext <;>
-      (change Quotient.mk _ _ = Quotient.mk _ _; congr 1; exact Subtype.ext (by ext <;> simp))
+        refine ⟨⟨e.symm (um, un), e.symm (↑um⁻¹, ↑un⁻¹),
+            e.injective (by simp [map_mul, map_one]),
+            e.injective (by simp [map_mul, map_one])⟩, ?_, ?_⟩
+        · apply e.injective; simp only [map_mul, RingEquiv.apply_symm_apply, Prod.mk_mul_mk]
+          exact Prod.ext (congrArg (·.1.1) hum) (congrArg (·.1.1) hun)
+        · apply e.injective; simp only [map_mul, RingEquiv.apply_symm_apply, Prod.mk_mul_mk]
+          exact Prod.ext (congrArg (·.1.2) hum) (congrArg (·.1.2) hun))
+  refine ⟨toF, invF, fun x ↦ Quotient.inductionOn x fun p ↦ ?_,
+    fun ⟨xm, xn⟩ ↦ Quotient.inductionOn₂ xm xn fun pm pn ↦ ?_⟩
+  · change Quotient.mk _ _ = Quotient.mk _ _
+    exact congrArg (Quotient.mk _) (Subtype.ext (by ext <;> simp [f1, f2]))
+  · apply Prod.ext <;>
+      (change Quotient.mk _ _ = Quotient.mk _ _;
+       exact congrArg (Quotient.mk _) (Subtype.ext (by ext <;> simp [f1, f2])))
 
 private lemma isUnit_zmod_prime_pow_iff {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (x : ZMod (p ^ e)) :
     IsUnit x ↔ ¬ (p ∣ x.val) := by
@@ -324,113 +240,62 @@ private lemma card_P1_prime_pow {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) :
     Nat.card (P1 (p ^ e)) = p ^ (e - 1) * (p + 1) := by
   have : NeZero (p ^ e) := ⟨pow_ne_zero e hp.ne_zero⟩
   have : NeZero (p ^ (e - 1)) := ⟨pow_ne_zero (e - 1) hp.ne_zero⟩
-  have hpe : p ^ e = p * p ^ (e - 1) := by
-    conv_lhs => rw [← Nat.sub_add_cancel he, pow_succ']
+  have hpe : p ^ e = p * p ^ (e - 1) := by conv_lhs => rw [← Nat.sub_add_cancel he, pow_succ']
   let S := ZMod (p ^ e) ⊕ ZMod (p ^ (e - 1))
-  let toP1 : S → P1 (p ^ e) := fun s ↦ match s with
-    | Sum.inl y => Quotient.mk (MulAction.orbitRel (ZMod (p ^ e))ˣ (PrimPair (p ^ e)))
-        ⟨(1, y), ⟨1, 0, by simp⟩⟩
-    | Sum.inr z => Quotient.mk (MulAction.orbitRel (ZMod (p ^ e))ˣ (PrimPair (p ^ e)))
-        ⟨(((p * z.val : ℕ) : ZMod (p ^ e)), 1), ⟨0, 1, by simp⟩⟩
+  let toP1 : S → P1 (p ^ e) := fun
+    | Sum.inl y => Quotient.mk _ ⟨(1, y), ⟨1, 0, by simp⟩⟩
+    | Sum.inr z => Quotient.mk _ ⟨(((p * z.val : ℕ) : ZMod (p ^ e)), 1), ⟨0, 1, by simp⟩⟩
+  have hnu : ∀ z : ZMod (p ^ (e - 1)), ¬ IsUnit (((p * z.val : ℕ) : ZMod (p ^ e))) := fun z hu ↦ by
+    have hndvd := (isUnit_zmod_prime_pow_iff hp he _).mp hu
+    rw [ZMod.val_natCast] at hndvd
+    exact hndvd ((Nat.dvd_mod_iff (hpe ▸ dvd_mul_right p _)).mpr (dvd_mul_right p _))
   have hbij : Function.Bijective toP1 := by
-    constructor
-    · rintro (y₁ | z₁) (y₂ | z₂) h
-      · dsimp only [toP1] at h
-        rw [P1_mk_eq_iff] at h
+    refine ⟨?_, fun q ↦ Quotient.inductionOn q fun ⟨⟨x, y⟩, hxy⟩ ↦ ?_⟩
+    · rintro (y₁ | z₁) (y₂ | z₂) h <;> dsimp only [toP1] at h <;> rw [P1_mk_eq_iff] at h <;>
         obtain ⟨u, hu1, hu2⟩ := h
-        simp only [mul_one] at hu1
-        rw [hu1, one_mul] at hu2
-        exact congrArg Sum.inl hu2.symm
-      · dsimp only [toP1] at h
-        rw [P1_mk_eq_iff] at h
-        obtain ⟨u, hu1, _⟩ := h
-        have hunit : IsUnit ((u : ZMod (p ^ e)) * ((p * z₂.val : ℕ) : ZMod (p ^ e))) := by
-          rw [hu1]; exact isUnit_one
-        have hunit2 : IsUnit (((p * z₂.val : ℕ) : ZMod (p ^ e))) :=
-          (IsUnit.mul_iff.mp hunit).2
-        have hndvd : ¬ p ∣ (((p * z₂.val : ℕ) : ZMod (p ^ e))).val :=
-          (isUnit_zmod_prime_pow_iff hp he _).mp hunit2
-        rw [ZMod.val_natCast] at hndvd
-        have hdvd : p ∣ (p * z₂.val) % (p ^ e) := by
-          rw [Nat.dvd_mod_iff (hpe ▸ dvd_mul_right p _)]
-          exact dvd_mul_right p _
-        exact absurd hdvd hndvd
-      · dsimp only [toP1] at h
-        rw [P1_mk_eq_iff] at h
-        obtain ⟨u, hu1, _⟩ := h
-        simp only [mul_one] at hu1
-        have hunit : IsUnit (((p * z₁.val : ℕ) : ZMod (p ^ e))) := hu1 ▸ u.isUnit
-        have hndvd : ¬ p ∣ (((p * z₁.val : ℕ) : ZMod (p ^ e))).val :=
-          (isUnit_zmod_prime_pow_iff hp he _).mp hunit
-        rw [ZMod.val_natCast] at hndvd
-        have hdvd : p ∣ (p * z₁.val) % (p ^ e) := by
-          rw [Nat.dvd_mod_iff (hpe ▸ dvd_mul_right p _)]
-          exact dvd_mul_right p _
-        exact absurd hdvd hndvd
-      · dsimp only [toP1] at h
-        rw [P1_mk_eq_iff] at h
-        obtain ⟨u, hu1, hu2⟩ := h
-        simp only [mul_one] at hu2
-        rw [hu2, one_mul] at hu1
+      · simp only [mul_one] at hu1; rw [hu1, one_mul] at hu2; exact congrArg Sum.inl hu2.symm
+      · exact absurd (IsUnit.mul_iff.mp (by rw [hu1]; exact isUnit_one :
+          IsUnit ((u : ZMod (p ^ e)) * ((p * z₂.val : ℕ) : ZMod (p ^ e))))).2 (hnu z₂)
+      · simp only [mul_one] at hu1; exact absurd (hu1 ▸ u.isUnit) (hnu z₁)
+      · simp only [mul_one] at hu2; rw [hu2, one_mul] at hu1
+        have hlt (z : ZMod (p ^ (e - 1))) : p * z.val < p ^ e :=
+          hpe ▸ Nat.mul_lt_mul_of_pos_left z.val_lt hp.pos
         have hval := congrArg ZMod.val hu1
-        have hlt1 : p * z₁.val < p ^ e := by
-          rw [hpe]; exact Nat.mul_lt_mul_of_pos_left z₁.val_lt hp.pos
-        have hlt2 : p * z₂.val < p ^ e := by
-          rw [hpe]; exact Nat.mul_lt_mul_of_pos_left z₂.val_lt hp.pos
-        rw [ZMod.val_natCast_of_lt hlt2, ZMod.val_natCast_of_lt hlt1] at hval
-        have hz : z₁.val = z₂.val := (Nat.mul_right_inj hp.ne_zero).mp hval.symm
-        exact congrArg Sum.inr (ZMod.val_injective _ hz)
-    · intro q
-      refine Quotient.inductionOn q fun ⟨⟨x, y⟩, hxy⟩ ↦ ?_
-      by_cases hx : IsUnit x
+        rw [ZMod.val_natCast_of_lt (hlt z₂), ZMod.val_natCast_of_lt (hlt z₁)] at hval
+        exact congrArg Sum.inr (ZMod.val_injective _ ((Nat.mul_right_inj hp.ne_zero).mp hval.symm))
+    · by_cases hx : IsUnit x
       · obtain ⟨u, rfl⟩ := hx
-        refine ⟨Sum.inl ((u⁻¹ : (ZMod (p ^ e))ˣ) * y), ?_⟩
-        dsimp only [toP1]
-        rw [P1_mk_eq_iff]
-        exact ⟨u⁻¹, by simp, by simp⟩
+        exact ⟨Sum.inl ((u⁻¹ : (ZMod (p ^ e))ˣ) * y), P1_mk_eq_iff.mpr ⟨u⁻¹, by simp, by simp⟩⟩
       · have hy : IsUnit y := by
           by_contra hny
-          have hdx : p ∣ x.val := not_not.mp ((isUnit_zmod_prime_pow_iff hp he x).not.mp hx)
-          have hdy : p ∣ y.val := not_not.mp ((isUnit_zmod_prime_pow_iff hp he y).not.mp hny)
           obtain ⟨r, s, hrs⟩ := hxy
-          have hcast := congrArg (ZMod.castHom (hpe ▸ dvd_mul_right p _) (ZMod p)) hrs
-          have hcx : ZMod.castHom (hpe ▸ dvd_mul_right p _) (ZMod p) x = 0 := by
-            rw [← ZMod.natCast_zmod_val x, map_natCast, ZMod.natCast_eq_zero_iff]
-            exact hdx
-          have hcy : ZMod.castHom (hpe ▸ dvd_mul_right p _) (ZMod p) y = 0 := by
-            rw [← ZMod.natCast_zmod_val y, map_natCast, ZMod.natCast_eq_zero_iff]
-            exact hdy
           have : Fact p.Prime := ⟨hp⟩
-          rw [map_add, map_mul, map_mul, map_one, hcx, hcy, mul_zero, mul_zero, add_zero] at hcast
-          exact zero_ne_one hcast
+          have hc (w : ZMod (p ^ e)) (hw : ¬ IsUnit w) :
+              ZMod.castHom (hpe ▸ dvd_mul_right p _) (ZMod p) w = 0 := by
+            rw [← ZMod.natCast_zmod_val w, map_natCast, ZMod.natCast_eq_zero_iff]
+            exact not_not.mp ((isUnit_zmod_prime_pow_iff hp he w).not.mp hw)
+          have h0 := congrArg (ZMod.castHom (hpe ▸ dvd_mul_right p _) (ZMod p)) hrs
+          simp only [map_add, map_mul, map_one, hc x hx, hc y hny, mul_zero, add_zero] at h0
+          exact zero_ne_one h0
         obtain ⟨v, rfl⟩ := hy
-        have hprod_nonunit : ¬ IsUnit ((v⁻¹ : (ZMod (p ^ e))ˣ) * x) := by
-          intro h
-          exact hx ((IsUnit.mul_iff.mp h).2)
-        have hdvd : p ∣ (((v⁻¹ : (ZMod (p ^ e))ˣ) * x)).val :=
-          not_not.mp ((isUnit_zmod_prime_pow_iff hp he _).not.mp hprod_nonunit)
-        obtain ⟨k, hk⟩ := hdvd
+        obtain ⟨k, hk⟩ := not_not.mp ((isUnit_zmod_prime_pow_iff hp he
+          ((v⁻¹ : (ZMod (p ^ e))ˣ) * x)).not.mp fun h ↦ hx (IsUnit.mul_iff.mp h).2)
         have hklt : k < p ^ (e - 1) := by
           have hlt := (((v⁻¹ : (ZMod (p ^ e))ˣ) * x)).val_lt
-          rw [hk, hpe] at hlt
-          exact Nat.lt_of_mul_lt_mul_left hlt
-        refine ⟨Sum.inr (k : ZMod (p ^ (e - 1))), ?_⟩
-        dsimp only [toP1]
-        rw [P1_mk_eq_iff]
-        refine ⟨v⁻¹, ?_, by simp⟩
+          rw [hk, hpe] at hlt; exact Nat.lt_of_mul_lt_mul_left hlt
+        refine ⟨Sum.inr (k : ZMod (p ^ (e - 1))), P1_mk_eq_iff.mpr ⟨v⁻¹, ?_, by simp⟩⟩
         dsimp only
         rw [ZMod.val_natCast_of_lt hklt, ← hk, ZMod.natCast_zmod_val]
   rw [← Nat.card_congr (Equiv.ofBijective toP1 hbij)]
   simp only [S, Nat.card_eq_fintype_card, Fintype.card_sum, ZMod.card]
-  rw [hpe]
-  ring
+  rw [hpe]; ring
 
 private lemma card_P1_one : Nat.card (P1 1) = 1 := by
-  have : Subsingleton (PrimPair 1) := ⟨fun a b ↦ Subtype.ext (Subsingleton.elim _ _)⟩
+  have : Subsingleton (PrimPair 1) := ⟨fun _ _ ↦ Subtype.ext (Subsingleton.elim _ _)⟩
   have : Nonempty (PrimPair 1) := ⟨⟨(0, 0), ⟨0, 0, Subsingleton.elim _ _⟩⟩⟩
   let _ : Unique (P1 1) :=
     { default := Quotient.mk _ (Classical.arbitrary _)
-      uniq := fun q ↦ Quotient.inductionOn q fun p ↦ congrArg (Quotient.mk _) (Subsingleton.elim _ _) }
+      uniq := fun q ↦ Quotient.inductionOn q fun _ ↦ congrArg (Quotient.mk _) (Subsingleton.elim _ _) }
   exact Nat.card_unique
 
 private lemma card_P1_eq_dedekindPsi (N : ℕ) [NeZero N] : Nat.card (P1 N) = dedekindPsi N := by
@@ -438,27 +303,12 @@ private lemma card_P1_eq_dedekindPsi (N : ℕ) [NeZero N] : Nat.card (P1 N) = de
   induction N using Nat.recOnPosPrimePosCoprime with
   | zero => exact absurd rfl hN
   | one => simpa using card_P1_one
-  | prime_pow p e hp he =>
-    rw [card_P1_prime_pow hp he, dedekindPsi_prime_pow hp he]
+  | prime_pow p e hp he => rw [card_P1_prime_pow hp he, dedekindPsi_prime_pow hp he]
   | coprime a b ha hb hcop iha ihb =>
     have : NeZero a := ⟨by omega⟩
     have : NeZero b := ⟨by omega⟩
     rw [Nat.card_congr (P1_equiv_prod hcop), Nat.card_prod, iha (by omega), ihb (by omega),
       dedekindPsi_mul_of_coprime hcop]
-
-private lemma prime_dvd_finset_prod {q : ℕ} (hq : q.Prime) (s : Finset ℕ)
-    (h : q ∣ ∏ r ∈ s, r) : ∃ r ∈ s, q ∣ r := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp at h
-    exact absurd h hq.ne_one
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha] at h
-    rcases hq.dvd_mul.mp h with hqa | hqs
-    · exact ⟨a, Finset.mem_insert_self a s, hqa⟩
-    · obtain ⟨r, hrs, hqr⟩ := ih hqs
-      exact ⟨r, Finset.mem_insert_of_mem hrs, hqr⟩
 
 /-- Strong approximation for primitive pairs: any primitive pair `(x, y) mod N` lifts to
 coprime integers `(a, c)` with `a ≡ x`, `c ≡ y (mod N)`. -/
@@ -470,64 +320,54 @@ private lemma exists_coprime_lift_of_primPair {N : ℕ} [NeZero N] (p : PrimPair
   have ha_mod : (a : ZMod N) = p.1.1 := by
     dsimp only [a, a0]
     split_ifs with h
-    · have h0 : p.1.1.val = 0 := Int.ofNat_eq_zero.mp h
-      rw [Int.cast_natCast, ZMod.natCast_self, ← ZMod.natCast_zmod_val p.1.1, h0, Nat.cast_zero]
+    · rw [Int.cast_natCast, ZMod.natCast_self, ← ZMod.natCast_zmod_val p.1.1,
+        Int.ofNat_eq_zero.mp h, Nat.cast_zero]
     · simp
   have ha_ne : a ≠ 0 := by
-    dsimp only [a]
-    split_ifs with h
-    · exact Nat.cast_ne_zero.mpr (NeZero.ne N)
-    · exact h
+    dsimp only [a]; split_ifs with h; exacts [Nat.cast_ne_zero.mpr (NeZero.ne N), h]
   let badPrimes : Finset ℕ :=
     a.natAbs.primeFactors.filter fun q ↦ ¬ ((q : ℤ) ∣ c0) ∧ ¬ (q ∣ N)
   let m : ℕ := ∏ q ∈ badPrimes, q
   let c : ℤ := c0 + (m : ℤ) * (N : ℤ)
-  have hc_mod : (c : ZMod N) = p.1.2 := by
-    simp [c, c0]
-  refine ⟨a, c, ha_mod, hc_mod, ?_⟩
+  refine ⟨a, c, ha_mod, by simp [c, c0], ?_⟩
   rw [Int.isCoprime_iff_gcd_eq_one]
   by_contra hne
   obtain ⟨q, hq_prime, hq_dvd⟩ := Nat.exists_prime_and_dvd hne
-  have hqa : (q : ℤ) ∣ a := Int.natCast_dvd.mpr (hq_dvd.trans (Nat.gcd_dvd_left _ _))
-  have hqc : (q : ℤ) ∣ c := Int.natCast_dvd.mpr (hq_dvd.trans (Nat.gcd_dvd_right _ _))
   have hqa_nat : q ∣ a.natAbs := hq_dvd.trans (Nat.gcd_dvd_left _ _)
+  have hqa : (q : ℤ) ∣ a := Int.natCast_dvd.mpr hqa_nat
+  have hqc : (q : ℤ) ∣ c := Int.natCast_dvd.mpr (hq_dvd.trans (Nat.gcd_dvd_right _ _))
   by_cases hqN : q ∣ N
   · obtain ⟨u, v, huv⟩ := p.2
-    have hcast := congrArg (ZMod.castHom hqN (ZMod q)) huv
-    have ha0 : ZMod.castHom hqN (ZMod q) p.1.1 = 0 := by
-      rw [← ha_mod, map_intCast, ZMod.intCast_zmod_eq_zero_iff_dvd]
-      exact hqa
-    have hc0' : ZMod.castHom hqN (ZMod q) p.1.2 = 0 := by
-      rw [← hc_mod, map_intCast, ZMod.intCast_zmod_eq_zero_iff_dvd]
-      exact hqc
     have : Fact q.Prime := ⟨hq_prime⟩
-    rw [map_add, map_mul, map_mul, map_one, ha0, hc0', mul_zero, mul_zero, add_zero] at hcast
-    exact zero_ne_one hcast
+    have h0 := congrArg (ZMod.castHom hqN (ZMod q)) huv
+    have ha0 : ZMod.castHom hqN (ZMod q) p.1.1 = 0 := by
+      rwa [← ha_mod, map_intCast, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    have hc0' : ZMod.castHom hqN (ZMod q) p.1.2 = 0 := by
+      rwa [← show (c : ZMod N) = p.1.2 by simp [c, c0], map_intCast,
+        ZMod.intCast_zmod_eq_zero_iff_dvd]
+    simp only [map_add, map_mul, map_one, ha0, hc0', mul_zero, add_zero] at h0
+    exact zero_ne_one h0
   · by_cases hqc0 : (q : ℤ) ∣ c0
-    · have hqmN : (q : ℤ) ∣ (m : ℤ) * (N : ℤ) := by
-        have : (m : ℤ) * (N : ℤ) = c - c0 := by ring
-        rw [this]
-        exact dvd_sub hqc hqc0
-      have hqmN' : q ∣ m * N := by
-        rw [← Int.natCast_dvd_natCast, Nat.cast_mul]
-        exact hqmN
-      have hqm : q ∣ m := (hq_prime.dvd_mul.mp hqmN').resolve_right hqN
-      obtain ⟨r, hr_mem, hqr⟩ := prime_dvd_finset_prod hq_prime badPrimes hqm
-      have hr_prime : r.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hr_mem).1
-      have heq : q = r := ((Nat.dvd_prime hr_prime).mp hqr).resolve_left hq_prime.ne_one
-      exact (Finset.mem_filter.mp hr_mem).2.1 (heq ▸ hqc0)
-    · have hq_mem : q ∈ badPrimes :=
-        Finset.mem_filter.mpr
-          ⟨Nat.mem_primeFactors.mpr ⟨hq_prime, hqa_nat, Int.natAbs_ne_zero.mpr ha_ne⟩,
-            hqc0, hqN⟩
-      have hqm : q ∣ m := Finset.dvd_prod_of_mem _ hq_mem
-      have hqmN : (q : ℤ) ∣ (m : ℤ) * (N : ℤ) :=
-        dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.mpr hqm) _
-      have : (q : ℤ) ∣ c0 := by
-        have hc0eq : c0 = c - (m : ℤ) * (N : ℤ) := by ring
-        rw [hc0eq]
-        exact dvd_sub hqc hqmN
-      exact hqc0 this
+    · have hqmN : q ∣ m * N := Int.natCast_dvd_natCast.mp (by
+        simpa [Nat.cast_mul, show (m : ℤ) * N = c - c0 by ring] using dvd_sub hqc hqc0)
+      have hdvd_prod : ∀ s : Finset ℕ, q ∣ ∏ r ∈ s, r → ∃ r ∈ s, q ∣ r := by
+        classical
+        intro s; induction s using Finset.induction_on with
+        | empty => intro h; simp at h; exact absurd h hq_prime.ne_one
+        | insert x s hx ih =>
+          intro h; rw [Finset.prod_insert hx] at h
+          rcases hq_prime.dvd_mul.mp h with h1 | h2
+          · exact ⟨x, Finset.mem_insert_self _ _, h1⟩
+          · obtain ⟨r, hr, hqr⟩ := ih h2; exact ⟨r, Finset.mem_insert_of_mem hr, hqr⟩
+      obtain ⟨r, hr_mem, hqr⟩ := hdvd_prod badPrimes ((hq_prime.dvd_mul.mp hqmN).resolve_right hqN)
+      have hr_p : r.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hr_mem).1
+      exact (Finset.mem_filter.mp hr_mem).2.1
+        ((((Nat.dvd_prime hr_p).mp hqr).resolve_left hq_prime.ne_one) ▸ hqc0)
+    · have hqm : q ∣ m := Finset.dvd_prod_of_mem _ (Finset.mem_filter.mpr
+        ⟨Nat.mem_primeFactors.mpr ⟨hq_prime, hqa_nat, Int.natAbs_ne_zero.mpr ha_ne⟩, hqc0, hqN⟩)
+      exact hqc0 (by
+        simpa [show c0 = c - (m : ℤ) * N by ring] using
+          dvd_sub hqc (dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.mpr hqm) _))
 
 /-- Explicit bijection `(SL(2, ℤ) ⧸ Γ₀(N)) ≃ ℙ¹(ℤ/Nℤ)` via the first column of a matrix mod `N`. -/
 private noncomputable def gamma0CosetEquivP1 (N : ℕ) [NeZero N] :
@@ -536,78 +376,38 @@ private noncomputable def gamma0CosetEquivP1 (N : ℕ) [NeZero N] :
     ⟨((γ 0 0 : ZMod N), (γ 1 0 : ZMod N)),
       ⟨(γ 1 1 : ZMod N), -(γ 0 1 : ZMod N), by
         have hdet : (γ.1.det : ZMod N) = 1 := by simp [γ.2]
-        rw [Matrix.det_fin_two] at hdet
-        push_cast at hdet
-        linear_combination hdet⟩⟩
+        rw [Matrix.det_fin_two] at hdet; push_cast at hdet; linear_combination hdet⟩⟩
   let toF : (SL(2, ℤ) ⧸ CongruenceSubgroup.Gamma0 N) → P1 N :=
-    Quotient.lift
-      (fun γ ↦ Quotient.mk (MulAction.orbitRel (ZMod N)ˣ (PrimPair N)) (col1 γ))
-      fun γ₁ γ₂ h ↦ by
-        have hmem : γ₁⁻¹ * γ₂ ∈ CongruenceSubgroup.Gamma0 N :=
-          (QuotientGroup.leftRel_apply (s := CongruenceSubgroup.Gamma0 N)).mp h
-        rw [CongruenceSubgroup.Gamma0_mem] at hmem
-        let hmat : SL(2, ℤ) := γ₁⁻¹ * γ₂
-        have hh10 : (hmat 1 0 : ZMod N) = 0 := hmem
-        have hhdet : (hmat 0 0 : ZMod N) * (hmat 1 1 : ZMod N) = 1 := by
-          have hd : (hmat.1.det : ZMod N) = 1 := by simp [hmat.2]
-          rw [Matrix.det_fin_two] at hd
-          push_cast at hd
-          rw [hh10, mul_zero, sub_zero] at hd
-          exact hd
-        let u : (ZMod N)ˣ :=
-          { val := (hmat 0 0 : ZMod N)
-            inv := (hmat 1 1 : ZMod N)
-            val_inv := hhdet
-            inv_val := mul_comm (hmat 0 0 : ZMod N) _ ▸ hhdet }
-        have hmul : γ₁ * hmat = γ₂ := mul_inv_cancel_left γ₁ γ₂
-        rw [P1_mk_eq_iff]
-        refine ⟨u⁻¹, ?_, ?_⟩
-        · have h00 := congrArg (fun g : SL(2, ℤ) ↦ (g 0 0 : ZMod N)) hmul
-          change (((γ₁.1 * hmat.1) 0 0 : ℤ) : ZMod N) = (γ₂ 0 0 : ZMod N) at h00
-          simp only [Matrix.mul_apply, Fin.sum_univ_two, Int.cast_add, Int.cast_mul, hh10,
-            mul_zero, add_zero] at h00
-          dsimp only [col1, u]
-          rw [← h00]
-          calc (hmat 1 1 : ZMod N) * ((γ₁ 0 0 : ZMod N) * (hmat 0 0 : ZMod N))
-              = (γ₁ 0 0 : ZMod N) * ((hmat 0 0 : ZMod N) * (hmat 1 1 : ZMod N)) := by ring
-            _ = (γ₁ 0 0 : ZMod N) := by rw [hhdet, mul_one]
-        · have h10 := congrArg (fun g : SL(2, ℤ) ↦ (g 1 0 : ZMod N)) hmul
-          change (((γ₁.1 * hmat.1) 1 0 : ℤ) : ZMod N) = (γ₂ 1 0 : ZMod N) at h10
-          simp only [Matrix.mul_apply, Fin.sum_univ_two, Int.cast_add, Int.cast_mul, hh10,
-            mul_zero, add_zero] at h10
-          dsimp only [col1, u]
-          rw [← h10]
-          calc (hmat 1 1 : ZMod N) * ((γ₁ 1 0 : ZMod N) * (hmat 0 0 : ZMod N))
-              = (γ₁ 1 0 : ZMod N) * ((hmat 0 0 : ZMod N) * (hmat 1 1 : ZMod N)) := by ring
-            _ = (γ₁ 1 0 : ZMod N) := by rw [hhdet, mul_one]
-  refine Equiv.ofBijective toF ⟨?_, ?_⟩
-  · intro q₁ q₂ h
-    refine Quotient.inductionOn₂ q₁ q₂ (fun γ₁ γ₂ h ↦ ?_) h
-    rw [QuotientGroup.eq, CongruenceSubgroup.Gamma0_mem]
-    change Quotient.mk (MulAction.orbitRel (ZMod N)ˣ (PrimPair N)) (col1 γ₁) =
-      Quotient.mk (MulAction.orbitRel (ZMod N)ˣ (PrimPair N)) (col1 γ₂) at h
-    rw [P1_mk_eq_iff] at h
-    obtain ⟨u, hu1, hu2⟩ := h
+    Quotient.lift (fun γ ↦ Quotient.mk _ (col1 γ)) fun γ₁ γ₂ h ↦ by
+      let hmat : SL(2, ℤ) := γ₁⁻¹ * γ₂
+      have hh10 : (hmat 1 0 : ZMod N) = 0 :=
+        CongruenceSubgroup.Gamma0_mem.mp ((QuotientGroup.leftRel_apply).mp h)
+      have hhdet : (hmat 0 0 : ZMod N) * (hmat 1 1 : ZMod N) = 1 := by
+        have hd : (hmat.1.det : ZMod N) = 1 := by simp [hmat.2]
+        rw [Matrix.det_fin_two] at hd; push_cast at hd; rw [hh10, mul_zero, sub_zero] at hd; exact hd
+      let u : (ZMod N)ˣ :=
+        ⟨(hmat 0 0 : ZMod N), (hmat 1 1 : ZMod N), hhdet, mul_comm (hmat 0 0 : ZMod N) _ ▸ hhdet⟩
+      have hrow (i : Fin 2) : (u⁻¹ : (ZMod N)ˣ).val * (γ₂ i 0 : ZMod N) = (γ₁ i 0 : ZMod N) := by
+        have hi := congrArg (fun g : SL(2, ℤ) ↦ (g i 0 : ZMod N)) (mul_inv_cancel_left γ₁ γ₂)
+        change (((γ₁.1 * hmat.1) i 0 : ℤ) : ZMod N) = (γ₂ i 0 : ZMod N) at hi
+        simp only [Matrix.mul_apply, Fin.sum_univ_two, Int.cast_add, Int.cast_mul, hmat, hh10,
+          mul_zero, add_zero] at hi
+        dsimp only [u]; rw [← hi]; linear_combination (γ₁ i 0 : ZMod N) * hhdet
+      exact P1_mk_eq_iff.mpr ⟨u⁻¹, hrow 0, hrow 1⟩
+  refine Equiv.ofBijective toF ⟨fun q₁ q₂ h ↦ Quotient.inductionOn₂ q₁ q₂ (fun γ₁ γ₂ h ↦ ?_) h,
+      fun q ↦ Quotient.inductionOn q fun p ↦ ?_⟩
+  · rw [QuotientGroup.eq, CongruenceSubgroup.Gamma0_mem]
+    obtain ⟨u, hu1, hu2⟩ := P1_mk_eq_iff.mp h
     dsimp only [col1] at hu1 hu2
     have hinv : (γ₁⁻¹ * γ₂) 1 0 = -(γ₁ 1 0) * γ₂ 0 0 + γ₁ 0 0 * γ₂ 1 0 := by
       simp [SpecialLinearGroup.SL2_inv_expl, Matrix.mul_apply, Fin.sum_univ_two]
-    rw [hinv]
-    push_cast
-    rw [← hu1, ← hu2]
-    ring
-  · intro q
-    refine Quotient.inductionOn q fun p ↦ ?_
-    obtain ⟨a, c, ha, hc, hcop⟩ := exists_coprime_lift_of_primPair p
-    obtain ⟨d, b', hbez⟩ := hcop
-    let γ : SL(2, ℤ) :=
-      ⟨!![a, -b'; c, d], by
-        rw [Matrix.det_fin_two]
-        simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one]
-        linear_combination hbez⟩
-    refine ⟨Quotient.mk _ γ, ?_⟩
-    change Quotient.mk _ (col1 γ) = Quotient.mk _ p
-    congr 1
-    exact Subtype.ext (Prod.ext ha hc)
+    rw [hinv]; push_cast; rw [← hu1, ← hu2]; ring
+  · obtain ⟨a, c, ha, hc, d, b', hbez⟩ := exists_coprime_lift_of_primPair p
+    let γ : SL(2, ℤ) := ⟨!![a, -b'; c, d], by
+      rw [Matrix.det_fin_two]
+      simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one]
+      linear_combination hbez⟩
+    exact ⟨Quotient.mk _ γ, congrArg (Quotient.mk _) (Subtype.ext (Prod.ext ha hc))⟩
 
 /-- **Exact index formula**: `[SL(2, ℤ) : Γ₀(N)] = ψ(N)` for every positive integer `N`. -/
 theorem index_gamma0 (N : ℕ) [NeZero N] :
@@ -639,60 +439,35 @@ theorem orderAtInfty_le_orderAtInfty_norm_SL {Γ : Subgroup SL(2, ℤ)} [Γ.Fini
   let _ : Fintype 𝒬 := Fintype.ofFinite 𝒬
   have hnorm_coe :
       (ModularForm.norm 𝒮ℒ f : ℍ → ℂ) = ∏ q : 𝒬, SlashInvariantForm.quotientFunc f q := by
-    ext τ
-    rw [ModularForm.coe_norm, Finset.prod_apply]
+    ext τ; rw [ModularForm.coe_norm, Finset.prod_apply]
   have hper_q : ∀ q : 𝒬, ∃ h : ℝ, 0 < h ∧
       Periodic (SlashInvariantForm.quotientFunc f q ∘ UpperHalfPlane.ofComplex) h ∧
       MDiff (SlashInvariantForm.quotientFunc f q) ∧
-      IsBoundedAtImInfty (SlashInvariantForm.quotientFunc f q) := by
-    intro q
-    refine Quotient.inductionOn q fun r ↦ ?_
-    let 𝒢r : Subgroup (GL (Fin 2) ℝ) := ConjAct.toConjAct r.val⁻¹⁻¹ • 𝒢
-    have h𝒢r_eq : 𝒢r = ConjAct.toConjAct r.val • 𝒢 := by simp [𝒢r]
-    have hArith : 𝒢r.IsArithmetic := by
-      rw [h𝒢r_eq]
-      exact Subgroup.isArithmetic_conj_of_mem (H := 𝒮ℒ) r.2
-    let fr : ModularForm 𝒢r k := ModularForm.translate f r.val⁻¹
-    have hfr_coe : (fr : ℍ → ℂ) = SlashInvariantForm.quotientFunc f (Quotient.mk _ r) := rfl
-    have : Fact (IsCusp OnePoint.infty 𝒢r) :=
-      ⟨𝒢r.isCusp_of_mem_strictPeriods 𝒢r.strictWidthInfty_pos 𝒢r.strictWidthInfty_mem_strictPeriods⟩
-    refine ⟨𝒢r.strictWidthInfty, 𝒢r.strictWidthInfty_pos, ?_, ?_, ?_⟩
-    · rw [← hfr_coe]
-      exact SlashInvariantFormClass.periodic_comp_ofComplex fr 𝒢r.strictWidthInfty_mem_strictPeriods
-    · rw [← hfr_coe]
-      exact fr.holo'
-    · rw [← hfr_coe]
-      exact ModularFormClass.bdd_at_infty fr
+      IsBoundedAtImInfty (SlashInvariantForm.quotientFunc f q) := fun q ↦
+    Quotient.inductionOn q fun r ↦ by
+      let 𝒢r : Subgroup (GL (Fin 2) ℝ) := ConjAct.toConjAct r.val⁻¹⁻¹ • 𝒢
+      have : 𝒢r.IsArithmetic := by
+        simpa [𝒢r] using Subgroup.isArithmetic_conj_of_mem (H := 𝒮ℒ) r.2
+      let fr : ModularForm 𝒢r k := ModularForm.translate f r.val⁻¹
+      have : Fact (IsCusp OnePoint.infty 𝒢r) :=
+        ⟨𝒢r.isCusp_of_mem_strictPeriods 𝒢r.strictWidthInfty_pos 𝒢r.strictWidthInfty_mem_strictPeriods⟩
+      exact ⟨𝒢r.strictWidthInfty, 𝒢r.strictWidthInfty_pos,
+        SlashInvariantFormClass.periodic_comp_ofComplex fr 𝒢r.strictWidthInfty_mem_strictPeriods,
+        fr.holo', ModularFormClass.bdd_at_infty fr⟩
   choose h hh hper hhol hbdd using hper_q
   rw [hnorm_coe, UpperHalfPlane.orderAtInfty_prod_of_holo (fun q _ ↦ hh q) (fun q _ ↦ hper q)
     (fun q _ ↦ hhol q) (fun q _ ↦ hbdd q)]
   let q₁ : 𝒬 := Quotient.mk _ 1
   have hq₁ : SlashInvariantForm.quotientFunc f q₁ = (f : ℍ → ℂ) := by
-    change (f : ℍ → ℂ) ∣[k] (1 : GL (Fin 2) ℝ)⁻¹ = (f : ℍ → ℂ)
-    simp
+    change (f : ℍ → ℂ) ∣[k] (1 : GL (Fin 2) ℝ)⁻¹ = (f : ℍ → ℂ); simp
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ q₁), hq₁]
-  have hnonneg : (0 : EReal) ≤ ∑ q ∈ Finset.univ.erase q₁,
-      UpperHalfPlane.orderAtInfty (SlashInvariantForm.quotientFunc f q) :=
-    Finset.sum_nonneg fun q _ ↦ (hbdd q).orderAtInfty_nonneg
-  calc UpperHalfPlane.orderAtInfty (f : ℍ → ℂ)
-      = UpperHalfPlane.orderAtInfty (f : ℍ → ℂ) + 0 := (add_zero _).symm
-    _ ≤ UpperHalfPlane.orderAtInfty (f : ℍ → ℂ) +
-        ∑ q ∈ Finset.univ.erase q₁,
-          UpperHalfPlane.orderAtInfty (SlashInvariantForm.quotientFunc f q) :=
-        add_le_add_right hnonneg _
+  exact le_add_of_nonneg_right (Finset.sum_nonneg fun q _ ↦ (hbdd q).orderAtInfty_nonneg)
 
 /-- Helper: `(n : ℕ∞) < p.order` whenever all coefficients `i ≤ n` vanish. -/
 theorem natCast_lt_order_of_forall_le {p : ℂ⟦X⟧} {n : ℕ}
-    (h : ∀ i ≤ n, p.coeff i = 0) : (n : ℕ∞) < p.order := by
-  have hle : ((n + 1 : ℕ) : ℕ∞) ≤ p.order := by
-    rw [PowerSeries.nat_le_order_iff]
-    intro i hi
-    exact h i (Nat.lt_succ_iff.mp hi)
-  exact lt_of_lt_of_le (Nat.cast_lt.mpr (Nat.lt_succ_self n)) hle
-
-private lemma enat_lt_of_ereal_lt {a : ℕ} {b : ℕ∞}
-    (h : ((a : ℕ∞) : EReal) < (b : EReal)) : (a : ℕ∞) < b := by
-  exact_mod_cast h
+    (h : ∀ i ≤ n, p.coeff i = 0) : (n : ℕ∞) < p.order :=
+  lt_of_lt_of_le (Nat.cast_lt.mpr (Nat.lt_succ_self n))
+    (PowerSeries.nat_le_order_iff.mpr fun i hi ↦ h i (Nat.lt_succ_iff.mp hi))
 
 /-- **General Subgroup Sturm Bound (arbitrary width `h`)**:
 For any finite-index subgroup `Γ ≤ SL(2, ℤ)` and any `f : ModularForm Γ k` (`k : ℕ`) with
@@ -703,8 +478,6 @@ theorem eq_zero_of_subgroup_sturm_order {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteInd
     (hord : ((k * Γ.index / 12 : ℕ) : EReal) < ((qExpansion h f).order : EReal) / (h : EReal)) :
     f = 0 := by
   let N_f := ModularForm.norm 𝒮ℒ f
-  have hcard : Nat.card (𝒮ℒ ⧸ (Γ : Subgroup (GL (Fin 2) ℝ)).subgroupOf 𝒮ℒ) = Γ.index :=
-    card_quotient_SL_eq_index Γ
   have hord_f : UpperHalfPlane.orderAtInfty (f : ℍ → ℂ) =
       ((qExpansion h f).order : EReal) / (h : EReal) := by
     have : Fact (IsCusp OnePoint.infty (Γ : Subgroup (GL (Fin 2) ℝ))) :=
@@ -713,25 +486,20 @@ theorem eq_zero_of_subgroup_sturm_order {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteInd
       (SlashInvariantFormClass.periodic_comp_ofComplex f hΓ) f.holo'
       (ModularFormClass.bdd_at_infty f)
   have hord_Nf : UpperHalfPlane.orderAtInfty (N_f : ℍ → ℂ) = ((qExpansion 1 N_f).order : EReal) := by
-    have h1 := UpperHalfPlane.orderAtInfty_eq_qExpansion_order (f := (N_f : ℍ → ℂ)) one_pos
+    simpa using UpperHalfPlane.orderAtInfty_eq_qExpansion_order (f := (N_f : ℍ → ℂ)) one_pos
       (SlashInvariantFormClass.periodic_comp_ofComplex N_f one_mem_strictPeriods_SL)
       N_f.holo' (ModularFormClass.bdd_at_infty N_f)
-    simpa using h1
-  have hlt_ereal : ((k * Γ.index / 12 : ℕ) : EReal) < ((qExpansion 1 N_f).order : EReal) := by
-    rw [← hord_Nf]
-    exact hord.trans_le (hord_f ▸ orderAtInfty_le_orderAtInfty_norm_SL f)
-  have hlt : ((k * Γ.index / 12 : ℕ) : ℕ∞) < (qExpansion 1 N_f).order :=
-    enat_lt_of_ereal_lt (by simpa using hlt_ereal)
+  have hlt : ((k * Γ.index / 12 : ℕ) : ℕ∞) < (qExpansion 1 N_f).order := by
+    have hlt_e : (((k * Γ.index / 12 : ℕ) : ℕ∞) : EReal) < ((qExpansion 1 N_f).order : EReal) := by
+      simpa [← hord_Nf] using hord.trans_le (hord_f ▸ orderAtInfty_le_orderAtInfty_norm_SL f)
+    exact_mod_cast hlt_e
   let N_f' : ModularForm 𝒮ℒ ((k * Γ.index : ℕ) : ℤ) :=
-    ModularForm.mcast (by rw [hcard]; push_cast; rfl) N_f
-  have hNf'_zero : N_f' = 0 := by
-    apply ModularForm.sturm_bound_levelOne_nat (k := k * Γ.index)
-    simpa [N_f', ModularForm.qExpansion_mcast] using hlt
-  have hNf_zero : N_f = 0 := by
-    ext τ
-    exact congrFun (congrArg DFunLike.coe hNf'_zero) τ
-  have hcoe : (f : ℍ → ℂ) = 0 := (ModularForm.norm_eq_zero_iff 𝒮ℒ f).mp hNf_zero
-  exact DFunLike.coe_injective hcoe
+    ModularForm.mcast (by rw [card_quotient_SL_eq_index]; push_cast; rfl) N_f
+  have hNf'_zero : N_f' = 0 :=
+    ModularForm.sturm_bound_levelOne_nat (k := k * Γ.index)
+      (by simpa [N_f', ModularForm.qExpansion_mcast] using hlt)
+  exact DFunLike.coe_injective ((ModularForm.norm_eq_zero_iff 𝒮ℒ f).mp
+    (by ext τ; exact congrFun (congrArg DFunLike.coe hNf'_zero) τ))
 
 /-- **General Subgroup Sturm Bound (`T ∈ Γ`, width `1`)**:
 If `T ∈ Γ` and `(qExpansion 1 f).coeff i = 0` for all `i ≤ (k * Γ.index) / 12`, then `f = 0`. -/
@@ -740,12 +508,9 @@ theorem eq_zero_of_subgroup_sturm {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
     {f : ModularForm (Γ : Subgroup (GL (Fin 2) ℝ)) (k : ℤ)}
     (hord : ∀ i ≤ (k * Γ.index) / 12, (qExpansion 1 f).coeff i = 0) :
     f = 0 := by
-  have h1mem : (1 : ℝ) ∈ (Γ : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
-    rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem hT]
-    exact AddSubgroup.mem_zmultiples 1
-  apply eq_zero_of_subgroup_sturm_order one_pos h1mem
-  have hlt : ((k * Γ.index / 12 : ℕ) : ℕ∞) < (qExpansion 1 f).order :=
-    natCast_lt_order_of_forall_le hord
+  refine eq_zero_of_subgroup_sturm_order one_pos
+    (by rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem hT]; exact AddSubgroup.mem_zmultiples 1) ?_
+  have hlt := natCast_lt_order_of_forall_le hord
   simpa using (show (((k * Γ.index / 12 : ℕ) : ℕ∞) : EReal) < ((qExpansion 1 f).order : EReal)
     by exact_mod_cast hlt)
 
@@ -778,25 +543,17 @@ theorem periodic_one_of_slash_T {k : ℤ} {F : ℍ → ℂ} (hT : F ∣[k] Modul
     simp only [Function.comp_apply, ofComplex_apply_of_im_pos hz, ofComplex_apply_of_im_pos hz1]
     have h1 := congrFun hT ⟨z, hz⟩
     rw [SL_slash_apply, modular_T_smul] at h1
-    have hden : denom (Matrix.SpecialLinearGroup.toGL
-        ((Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)) ModularGroup.T)) ((⟨z, hz⟩ : ℍ) : ℂ) =
-        1 := by
-      simp [denom, ModularGroup.T]
-    rw [hden, _root_.one_zpow, mul_one] at h1
-    have hEq : (1 : ℝ) +ᵥ (⟨z, hz⟩ : ℍ) = (⟨z + 1, hz1⟩ : ℍ) := by
-      ext; simp [UpperHalfPlane.coe_vadd, add_comm]
-    rwa [hEq] at h1
-  · have hz1 : ¬ 0 < (z + 1).im := by simpa using hz
-    simp only [Function.comp_apply, ofComplex_apply_of_im_nonpos (not_lt.mp hz),
-      ofComplex_apply_of_im_nonpos (not_lt.mp hz1)]
+    simpa [denom, ModularGroup.T,
+      show (1 : ℝ) +ᵥ (⟨z, hz⟩ : ℍ) = (⟨z + 1, hz1⟩ : ℍ) by
+        ext; simp [UpperHalfPlane.coe_vadd, add_comm]] using h1
+  · simp only [Function.comp_apply, ofComplex_apply_of_im_nonpos (not_lt.mp hz),
+      ofComplex_apply_of_im_nonpos (not_lt.mp (by simpa using hz : ¬ 0 < (z + 1).im))]
 
 /-- Helper: `(F ^ d) ∣[d * k] γ = (F ∣[k] γ) ^ d` for `γ : SL(2, ℤ)` and `d : ℕ`. -/
 theorem pow_slash_SL2 (d : ℕ) (k : ℤ) (F : ℍ → ℂ) (γ : SL(2, ℤ)) :
     (F ^ d) ∣[(d : ℤ) * k] γ = (F ∣[k] γ) ^ d := by
   induction d with
-  | zero =>
-    ext τ
-    simp [SL_slash_apply]
+  | zero => ext τ; simp [SL_slash_apply]
   | succ d ih =>
     rw [pow_succ, pow_succ, Nat.cast_succ, add_mul, one_mul, ModularForm.mul_slash_SL2, ih]
 
@@ -813,35 +570,24 @@ private lemma qExpansion_pow_of_analyticAt {F : ℍ → ℂ} (hper : Periodic (F
     analyticAt_cuspFunction_zero one_pos hper hhol hbdd
   induction m with
   | zero =>
-    change qExpansion 1 (fun _ : ℍ ↦ (1 : ℂ)) = 1
     have hconst : cuspFunction 1 (fun _ : ℍ ↦ (1 : ℂ)) = fun _ : ℂ ↦ (1 : ℂ) := by
       ext q
-      by_cases hq : q = 0
-      · subst hq
-        have h0 : cuspFunction 1 (fun _ : ℍ ↦ (1 : ℂ)) 0 =
-            valueAtInfty (fun _ : ℍ ↦ (1 : ℂ)) :=
-          cuspFunction_apply_zero one_pos
-            (analyticAt_cuspFunction_zero one_pos (fun _ ↦ rfl) mdifferentiable_const
-              (Filter.const_boundedAtFilter atImInfty (1 : ℂ)))
-            (fun _ ↦ rfl)
-        rw [h0]
-        exact (tendsto_const_nhds (x := (1 : ℂ))).limUnder_eq
+      rcases eq_or_ne q 0 with rfl | hq
+      · exact (cuspFunction_apply_zero one_pos (analyticAt_cuspFunction_zero one_pos (fun _ ↦ rfl)
+            mdifferentiable_const (Filter.const_boundedAtFilter atImInfty (1 : ℂ))) (fun _ ↦ rfl)).trans
+          (tendsto_const_nhds (x := (1 : ℂ))).limUnder_eq
       · simp [cuspFunction, Function.Periodic.cuspFunction_eq_of_ne_zero 1 _ hq]
-    ext n
+    ext n; change (qExpansion 1 (fun _ : ℍ ↦ (1 : ℂ))).coeff n = (1 : ℂ⟦X⟧).coeff n
     rw [qExpansion_coeff, hconst, PowerSeries.coeff_one]
     cases n with
     | zero => simp
-    | succ n =>
-      rw [iteratedDeriv_succ']
-      simp [deriv_const']
+    | succ n => rw [iteratedDeriv_succ']; simp [deriv_const']
   | succ m ih =>
-    have hperm : Periodic ((F ^ m) ∘ ofComplex) 1 := by
-      intro z
-      simp only [Function.comp_apply, Pi.pow_apply]
-      exact congrArg (· ^ m) (hper z)
-    have hanFm : AnalyticAt ℂ (cuspFunction 1 (F ^ m)) 0 :=
-      analyticAt_cuspFunction_zero one_pos hperm (hhol.pow m) (isBoundedAtImInfty_pow hbdd m)
-    rw [pow_succ, pow_succ, UpperHalfPlane.qExpansion_mul hanFm hanF, ih]
+    have hperm : Periodic ((F ^ m) ∘ ofComplex) 1 := fun z ↦ by
+      simpa [Function.comp_apply, Pi.pow_apply] using congrArg (· ^ m) (hper z)
+    rw [pow_succ, pow_succ, UpperHalfPlane.qExpansion_mul
+      (analyticAt_cuspFunction_zero one_pos hperm (hhol.pow m) (isBoundedAtImInfty_pow hbdd m))
+      hanF, ih]
 
 /-- **Nebentypus Character `Γ₀(N)` Sturm-Bound Theorem**:
 If `F : ℍ → ℂ` is holomorphic of weight `k : ℕ` on `Γ₀(N)` with a finite-order character
@@ -869,40 +615,26 @@ theorem eq_zero_of_gamma0_char_sturm {N : ℕ} [NeZero N] {k d : ℕ} (hd : 0 < 
       bdd_at_cusps' := fun {c} hc ↦ by
         rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
         rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
-        intro γ _
-        rw [Nat.cast_mul, pow_slash_SL2]
-        exact isBoundedAtImInfty_pow (hbdd γ) d }
-  have hT_F : F ∣[(k : ℤ)] ModularGroup.T = F := by
-    simpa [hχT] using hslash ⟨ModularGroup.T, T_mem_gamma0 N⟩
-  have hbF : IsBoundedAtImInfty F := by simpa using hbdd 1
+        intro γ _; rw [Nat.cast_mul, pow_slash_SL2]; exact isBoundedAtImInfty_pow (hbdd γ) d }
   have hqFd : qExpansion 1 (Fd : ℍ → ℂ) = (qExpansion 1 F) ^ d :=
-    qExpansion_pow_of_analyticAt (periodic_one_of_slash_T hT_F) hhol hbF d
-  have hFd_zero : Fd = 0 := by
-    apply eq_zero_of_gamma0_sturm (N := N) (k := d * k)
-    intro i hi
+    qExpansion_pow_of_analyticAt
+      (periodic_one_of_slash_T (by simpa [hχT] using hslash ⟨ModularGroup.T, T_mem_gamma0 N⟩))
+      hhol (by simpa using hbdd 1) d
+  have hFd_zero : Fd = 0 := eq_zero_of_gamma0_sturm (N := N) (k := d * k) fun i hi ↦ by
     rw [hqFd]
-    apply PowerSeries.coeff_of_lt_order
-    have hF_ord : (((k * dedekindPsi N) / 12 + 1 : ℕ) : ℕ∞) ≤ (qExpansion 1 F).order := by
-      rw [PowerSeries.nat_le_order_iff]
-      intro j hj
-      exact hord j (Nat.lt_succ_iff.mp hj)
-    have hpow_ord : ((d * ((k * dedekindPsi N) / 12 + 1) : ℕ) : ℕ∞) ≤ ((qExpansion 1 F) ^ d).order :=
-      calc ((d * ((k * dedekindPsi N) / 12 + 1) : ℕ) : ℕ∞)
-          = d • (((k * dedekindPsi N) / 12 + 1 : ℕ) : ℕ∞) := by
-            rw [nsmul_eq_mul, Nat.cast_mul]
-        _ ≤ d • (qExpansion 1 F).order := nsmul_le_nsmul_right hF_ord d
-        _ ≤ ((qExpansion 1 F) ^ d).order := PowerSeries.le_order_pow _ d
-    have hlt_nat : (d * k * dedekindPsi N) / 12 < d * ((k * dedekindPsi N) / 12 + 1) := by
-      rw [Nat.div_lt_iff_lt_mul (by decide : 0 < 12)]
-      have hdiv : k * dedekindPsi N < 12 * ((k * dedekindPsi N) / 12 + 1) := by omega
-      calc d * k * dedekindPsi N
-          = d * (k * dedekindPsi N) := by ring
-        _ < d * (12 * ((k * dedekindPsi N) / 12 + 1)) := Nat.mul_lt_mul_of_pos_left hdiv hd
-        _ = d * ((k * dedekindPsi N) / 12 + 1) * 12 := by ring
-    exact lt_of_lt_of_le (Nat.cast_lt.mpr (lt_of_le_of_lt hi hlt_nat)) hpow_ord
+    refine PowerSeries.coeff_of_lt_order i
+      (lt_of_lt_of_le (b := ((d * ((k * dedekindPsi N) / 12 + 1) : ℕ) : ℕ∞))
+        (Nat.cast_lt.mpr (lt_of_le_of_lt hi ?_)) ?_)
+    · rw [Nat.div_lt_iff_lt_mul (by decide : 0 < 12)]
+      have : k * dedekindPsi N < 12 * ((k * dedekindPsi N) / 12 + 1) := by omega
+      nlinarith
+    · have hF_ord : (((k * dedekindPsi N) / 12 + 1 : ℕ) : ℕ∞) ≤ (qExpansion 1 F).order :=
+        PowerSeries.nat_le_order_iff.mpr fun j hj ↦ hord j (Nat.lt_succ_iff.mp hj)
+      exact (by rw [nsmul_eq_mul, Nat.cast_mul] : ((d * ((k * dedekindPsi N) / 12 + 1) : ℕ) : ℕ∞) =
+        d • (((k * dedekindPsi N) / 12 + 1 : ℕ) : ℕ∞)).le.trans
+        ((nsmul_le_nsmul_right hF_ord d).trans (PowerSeries.le_order_pow _ d))
   ext τ
-  have hτ : (F τ) ^ d = 0 := congrFun (congrArg DFunLike.coe hFd_zero) τ
-  exact eq_zero_of_pow_eq_zero hτ
+  exact eq_zero_of_pow_eq_zero (congrFun (congrArg DFunLike.coe hFd_zero) τ : (F τ) ^ d = 0)
 
 /-- **Unbundled `Γ₀(N)` Sturm-Bound Theorem** (trivial character, no `ModularForm` bundling needed). -/
 theorem eq_zero_of_gamma0_sturm_unbundled {N : ℕ} [NeZero N] {k : ℕ} {F : ℍ → ℂ}
@@ -988,25 +720,15 @@ theorem gamma0_le_conj_scaleMatGL (d M : ℕ) [NeZero d] :
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, inv_inv, ConjAct.smul_def,
     ConjAct.ofConjAct_toConjAct]
   rw [SetLike.mem_coe, CongruenceSubgroup.Gamma0_mem, ZMod.intCast_zmod_eq_zero_iff_dvd] at hγ
-  have hd_dvd : (d : ℤ) ∣ γ 1 0 :=
-    (dvd_mul_right (d : ℤ) (M : ℤ)).trans (by simpa using hγ)
-  obtain ⟨c', hc'⟩ := hd_dvd
-  have hM_dvd : (M : ℤ) ∣ c' := by
-    have h1 : (d : ℤ) * (M : ℤ) ∣ (d : ℤ) * c' := by
-      rw [← hc']; simpa using hγ
-    exact (mul_dvd_mul_iff_left (Nat.cast_ne_zero.mpr (NeZero.ne d))).mp h1
+  obtain ⟨c', hc'⟩ := (dvd_mul_right (d : ℤ) (M : ℤ)).trans (by simpa using hγ)
   let γ' : SL(2, ℤ) :=
     ⟨!![γ 0 0, (d : ℤ) * γ 0 1; c', γ 1 1], by
-      rw [Matrix.det_fin_two]
+      have hdet := γ.2; rw [Matrix.det_fin_two] at hdet ⊢
       simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hdet := γ.2
-      rw [Matrix.det_fin_two] at hdet
-      rw [hc'] at hdet
-      linear_combination hdet⟩
-  have hγ'_mem : γ' ∈ CongruenceSubgroup.Gamma0 M := by
-    rw [CongruenceSubgroup.Gamma0_mem, ZMod.intCast_zmod_eq_zero_iff_dvd]
-    exact hM_dvd
-  refine ⟨γ', hγ'_mem, ?_⟩
+      linear_combination hdet + γ 0 1 * hc'⟩
+  have hM_dvd : (M : ℤ) ∣ c' :=
+    (mul_dvd_mul_iff_left (Nat.cast_ne_zero.mpr (NeZero.ne d))).mp (by rw [← hc']; simpa using hγ)
+  refine ⟨γ', CongruenceSubgroup.Gamma0_mem.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hM_dvd), ?_⟩
   rw [_root_.eq_mul_inv_iff_mul_eq, Units.ext_iff, Units.val_mul, Units.val_mul]
   ext i j
   change (((γ'.1.map (Int.castRingHom ℝ)) * (scaleMatGL d : Matrix (Fin 2) (Fin 2) ℝ)) i j) =
@@ -1033,14 +755,12 @@ theorem scaleLevel_apply (d : ℕ) [NeZero d] {M : ℕ} {k : ℤ}
       simp [hd, τ.im_pos]⟩ := by
   have hd_ne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne d))
-  have hcoe : scaleLevel d f τ = ((d : ℂ) ^ (1 - k)) * ((f : ℍ → ℂ) ∣[k] scaleMatGL d) τ := rfl
-  rw [hcoe, ModularForm.slash_def]
-  dsimp only
+  change ((d : ℂ) ^ (1 - k)) * ((f : ℍ → ℂ) ∣[k] scaleMatGL d) τ = _
+  rw [ModularForm.slash_def]; dsimp only
   rw [scaleMatGL_sigma, scaleMatGL_smul, scaleMatGL_denom, scaleMatGL_det,
-    _root_.one_zpow, mul_one, abs_of_pos hd_pos, Complex.ofReal_natCast]
-  have hexp : (d : ℂ) ^ (1 - k) * (d : ℂ) ^ (k - 1) = 1 := by
-    rw [← zpow_add₀ hd_ne, show (1 - k) + (k - 1) = 0 by ring, zpow_zero]
-  rw [mul_comm (f _), ← mul_assoc, hexp, one_mul]
+    _root_.one_zpow, mul_one, abs_of_pos hd_pos, Complex.ofReal_natCast,
+    mul_comm (f _), ← mul_assoc, ← zpow_add₀ hd_ne, show (1 - k) + (k - 1) = 0 by ring,
+    zpow_zero, one_mul]
 
 /-- Level-raising directly from `𝒮ℒ` to `Γ₀(d)`: `(scaleLevelSL2 d f)(τ) = f(d τ)`. -/
 noncomputable def scaleLevelSL2 (d : ℕ) [NeZero d] {k : ℤ} (f : ModularForm 𝒮ℒ k) :
@@ -1068,8 +788,7 @@ theorem qExpansion_scaleLevel (d : ℕ) [NeZero d] {M : ℕ} {k : ℤ}
       one_pos (one_mem_strictPeriods_gamma0 M)⟩
   have hsum : ∀ τ : ℍ,
       HasSum (fun m : ℕ ↦ ((qExpansion 1 f).expand d hd).coeff m •
-        Function.Periodic.qParam 1 τ ^ m) (scaleLevel d f τ) := by
-    intro τ
+        Function.Periodic.qParam 1 τ ^ m) (scaleLevel d f τ) := fun τ ↦ by
     let τd : ℍ := ⟨(d : ℂ) * (τ : ℂ), by
       have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hd)
       simp [hd_pos, τ.im_pos]⟩
@@ -1079,29 +798,22 @@ theorem qExpansion_scaleLevel (d : ℕ) [NeZero d] {M : ℕ} {k : ℤ}
     have hqd : Function.Periodic.qParam 1 τd = (Function.Periodic.qParam 1 τ) ^ d := by
       simp only [Function.Periodic.qParam, τd, Complex.ofReal_one, div_one, ← Complex.exp_nat_mul]
       congr 1; ring
-    have h0' : HasSum (fun n : ℕ ↦ (qExpansion 1 f).coeff n •
-        Function.Periodic.qParam 1 τ ^ (d * n)) (scaleLevel d f τ) := by
-      rw [scaleLevel_apply]
-      convert h0 using 1
-      ext n
-      rw [hqd, ← pow_mul]
     refine (Function.Injective.hasSum_iff (g := fun n : ℕ ↦ d * n)
-      (fun a b h ↦ Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) h) ?_).mp ?_
-    · intro m hm
-      have hndvd : ¬ d ∣ m := fun ⟨n, hn⟩ ↦ hm ⟨n, hn.symm⟩
-      rw [PowerSeries.coeff_expand_of_not_dvd d hd _ hndvd, zero_smul]
-    · convert h0' using 1
-      ext n
-      rw [Function.comp_apply, PowerSeries.coeff_expand_mul]
+      (fun _ _ h ↦ Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) h) fun m hm ↦ by
+        rw [PowerSeries.coeff_expand_of_not_dvd d hd _ (fun ⟨n, hn⟩ ↦ hm ⟨n, hn.symm⟩),
+          zero_smul]).mp ?_
+    rw [scaleLevel_apply]
+    convert h0 using 1
+    ext n
+    simp only [Function.comp_apply, PowerSeries.coeff_expand_mul, hqd, ← pow_mul]
   have h1 := (UpperHalfPlane.hasFPowerSeriesOnBall_cuspFunction one_pos han hsum).hasFPowerSeriesAt
   have h2 : HasFPowerSeriesAt (cuspFunction 1 (scaleLevel d f : ℍ → ℂ))
       (FormalMultilinearSeries.ofScalars ℂ fun m ↦ (qExpansion 1 (scaleLevel d f : ℍ → ℂ)).coeff m)
       0 := by
     simpa [qExpansion_coeff, div_eq_mul_inv, mul_comm] using han.hasFPowerSeriesAt
-  have heq := h2.eq_formalMultilinearSeries h1
   ext m
-  have hm := congrArg (fun p : FormalMultilinearSeries ℂ ℂ ℂ ↦ p.coeff m) heq
-  simpa [FormalMultilinearSeries.coeff_ofScalars] using hm
+  simpa [FormalMultilinearSeries.coeff_ofScalars] using
+    congrArg (fun p : FormalMultilinearSeries ℂ ℂ ℂ ↦ p.coeff m) (h2.eq_formalMultilinearSeries h1)
 
 theorem qExpansion_scaleLevelSL2 (d : ℕ) [NeZero d] {k : ℤ} (f : ModularForm 𝒮ℒ k) :
     qExpansion 1 (scaleLevelSL2 d f : ℍ → ℂ) = (qExpansion 1 f).expand d (NeZero.ne d) := by
@@ -1111,9 +823,7 @@ theorem qExpansion_scaleLevelSL2 (d : ℕ) [NeZero d] {k : ℤ} (f : ModularForm
 theorem powerSeries_eq_of_map_intCast_complex {P Q : ℤ⟦X⟧}
     (h : PowerSeries.map (Int.castRingHom ℂ) P = PowerSeries.map (Int.castRingHom ℂ) Q) :
     P = Q := by
-  ext n
-  have hn := congrArg (PowerSeries.coeff n) h
-  simpa using Int.cast_injective (α := ℂ) hn
+  ext n; simpa using Int.cast_injective (α := ℂ) (congrArg (PowerSeries.coeff n) h)
 
 /-- **Formal Power-Series `Γ₀(N)` Sturm-Bound Transfer**:
 If `P, Q : ℤ⟦X⟧` have `PowerSeries.map (Int.castRingHom ℂ) (P - Q) = qExpansion 1 f` for some
@@ -1124,15 +834,10 @@ theorem powerSeries_eq_of_gamma0_sturm {N : ℕ} [NeZero N] {k : ℕ}
     (hq : qExpansion 1 f = PowerSeries.map (Int.castRingHom ℂ) (P - Q))
     (hcoeff : ∀ i ≤ (k * dedekindPsi N) / 12, P.coeff i = Q.coeff i) :
     P = Q := by
-  have hf0 : f = 0 := by
-    refine eq_zero_of_gamma0_sturm fun i hi ↦ ?_
+  have hf0 : f = 0 := eq_zero_of_gamma0_sturm fun i hi ↦ by
     rw [hq, PowerSeries.coeff_map, map_sub, hcoeff i hi, sub_self, map_zero]
-  have hq0 : qExpansion 1 (f : ℍ → ℂ) = 0 := by
-    rw [hf0, FunLike.coe_zero, UpperHalfPlane.qExpansion_zero]
-  rw [hq] at hq0
-  have hsub : P - Q = 0 :=
-    powerSeries_eq_of_map_intCast_complex (by simpa using hq0)
-  exact sub_eq_zero.mp hsub
+  exact sub_eq_zero.mp (powerSeries_eq_of_map_intCast_complex (by
+    simp [← hq, hf0, UpperHalfPlane.qExpansion_zero]))
 
 /-- Transfer a formal power-series identity from `ℤ⟦X⟧` to any `[CommRing R]` via `Int.castRingHom`. -/
 theorem powerSeries_map_eq_of_int {R : Type*} [CommRing R] {P Q : ℤ⟦X⟧} (h : P = Q) :

@@ -39,19 +39,18 @@ private lemma expand_qPochhammer {R : Type*} [CommRing R] {Q : ℕ} (hQ : Q ≠ 
   | zero => simp
   | succ n ih => simp [qPochhammer_succ, map_mul, map_sub, map_pow, ih]
 
+private lemma invOfUnit_eq_of_mul_eq_one {R : Type*} [CommRing R] {u v : R⟦X⟧}
+    (hu : u.constantCoeff = 1) (h : u * v = 1) : PowerSeries.invOfUnit u 1 = v := by
+  calc PowerSeries.invOfUnit u 1 = PowerSeries.invOfUnit u 1 * (u * v) := by rw [h, mul_one]
+    _ = (PowerSeries.invOfUnit u 1 * u) * v := by ring
+    _ = v := by rw [invOfUnit_mul_of_eq_one hu, one_mul]
+
 private lemma expand_invOfUnit {R : Type*} [CommRing R] {Q : ℕ} (hQ : Q ≠ 0) {u : R⟦X⟧}
     (hu : u.constantCoeff = 1) :
     PowerSeries.expand Q hQ (PowerSeries.invOfUnit u 1) =
-      PowerSeries.invOfUnit (PowerSeries.expand Q hQ u) 1 := by
-  have h1 : PowerSeries.expand Q hQ u * PowerSeries.expand Q hQ (PowerSeries.invOfUnit u 1) = 1 := by
-    rw [← map_mul, mul_invOfUnit_of_eq_one hu, map_one]
-  have hu' : (PowerSeries.expand Q hQ u).constantCoeff = 1 := by
-    rw [PowerSeries.constantCoeff_expand]; exact hu
-  calc PowerSeries.expand Q hQ (PowerSeries.invOfUnit u 1)
-      = PowerSeries.invOfUnit (PowerSeries.expand Q hQ u) 1 *
-          (PowerSeries.expand Q hQ u * PowerSeries.expand Q hQ (PowerSeries.invOfUnit u 1)) := by
-          rw [← mul_assoc, invOfUnit_mul_of_eq_one hu', one_mul]
-    _ = PowerSeries.invOfUnit (PowerSeries.expand Q hQ u) 1 := by rw [h1, mul_one]
+      PowerSeries.invOfUnit (PowerSeries.expand Q hQ u) 1 :=
+  (invOfUnit_eq_of_mul_eq_one (by rw [PowerSeries.constantCoeff_expand]; exact hu)
+    (by rw [← map_mul, mul_invOfUnit_of_eq_one hu, map_one])).symm
 
 /-- Unit Bailey `α` sequence parameterized by `q`. -/
 noncomputable def unitBaileyAlphaQ {R : Type*} [CommRing R] (q : R⟦X⟧) : ℕ → R⟦X⟧
@@ -131,39 +130,21 @@ theorem gBaileyPair {R : Type*} [CommRing R] {x y q : R⟦X⟧}
   have hcc_y : ∀ m : ℕ, (1 - y * q ^ m).constantCoeff = 1 := by
     intro m; simp [hy]
   have hD_step : ∀ n r : ℕ, r ≤ n →
-      D n r = (1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r := by
-    intro n r hr
-    have hpoch : qPochhammer q q (n + 1 - r) * qPochhammer q q (n + 1 + r) =
-        (qPochhammer q q (n - r) * qPochhammer q q (n + r)) *
-          ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r))) := by
-      have h1 : n + 1 - r = (n - r) + 1 := by omega
-      have h2 : n + 1 + r = (n + r) + 1 := by omega
-      rw [h1, h2, qPochhammer_succ, qPochhammer_succ]
-      have hp1 : q * q ^ (n - r) = q ^ (n - r + 1) := by rw [← pow_succ']
-      have hp2 : q * q ^ (n + r) = q ^ (n + r + 1) := by rw [← pow_succ']
-      rw [hp1, hp2]; ring
-    have hmul : (qPochhammer q q (n - r) * qPochhammer q q (n + r)) *
-        ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r) = 1 := by
-      calc (qPochhammer q q (n - r) * qPochhammer q q (n + r)) *
-            ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r)
-          = (qPochhammer q q (n + 1 - r) * qPochhammer q q (n + 1 + r)) * D (n + 1) r := by
-              rw [hpoch]; ring
-        _ = 1 := mul_invOfUnit_of_eq_one (hcc_D (n + 1) r)
-    calc D n r
-        = D n r * ((qPochhammer q q (n - r) * qPochhammer q q (n + r)) *
-            ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r)) := by rw [hmul, mul_one]
-      _ = (D n r * (qPochhammer q q (n - r) * qPochhammer q q (n + r))) *
-            ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r) := by ring
-      _ = (1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r := by
-            rw [invOfUnit_mul_of_eq_one (hcc_D n r), one_mul]
+      D n r = (1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r := fun n r hr ↦
+    invOfUnit_eq_of_mul_eq_one (hcc_D n r) <| by
+      have hpoch : qPochhammer q q (n + 1 - r) * qPochhammer q q (n + 1 + r) =
+          (qPochhammer q q (n - r) * qPochhammer q q (n + r)) *
+            ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r))) := by
+        rw [show n + 1 - r = (n - r) + 1 by omega, show n + 1 + r = (n + r) + 1 by omega,
+          qPochhammer_succ, qPochhammer_succ, ← pow_succ', ← pow_succ']; ring
+      have h1 := mul_invOfUnit_of_eq_one (hcc_D (n + 1) r)
+      linear_combination h1 - D (n + 1) r * hpoch
   have hsplit : ∀ n : ℕ,
       ∑ r ∈ Finset.range (n + 1), gAlpha x y q r * D n r =
         (∑ r ∈ Finset.range (n + 1), gAlphaPos x q r * D n r) +
-        (∑ k ∈ Finset.range n, gAlphaNeg y q k * D n (k + 1)) := by
-    intro n
+        (∑ k ∈ Finset.range n, gAlphaNeg y q k * D n (k + 1)) := fun n ↦ by
     rw [Finset.sum_range_succ', Finset.sum_range_succ']
-    simp only [gAlpha, add_mul, Finset.sum_add_distrib]
-    ring
+    simp only [gAlpha, add_mul, Finset.sum_add_distrib]; ring
   intro n
   simp only [one_mul]
   change gBeta x y q n = ∑ r ∈ Finset.range (n + 1), gAlpha x y q r * D n r
@@ -172,64 +153,43 @@ theorem gBaileyPair {R : Type*} [CommRing R] {x y q : R⟦X⟧}
     simp [gBeta, gAlpha, gAlphaPos, D, qPochhammer_succ, invOfUnit_one_eq_one]
   | succ n ih =>
     set F : R⟦X⟧ := (1 - x * q ^ (n + 1)) * (1 - y * q ^ n)
-    have hF_cc : F.constantCoeff = 1 := by
-      simp [F, hx, hy]
+    have hF_cc : F.constantCoeff = 1 := by simp [F, hx, hy]
     have hF_beta : F * gBeta x y q (n + 1) = gBeta x y q n := by
-      have hcc_n : (qPochhammer x q (n + 1) * qPochhammer y q n).constantCoeff = 1 := by
-        rw [map_mul, constantCoeff_qPochhammer_eq_one hx, constantCoeff_qPochhammer_eq_one hy, mul_one]
-      have hcc_n1 : (qPochhammer x q (n + 2) * qPochhammer y q (n + 1)).constantCoeff = 1 := by
+      have hcc_xy : ∀ m : ℕ, (qPochhammer x q (m + 1) * qPochhammer y q m).constantCoeff = 1 := fun m ↦ by
         rw [map_mul, constantCoeff_qPochhammer_eq_one hx, constantCoeff_qPochhammer_eq_one hy, mul_one]
       have hprod : qPochhammer x q (n + 2) * qPochhammer y q (n + 1) =
           (qPochhammer x q (n + 1) * qPochhammer y q n) * F := by
         rw [qPochhammer_succ x q (n + 1), qPochhammer_succ y q n]; simp only [F]; ring
-      have h1 : (qPochhammer x q (n + 1) * qPochhammer y q n) * (F * gBeta x y q (n + 1)) = 1 := by
-        calc (qPochhammer x q (n + 1) * qPochhammer y q n) * (F * gBeta x y q (n + 1))
-            = (qPochhammer x q (n + 2) * qPochhammer y q (n + 1)) * gBeta x y q (n + 1) := by
-                rw [hprod]; ring
-          _ = 1 := mul_invOfUnit_of_eq_one hcc_n1
-      have hg : gBeta x y q n * (qPochhammer x q (n + 1) * qPochhammer y q n) = 1 :=
-        invOfUnit_mul_of_eq_one hcc_n
-      calc F * gBeta x y q (n + 1)
-          = (gBeta x y q n * (qPochhammer x q (n + 1) * qPochhammer y q n)) *
-              (F * gBeta x y q (n + 1)) := by
-              rw [hg, one_mul]
-        _ = gBeta x y q n * ((qPochhammer x q (n + 1) * qPochhammer y q n) *
-              (F * gBeta x y q (n + 1))) := by ring
-        _ = gBeta x y q n := by rw [h1, mul_one]
+      exact (invOfUnit_eq_of_mul_eq_one (hcc_xy n) (by
+        have h1 : qPochhammer x q (n + 2) * qPochhammer y q (n + 1) * gBeta x y q (n + 1) = 1 :=
+          mul_invOfUnit_of_eq_one (hcc_xy (n + 1))
+        linear_combination h1 - gBeta x y q (n + 1) * hprod)).symm
     suffices hstep : F * (∑ r ∈ Finset.range (n + 2), gAlpha x y q r * D (n + 1) r) =
         ∑ r ∈ Finset.range (n + 1), gAlpha x y q r * D n r by
       have hEq : F * gBeta x y q (n + 1) =
           F * (∑ r ∈ Finset.range (n + 2), gAlpha x y q r * D (n + 1) r) := by
         rw [hF_beta, ih, ← hstep]
-      have hmul := congrArg (PowerSeries.invOfUnit F 1 * ·) hEq
-      simpa [← mul_assoc, invOfUnit_mul_of_eq_one hF_cc] using hmul
+      simpa [← mul_assoc, invOfUnit_mul_of_eq_one hF_cc] using congrArg (PowerSeries.invOfUnit F 1 * ·) hEq
     rw [← sub_eq_zero, hsplit (n + 1), hsplit n]
-    -- Rewrite the `n`-sums over the `(n + 1)` ranges by appending a zero boundary term
     have hpos_n : ∑ r ∈ Finset.range (n + 1), gAlphaPos x q r * D n r =
         ∑ r ∈ Finset.range (n + 2),
           gAlphaPos x q r * ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r) := by
-      symm
-      rw [Finset.sum_range_succ]
-      have hlast : n + 1 - (n + 1) = 0 := Nat.sub_self _
-      rw [hlast, pow_zero, sub_self, zero_mul, zero_mul, mul_zero, add_zero]
-      refine Finset.sum_congr rfl fun r hr ↦ ?_
-      rw [hD_step n r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr))]
+      symm; rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, sub_self, zero_mul, zero_mul, mul_zero, add_zero]
+      exact Finset.sum_congr rfl fun r hr ↦ by rw [hD_step n r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr))]
     have hneg_n : ∑ k ∈ Finset.range n, gAlphaNeg y q k * D n (k + 1) =
         ∑ k ∈ Finset.range (n + 1),
           gAlphaNeg y q k * ((1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k)) * D (n + 1) (k + 1)) := by
-      rw [Finset.sum_range_succ]
-      have hlast : n - n = 0 := Nat.sub_self _
-      rw [hlast, pow_zero, sub_self, zero_mul, zero_mul, mul_zero, add_zero]
+      rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, sub_self, zero_mul, zero_mul, mul_zero, add_zero]
       refine Finset.sum_congr rfl fun k hk ↦ ?_
-      have hk_le : k + 1 ≤ n := Finset.mem_range.mp hk
-      have hstep' := hD_step n (k + 1) hk_le
-      have h1 : n + 1 - (k + 1) = n - k := by omega
-      have h2 : n + 1 + (k + 1) = n + 2 + k := by omega
-      rw [h1, h2] at hstep'
+      have hstep' := hD_step n (k + 1) (Finset.mem_range.mp hk)
+      rw [show n + 1 - (k + 1) = n - k by omega, show n + 1 + (k + 1) = n + 2 + k by omega] at hstep'
       rw [hstep']
     rw [hpos_n, hneg_n, mul_add, add_sub_add_comm, Finset.mul_sum, Finset.mul_sum,
       ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
-    -- Simplify the positive-half difference term-by-term
+    have hxy_pow : ∀ a b : ℕ, x * q ^ a * (y * q ^ b) = q ^ (a + b + 1) := fun a b ↦ by
+      calc x * q ^ a * (y * q ^ b) = (x * y) * (q ^ a * q ^ b) := by ring
+        _ = q * q ^ (a + b) := by rw [hxy, ← pow_add]
+        _ = q ^ (a + b + 1) := by rw [← pow_succ']
     have hpos_diff : ∀ r ∈ Finset.range (n + 2),
         F * (gAlphaPos x q r * D (n + 1) r) -
           gAlphaPos x q r * ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r) =
@@ -239,46 +199,22 @@ theorem gBaileyPair {R : Type*} [CommRing R] {x y q : R⟦X⟧}
       have hr_le : r ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
       have hfactor : F - (1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) =
           (q ^ (n + 1 - r) - y * q ^ n) * (1 - x * q ^ r) := by
-        simp only [F]
         have h1 : x * q ^ (n + 1) * (y * q ^ n) = q ^ (n + 1 - r) * q ^ (n + 1 + r) := by
-          have hexp : (n + 1 - r) + (n + 1 + r) = 2 * n + 2 := by omega
-          rw [← pow_add, hexp]
-          calc x * q ^ (n + 1) * (y * q ^ n)
-              = (x * y) * (q ^ (n + 1) * q ^ n) := by ring
-            _ = q * q ^ (n + 1 + n) := by rw [hxy, ← pow_add]
-            _ = q ^ (2 * n + 2) := by rw [← pow_succ']; congr 1; omega
+          rw [hxy_pow, ← pow_add]; congr 1; omega
         have h2 : q ^ (n + 1 - r) * (x * q ^ r) = x * q ^ (n + 1) := by
-          calc q ^ (n + 1 - r) * (x * q ^ r) = x * (q ^ (n + 1 - r) * q ^ r) := by ring
-            _ = x * q ^ (n + 1 - r + r) := by rw [← pow_add]
-            _ = x * q ^ (n + 1) := by rw [Nat.sub_add_cancel hr_le]
+          rw [mul_left_comm, ← pow_add, Nat.sub_add_cancel hr_le]
         have h3 : y * q ^ n * (x * q ^ r) = q ^ (n + 1 + r) := by
-          calc y * q ^ n * (x * q ^ r) = (x * y) * (q ^ n * q ^ r) := by ring
-            _ = q * q ^ (n + r) := by rw [hxy, ← pow_add]
-            _ = q ^ (n + 1 + r) := by rw [← pow_succ']; congr 1; omega
-        linear_combination h1 + h2 - h3
-      have hcancel : (F - (1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r))) * gAlphaPos x q r =
-          (-1 : R⟦X⟧) ^ r * q ^ (r * (r + 1) / 2) * (q ^ (n + 1 - r) - y * q ^ n) := by
-        rw [hfactor, gAlphaPos]
-        calc (q ^ (n + 1 - r) - y * q ^ n) * (1 - x * q ^ r) *
-              ((-1 : R⟦X⟧) ^ r * q ^ (r * (r + 1) / 2) * PowerSeries.invOfUnit (1 - x * q ^ r) 1)
-            = (-1 : R⟦X⟧) ^ r * q ^ (r * (r + 1) / 2) * (q ^ (n + 1 - r) - y * q ^ n) *
-                ((1 - x * q ^ r) * PowerSeries.invOfUnit (1 - x * q ^ r) 1) := by ring
-          _ = (-1 : R⟦X⟧) ^ r * q ^ (r * (r + 1) / 2) * (q ^ (n + 1 - r) - y * q ^ n) := by
-                rw [mul_invOfUnit_of_eq_one (hcc_x r), mul_one]
+          rw [mul_comm (y * q ^ n), hxy_pow]; congr 1; omega
+        simp only [F]; linear_combination h1 + h2 - h3
       have hqpow : q ^ (r * (r + 1) / 2) * q ^ (n + 1 - r) = q ^ (r * (r - 1) / 2) * q ^ (n + 1) := by
-        rw [← pow_add, ← pow_add, tri_add_self r]
-        congr 1; omega
-      calc F * (gAlphaPos x q r * D (n + 1) r) -
-            gAlphaPos x q r * ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r)
-          = ((F - (1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r))) * gAlphaPos x q r) * D (n + 1) r := by
-              ring
-        _ = ((-1 : R⟦X⟧) ^ r * (q ^ (r * (r + 1) / 2) * q ^ (n + 1 - r)) -
-              y * q ^ n * ((-1 : R⟦X⟧) ^ r * q ^ (r * (r + 1) / 2))) * D (n + 1) r := by
-              rw [hcancel]; ring
-        _ = ((-1 : R⟦X⟧) ^ r * q ^ (r * (r - 1) / 2) * q ^ (n + 1) -
-              y * q ^ n * ((-1 : R⟦X⟧) ^ r * q ^ (r * (r + 1) / 2))) * D (n + 1) r := by
-              rw [hqpow]; ring
-    -- Simplify the negative-half difference term-by-term
+        rw [← pow_add, ← pow_add, tri_add_self r]; congr 1; omega
+      have hinv := mul_invOfUnit_of_eq_one (hcc_x r)
+      rw [show F * (gAlphaPos x q r * D (n + 1) r) -
+          gAlphaPos x q r * ((1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r)) * D (n + 1) r) =
+          (F - (1 - q ^ (n + 1 - r)) * (1 - q ^ (n + 1 + r))) * gAlphaPos x q r * D (n + 1) r by ring, hfactor]
+      unfold gAlphaPos
+      linear_combination ((q ^ (n + 1 - r) - y * q ^ n) * (-1 : R⟦X⟧) ^ r * q ^ (r * (r + 1) / 2) * D (n + 1) r) * hinv +
+        ((-1 : R⟦X⟧) ^ r * D (n + 1) r) * hqpow
     have hneg_diff : ∀ k ∈ Finset.range (n + 1),
         F * (gAlphaNeg y q k * D (n + 1) (k + 1)) -
           gAlphaNeg y q k * ((1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k)) * D (n + 1) (k + 1)) =
@@ -288,56 +224,29 @@ theorem gBaileyPair {R : Type*} [CommRing R] {x y q : R⟦X⟧}
       have hk_le : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       have hfactor : F - (1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k)) =
           (q ^ (n - k) - x * q ^ (n + 1)) * (1 - y * q ^ k) := by
-        simp only [F]
         have h1 : x * q ^ (n + 1) * (y * q ^ n) = q ^ (n - k) * q ^ (n + 2 + k) := by
-          have hexp : (n - k) + (n + 2 + k) = 2 * n + 2 := by omega
-          rw [← pow_add, hexp]
-          calc x * q ^ (n + 1) * (y * q ^ n)
-              = (x * y) * (q ^ (n + 1) * q ^ n) := by ring
-            _ = q * q ^ (n + 1 + n) := by rw [hxy, ← pow_add]
-            _ = q ^ (2 * n + 2) := by rw [← pow_succ']; congr 1; omega
+          rw [hxy_pow, ← pow_add]; congr 1; omega
         have h2 : q ^ (n - k) * (y * q ^ k) = y * q ^ n := by
-          calc q ^ (n - k) * (y * q ^ k) = y * (q ^ (n - k) * q ^ k) := by ring
-            _ = y * q ^ (n - k + k) := by rw [← pow_add]
-            _ = y * q ^ n := by rw [Nat.sub_add_cancel hk_le]
+          rw [mul_left_comm, ← pow_add, Nat.sub_add_cancel hk_le]
         have h3 : x * q ^ (n + 1) * (y * q ^ k) = q ^ (n + 2 + k) := by
-          calc x * q ^ (n + 1) * (y * q ^ k) = (x * y) * (q ^ (n + 1) * q ^ k) := by ring
-            _ = q * q ^ (n + 1 + k) := by rw [hxy, ← pow_add]
-            _ = q ^ (n + 2 + k) := by rw [← pow_succ']; congr 1; omega
-        linear_combination h1 + h2 - h3
-      have hcancel : (F - (1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k))) * gAlphaNeg y q k =
-          (-1 : R⟦X⟧) ^ k * q ^ (k * (k + 1) / 2 + k) * y * (q ^ (n - k) - x * q ^ (n + 1)) := by
-        rw [hfactor, gAlphaNeg]
-        calc (q ^ (n - k) - x * q ^ (n + 1)) * (1 - y * q ^ k) *
-              ((-1 : R⟦X⟧) ^ k * q ^ (k * (k + 1) / 2 + k) * y * PowerSeries.invOfUnit (1 - y * q ^ k) 1)
-            = (-1 : R⟦X⟧) ^ k * q ^ (k * (k + 1) / 2 + k) * y * (q ^ (n - k) - x * q ^ (n + 1)) *
-                ((1 - y * q ^ k) * PowerSeries.invOfUnit (1 - y * q ^ k) 1) := by ring
-          _ = (-1 : R⟦X⟧) ^ k * q ^ (k * (k + 1) / 2 + k) * y * (q ^ (n - k) - x * q ^ (n + 1)) := by
-                rw [mul_invOfUnit_of_eq_one (hcc_y k), mul_one]
+          rw [hxy_pow]; congr 1; omega
+        simp only [F]; linear_combination h1 + h2 - h3
       have hq1 : q ^ (k * (k + 1) / 2 + k) * q ^ (n - k) = q ^ ((k + 1) * k / 2) * q ^ n := by
-        rw [← pow_add, ← pow_add]
-        congr 1; rw [mul_comm (k + 1) k]; omega
+        rw [← pow_add, ← pow_add]; congr 1; rw [mul_comm (k + 1) k]; omega
       have hq2 : q ^ (k * (k + 1) / 2 + k) * (x * y) = q ^ ((k + 1) * (k + 2) / 2) := by
-        rw [hxy, ← pow_succ]
-        congr 1
+        rw [hxy, ← pow_succ]; congr 1
         have htri := tri_add_self (k + 1)
         simp only [Nat.add_sub_cancel, show k + 1 + 1 = k + 2 from rfl] at htri
-        rw [mul_comm (k + 1) k] at htri
-        omega
-      calc F * (gAlphaNeg y q k * D (n + 1) (k + 1)) -
-            gAlphaNeg y q k * ((1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k)) * D (n + 1) (k + 1))
-          = ((F - (1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k))) * gAlphaNeg y q k) * D (n + 1) (k + 1) := by
-              ring
-        _ = ((-1 : R⟦X⟧) ^ k * y * (q ^ (k * (k + 1) / 2 + k) * q ^ (n - k)) -
-              (-1 : R⟦X⟧) ^ k * (q ^ (k * (k + 1) / 2 + k) * (x * y)) * q ^ (n + 1)) *
-              D (n + 1) (k + 1) := by
-              rw [hcancel]; ring
-        _ = ((-1 : R⟦X⟧) ^ k * y * (q ^ ((k + 1) * k / 2) * q ^ n) -
-              (-1 : R⟦X⟧) ^ k * q ^ ((k + 1) * (k + 2) / 2) * q ^ (n + 1)) * D (n + 1) (k + 1) := by
-              rw [hq1, hq2]
-        _ = ((-1 : R⟦X⟧) ^ (k + 1) * q ^ ((k + 1) * (k + 2) / 2) * q ^ (n + 1) -
-              y * q ^ n * ((-1 : R⟦X⟧) ^ (k + 1) * q ^ ((k + 1) * k / 2))) * D (n + 1) (k + 1) := by
-              rw [pow_succ]; ring
+        rw [mul_comm (k + 1) k] at htri; omega
+      have hinv := mul_invOfUnit_of_eq_one (hcc_y k)
+      rw [show F * (gAlphaNeg y q k * D (n + 1) (k + 1)) -
+          gAlphaNeg y q k * ((1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k)) * D (n + 1) (k + 1)) =
+          (F - (1 - q ^ (n - k)) * (1 - q ^ (n + 2 + k))) * gAlphaNeg y q k * D (n + 1) (k + 1) by ring, hfactor,
+        pow_succ (-1 : R⟦X⟧) k]
+      unfold gAlphaNeg
+      linear_combination ((q ^ (n - k) - x * q ^ (n + 1)) * (-1 : R⟦X⟧) ^ k * q ^ (k * (k + 1) / 2 + k) * y * D (n + 1) (k + 1)) * hinv +
+        ((-1 : R⟦X⟧) ^ k * y * D (n + 1) (k + 1)) * hq1 -
+        ((-1 : R⟦X⟧) ^ k * q ^ (n + 1) * D (n + 1) (k + 1)) * hq2
     rw [Finset.sum_congr rfl hpos_diff, Finset.sum_congr rfl hneg_diff]
     -- Recombine into `(q^{n+1} - y q^n) * ∑ unitBaileyAlphaQ q r * D (n + 1) r = 0`
     have hcomb :
@@ -404,27 +313,19 @@ lemma expand_universalG (R : Type*) [CommRing R] {k : ℕ} (hk : k ≠ 0) {a Q :
   unfold universalG
   rw [map_add, map_neg, map_one]
   congr 1
-  have hord1 : ∀ n d : ℕ, d < n →
-      ((X : R⟦X⟧) ^ (Q * n * n) *
-        PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ a) (X ^ Q) (n + 1) *
-          qPochhammer ((X : R⟦X⟧) ^ (Q - a)) (X ^ Q) n) 1).coeff d = 0 := by
-    intro n d hd
-    have hle : n ≤ Q * n * n := by
+  have hord_of : ∀ (M : ℕ) (hM : 0 < M) (g : ℕ → R⟦X⟧) (n d : ℕ), d < n →
+      ((X : R⟦X⟧) ^ (M * n * n) * g n).coeff d = 0 := fun M hM g n d hd ↦ by
+    have hle : n ≤ M * n * n := by
       calc n ≤ n * n := Nat.le_mul_self n
-        _ ≤ Q * (n * n) := Nat.le_mul_of_pos_left _ hQ0
-        _ = Q * n * n := by ring
+        _ ≤ M * (n * n) := Nat.le_mul_of_pos_left _ hM
+        _ = M * n * n := by ring
     rw [PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega)]
-  have hord2 : ∀ n d : ℕ, d < n →
-      ((X : R⟦X⟧) ^ (k * Q * n * n) *
-        PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ (k * a)) (X ^ (k * Q)) (n + 1) *
-          qPochhammer ((X : R⟦X⟧) ^ (k * Q - k * a)) (X ^ (k * Q)) n) 1).coeff d = 0 := by
-    intro n d hd
-    have hkQ : 0 < k * Q := Nat.mul_pos (Nat.pos_of_ne_zero hk) hQ0
-    have hle : n ≤ k * Q * n * n := by
-      calc n ≤ n * n := Nat.le_mul_self n
-        _ ≤ (k * Q) * (n * n) := Nat.le_mul_of_pos_left _ hkQ
-        _ = k * Q * n * n := by ring
-    rw [PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega)]
+  have hord1 := hord_of Q hQ0 fun n ↦
+    PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ a) (X ^ Q) (n + 1) *
+      qPochhammer ((X : R⟦X⟧) ^ (Q - a)) (X ^ Q) n) 1
+  have hord2 := hord_of (k * Q) (Nat.mul_pos (Nat.pos_of_ne_zero hk) hQ0) fun n ↦
+    PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ (k * a)) (X ^ (k * Q)) (n + 1) *
+      qPochhammer ((X : R⟦X⟧) ^ (k * Q - k * a)) (X ^ (k * Q)) n) 1
   have hterm : ∀ n : ℕ,
       PowerSeries.expand k hk ((X : R⟦X⟧) ^ (Q * n * n) *
         PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ a) (X ^ Q) (n + 1) *
@@ -795,54 +696,35 @@ theorem toLSQ_eulerProdPow_mul_universalG {a Q : ℕ} (ha0 : 0 < a) (haQ : a < Q
     if 0 ≤ m then toLSQ (q ^ (m.toNat * m.toNat) * gAlphaPos x q m.toNat) else 0
   let fNeg : ℤ → LSQ := fun m ↦
     if m < 0 then toLSQ (q ^ (m.natAbs * m.natAbs) * gAlphaNeg y q (m.natAbs - 1)) else 0
-  have hsum_pos : IsSummableLS fPos :=
-    { bddBelow := ⟨0, fun m d hd ↦ by
-        simp only [fPos]; split_ifs
-        · exact coeff_toLSQ_neg _ hd
-        · simp⟩
-      finCutoff := fun d ↦ by
-        cases d with
-        | ofNat k =>
-          refine ⟨k, fun m hm ↦ ?_⟩
-          simp only [fPos]; split_ifs with h0
-          · change (toLSQ _).coeff (k : ℤ) = 0
-            rw [coeff_toLSQ_ofNat]
-            have hre : q ^ (m.toNat * m.toNat) * gAlphaPos x q m.toNat =
-                (X : ℤ⟦X⟧) ^ (Q * (m.toNat * m.toNat)) * gAlphaPos x q m.toNat := by
-              simp [q, ← pow_mul]
-            have hle : m.toNat ≤ Q * (m.toNat * m.toNat) :=
-              le_trans (Nat.le_mul_self _) (Nat.le_mul_of_pos_left _ hQ0)
-            rw [hre, PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega), Int.cast_zero]
-          · simp
-        | negSucc k =>
-          exact ⟨0, fun m _ ↦ by
-            simp only [fPos]; split_ifs
-            · exact coeff_toLSQ_neg _ (Int.negSucc_lt_zero k)
-            · simp⟩ }
-  have hsum_neg : IsSummableLS fNeg :=
-    { bddBelow := ⟨0, fun m d hd ↦ by
-        simp only [fNeg]; split_ifs
-        · exact coeff_toLSQ_neg _ hd
-        · simp⟩
-      finCutoff := fun d ↦ by
-        cases d with
-        | ofNat k =>
-          refine ⟨k, fun m hm ↦ ?_⟩
-          simp only [fNeg]; split_ifs with h0
-          · change (toLSQ _).coeff (k : ℤ) = 0
-            rw [coeff_toLSQ_ofNat]
-            have hre : q ^ (m.natAbs * m.natAbs) * gAlphaNeg y q (m.natAbs - 1) =
-                (X : ℤ⟦X⟧) ^ (Q * (m.natAbs * m.natAbs)) * gAlphaNeg y q (m.natAbs - 1) := by
-              simp [q, ← pow_mul]
-            have hle : m.natAbs ≤ Q * (m.natAbs * m.natAbs) :=
-              le_trans (Nat.le_mul_self _) (Nat.le_mul_of_pos_left _ hQ0)
-            rw [hre, PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega), Int.cast_zero]
-          · simp
-        | negSucc k =>
-          exact ⟨0, fun m _ ↦ by
-            simp only [fNeg]; split_ifs
-            · exact coeff_toLSQ_neg _ (Int.negSucc_lt_zero k)
-            · simp⟩ }
+  have hsum_ite : ∀ (P : ℤ → Prop) [DecidablePred P] (g : ℤ → ℤ⟦X⟧),
+      IsSummableLS (fun m : ℤ ↦ if P m then toLSQ (q ^ (m.natAbs * m.natAbs) * g m) else 0) :=
+    fun P _ g ↦
+      { bddBelow := ⟨0, fun m d hd ↦ by
+          split_ifs
+          · exact coeff_toLSQ_neg _ hd
+          · simp⟩
+        finCutoff := fun d ↦ by
+          cases d with
+          | ofNat k =>
+            refine ⟨k, fun m hm ↦ ?_⟩
+            split_ifs
+            · change (toLSQ _).coeff (k : ℤ) = 0
+              have hre : q ^ (m.natAbs * m.natAbs) * g m = (X : ℤ⟦X⟧) ^ (Q * (m.natAbs * m.natAbs)) * g m := by
+                simp [q, ← pow_mul]
+              have hle : m.natAbs ≤ Q * (m.natAbs * m.natAbs) :=
+                le_trans (Nat.le_mul_self _) (Nat.le_mul_of_pos_left _ hQ0)
+              rw [coeff_toLSQ_ofNat, hre, PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega), Int.cast_zero]
+            · simp
+          | negSucc k =>
+            exact ⟨0, fun m _ ↦ by
+              split_ifs
+              · exact coeff_toLSQ_neg _ (Int.negSucc_lt_zero k)
+              · simp⟩ }
+  have hsum_pos : IsSummableLS fPos := by
+    convert hsum_ite (0 ≤ ·) (fun m ↦ gAlphaPos x q m.toNat) using 1
+    funext m; simp only [fPos]; split_ifs with hm; · rw [show m.toNat = m.natAbs by omega]
+    · rfl
+  have hsum_neg : IsSummableLS fNeg := hsum_ite (· < 0) (fun m ↦ gAlphaNeg y q (m.natAbs - 1))
   have hps_split :
       lsSum (fun m : ℤ ↦ if 0 ≤ m then toLSQ (q ^ (m.toNat * m.toNat) * gAlpha x y q m.toNat) else 0) hsum_ps =
       lsSum (fun m : ℤ ↦ fPos m + fNeg m) (isSummableLS_add hsum_pos hsum_neg) := by
@@ -902,31 +784,15 @@ theorem toLSQ_eulerProdPow_mul_universalG_dissect3 {a Q : ℕ} (ha0 : 0 < a) (ha
           (by norm_num : (1 : ℤ) ^ 2 = 1) (2 * (Q : ℤ)) (by omega) := by
   have h3Q : (0 : ℤ) < 3 * (Q : ℤ) := by omega
   have h1 : (1 : ℤ) ^ 2 = 1 := by norm_num
-  -- Rewrite the two shifted `appellM` terms via `appellM_shift_z`
-  have hm1 : -qPow (2 * (a : ℤ) - (Q : ℤ)) * appellM h1 (3 * (a : ℤ) - (Q : ℤ)) (3 * (Q : ℤ)) h1 (Q : ℤ) h3Q =
-      qPow (2 * (a : ℤ)) * appellM h1 (3 * (a : ℤ) - (Q : ℤ)) (3 * (Q : ℤ)) h1 (4 * (Q : ℤ)) h3Q := by
-    have hs := appellM_shift_z h1 (3 * (a : ℤ) - (Q : ℤ)) h1 (Q : ℤ) h3Q
-    rw [show (Q : ℤ) + 3 * (Q : ℤ) = 4 * (Q : ℤ) by ring, zC_one] at hs
-    rw [hs]
-    calc -qPow (2 * (a : ℤ) - (Q : ℤ)) * appellM h1 (3 * (a : ℤ) - (Q : ℤ)) (3 * (Q : ℤ)) h1 (Q : ℤ) h3Q
-        = -(qPow (2 * (a : ℤ)) * qPow (-(Q : ℤ))) *
-            appellM h1 (3 * (a : ℤ) - (Q : ℤ)) (3 * (Q : ℤ)) h1 (Q : ℤ) h3Q := by
-            rw [qPow_mul_qPow]; congr 2
-      _ = qPow (2 * (a : ℤ)) * (-1 * qPow (-(Q : ℤ)) *
-            appellM h1 (3 * (a : ℤ) - (Q : ℤ)) (3 * (Q : ℤ)) h1 (Q : ℤ) h3Q) := by ring
-  have hm2 : -qPow (3 * (a : ℤ) - 2 * (Q : ℤ)) *
-        appellM h1 (3 * (a : ℤ) - 2 * (Q : ℤ)) (3 * (Q : ℤ)) h1 (2 * (Q : ℤ)) h3Q =
-      qPow (3 * (a : ℤ)) * appellM h1 (3 * (a : ℤ) - 2 * (Q : ℤ)) (3 * (Q : ℤ)) h1 (5 * (Q : ℤ)) h3Q := by
-    have hs := appellM_shift_z h1 (3 * (a : ℤ) - 2 * (Q : ℤ)) h1 (2 * (Q : ℤ)) h3Q
-    rw [show 2 * (Q : ℤ) + 3 * (Q : ℤ) = 5 * (Q : ℤ) by ring, zC_one] at hs
-    rw [hs]
-    calc -qPow (3 * (a : ℤ) - 2 * (Q : ℤ)) *
-            appellM h1 (3 * (a : ℤ) - 2 * (Q : ℤ)) (3 * (Q : ℤ)) h1 (2 * (Q : ℤ)) h3Q
-        = -(qPow (3 * (a : ℤ)) * qPow (-(2 * (Q : ℤ)))) *
-            appellM h1 (3 * (a : ℤ) - 2 * (Q : ℤ)) (3 * (Q : ℤ)) h1 (2 * (Q : ℤ)) h3Q := by
-            rw [qPow_mul_qPow]; congr 2
-      _ = qPow (3 * (a : ℤ)) * (-1 * qPow (-(2 * (Q : ℤ))) *
-            appellM h1 (3 * (a : ℤ) - 2 * (Q : ℤ)) (3 * (Q : ℤ)) h1 (2 * (Q : ℤ)) h3Q) := by ring
+  have hshift_m : ∀ (c b d : ℤ), -qPow (c - b) * appellM h1 d (3 * (Q : ℤ)) h1 b h3Q =
+      qPow c * appellM h1 d (3 * (Q : ℤ)) h1 (b + 3 * (Q : ℤ)) h3Q := fun c b d ↦ by
+    rw [appellM_shift_z h1 d h1 b h3Q, zC_one]
+    have hq : qPow c * qPow (-b) = qPow (c - b) := by rw [qPow_mul_qPow, ← sub_eq_add_neg]
+    linear_combination appellM h1 d (3 * (Q : ℤ)) h1 b h3Q * hq
+  have hm1 := hshift_m (2 * (a : ℤ)) (Q : ℤ) (3 * (a : ℤ) - (Q : ℤ))
+  have hm2 := hshift_m (3 * (a : ℤ)) (2 * (Q : ℤ)) (3 * (a : ℤ) - 2 * (Q : ℤ))
+  rw [show (Q : ℤ) + 3 * (Q : ℤ) = 4 * (Q : ℤ) by ring] at hm1
+  rw [show 2 * (Q : ℤ) + 3 * (Q : ℤ) = 5 * (Q : ℤ) by ring] at hm2
   rw [toLSQ_eulerProdPow_mul_universalG ha0 haQ,
     show qPow (a : ℤ) * kroneckerSum h1 (3 * (a : ℤ)) (3 * (Q : ℤ)) h3Q -
         qPow (2 * (a : ℤ) - (Q : ℤ)) * appellM h1 (3 * (a : ℤ) - (Q : ℤ)) (3 * (Q : ℤ)) h1 (Q : ℤ) h3Q -
@@ -934,75 +800,31 @@ theorem toLSQ_eulerProdPow_mul_universalG_dissect3 {a Q : ℕ} (ha0 : 0 < a) (ha
       qPow (a : ℤ) * kroneckerSum h1 (3 * (a : ℤ)) (3 * (Q : ℤ)) h3Q +
         (-qPow (2 * (a : ℤ) - (Q : ℤ)) * appellM h1 (3 * (a : ℤ) - (Q : ℤ)) (3 * (Q : ℤ)) h1 (Q : ℤ) h3Q) +
         (-qPow (3 * (a : ℤ) - 2 * (Q : ℤ)) * appellM h1 (3 * (a : ℤ) - 2 * (Q : ℤ)) (3 * (Q : ℤ)) h1 (2 * (Q : ℤ)) h3Q) by
-      ring,
-    hm1, hm2]
+      ring, hm1, hm2]
   unfold kroneckerSum appellM
   rw [← lsSum_mul_left, ← lsSum_mul_left, ← lsSum_mul_left, ← lsSum_add, ← lsSum_add]
   refine lsSum_congr _ _ fun m ↦ ?_
-  have hu : (a : ℤ) + (Q : ℤ) * m ≠ 0 := by
-    intro h0
-    have hdiv : (Q : ℤ) ∣ (a : ℤ) := ⟨-m, by linarith⟩
-    have hpos := Int.le_of_dvd (by omega) hdiv
-    omega
-  rw [invOneSub_dissect3 hu]
-  have h3u : 3 * ((a : ℤ) + (Q : ℤ) * m) = 3 * (a : ℤ) + 3 * (Q : ℤ) * m := by ring
-  have harg1 : 3 * (a : ℤ) - (Q : ℤ) + 4 * (Q : ℤ) + 3 * (Q : ℤ) * (m - 1) =
-      3 * (a : ℤ) + 3 * (Q : ℤ) * m := by ring
-  have harg2 : 3 * (a : ℤ) - 2 * (Q : ℤ) + 5 * (Q : ℤ) + 3 * (Q : ℤ) * (m - 1) =
-      3 * (a : ℤ) + 3 * (Q : ℤ) * m := by ring
+  have hu : (a : ℤ) + (Q : ℤ) * m ≠ 0 := fun h0 ↦ by
+    have := Int.le_of_dvd (by omega) (⟨-m, by linarith⟩ : (Q : ℤ) ∣ (a : ℤ)); omega
+  rw [invOneSub_dissect3 hu,
+    show 3 * ((a : ℤ) + (Q : ℤ) * m) = 3 * (a : ℤ) + 3 * (Q : ℤ) * m by ring,
+    show 3 * (a : ℤ) - (Q : ℤ) + 4 * (Q : ℤ) + 3 * (Q : ℤ) * (m - 1) = 3 * (a : ℤ) + 3 * (Q : ℤ) * m by ring,
+    show 3 * (a : ℤ) - 2 * (Q : ℤ) + 5 * (Q : ℤ) + 3 * (Q : ℤ) * (m - 1) = 3 * (a : ℤ) + 3 * (Q : ℤ) * m by ring,
+    mul_one]
   have h2m : 2 * (m * (m + 1) / 2) = m * (m + 1) := by
-    have := two_mul_div_two_mul_pred (m + 1)
-    have hm' : (m + 1) * (m + 1 - 1) = m * (m + 1) := by ring
-    rw [hm'] at this; exact this
-  have h2m' := two_mul_div_two_mul_pred m
-  have he0 : 3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ) =
-      (a : ℤ) + jExp (3 * (Q : ℤ)) (3 * (Q : ℤ)) m := by
-    unfold jExp
-    have : 2 * (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) =
-        2 * ((a : ℤ) + (3 * (Q : ℤ) * (m * (m - 1) / 2) + 3 * (Q : ℤ) * m)) := by
-      linear_combination 3 * (Q : ℤ) * h2m - 3 * (Q : ℤ) * h2m'
+    have := two_mul_div_two_mul_pred (m + 1); rw [add_sub_cancel_right, mul_comm (m + 1) m] at this; exact this
+  have hq_k : ∀ k : ℤ, qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) * qPow (k * ((a : ℤ) + (Q : ℤ) * m)) =
+      qPow ((k + 1) * (a : ℤ)) * qPow (jExp (3 * (Q : ℤ)) ((k + 3) * (Q : ℤ)) m) := fun k ↦ by
+    rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; unfold jExp
+    have : 2 * (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ) + k * ((a : ℤ) + (Q : ℤ) * m)) =
+        2 * ((k + 1) * (a : ℤ) + (3 * (Q : ℤ) * (m * (m - 1) / 2) + (k + 3) * (Q : ℤ) * m)) := by
+      linear_combination 3 * (Q : ℤ) * h2m - 3 * (Q : ℤ) * two_mul_div_two_mul_pred m
     omega
-  have he1 : 3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ) + ((a : ℤ) + (Q : ℤ) * m) =
-      2 * (a : ℤ) + jExp (3 * (Q : ℤ)) (4 * (Q : ℤ)) m := by
-    unfold jExp
-    have : 2 * (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ) + ((a : ℤ) + (Q : ℤ) * m)) =
-        2 * (2 * (a : ℤ) + (3 * (Q : ℤ) * (m * (m - 1) / 2) + 4 * (Q : ℤ) * m)) := by
-      linear_combination 3 * (Q : ℤ) * h2m - 3 * (Q : ℤ) * h2m'
-    omega
-  have he2 : 3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ) + 2 * ((a : ℤ) + (Q : ℤ) * m) =
-      3 * (a : ℤ) + jExp (3 * (Q : ℤ)) (5 * (Q : ℤ)) m := by
-    unfold jExp
-    have : 2 * (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ) + 2 * ((a : ℤ) + (Q : ℤ) * m)) =
-        2 * (3 * (a : ℤ) + (3 * (Q : ℤ) * (m * (m - 1) / 2) + 5 * (Q : ℤ) * m)) := by
-      linear_combination 3 * (Q : ℤ) * h2m - 3 * (Q : ℤ) * h2m'
-    omega
-  rw [h3u, harg1, harg2, mul_one]
-  have hq0 : qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) =
-      qPow (a : ℤ) * qPow (jExp (3 * (Q : ℤ)) (3 * (Q : ℤ)) m) := by
-    rw [he0, qPow_mul_qPow]
-  have hq1 : qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) * qPow ((a : ℤ) + (Q : ℤ) * m) =
-      qPow (2 * (a : ℤ)) * qPow (jExp (3 * (Q : ℤ)) (4 * (Q : ℤ)) m) := by
-    rw [qPow_mul_qPow, he1, qPow_mul_qPow]
-  have hq2 : qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) * qPow (2 * ((a : ℤ) + (Q : ℤ) * m)) =
-      qPow (3 * (a : ℤ)) * qPow (jExp (3 * (Q : ℤ)) (5 * (Q : ℤ)) m) := by
-    rw [qPow_mul_qPow, he2, qPow_mul_qPow]
-  calc zSignPow (-1) m * qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) *
-        ((1 + qPow ((a : ℤ) + (Q : ℤ) * m) + qPow (2 * ((a : ℤ) + (Q : ℤ) * m))) *
-          invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m))
-      = zSignPow (-1) m * qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) *
-          invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m) +
-        zSignPow (-1) m * (qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) *
-          qPow ((a : ℤ) + (Q : ℤ) * m)) * invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m) +
-        zSignPow (-1) m * (qPow (3 * (Q : ℤ) * (m * (m + 1) / 2) + (a : ℤ)) *
-          qPow (2 * ((a : ℤ) + (Q : ℤ) * m))) * invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m) := by
-          ring
-    _ = qPow (a : ℤ) * (zSignPow (-1) m * qPow (jExp (3 * (Q : ℤ)) (3 * (Q : ℤ)) m) *
-          invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m)) +
-        qPow (2 * (a : ℤ)) * (zSignPow (-1) m * qPow (jExp (3 * (Q : ℤ)) (4 * (Q : ℤ)) m) *
-          invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m)) +
-        qPow (3 * (a : ℤ)) * (zSignPow (-1) m * qPow (jExp (3 * (Q : ℤ)) (5 * (Q : ℤ)) m) *
-          invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m)) := by
-          rw [hq2, hq1, hq0]; ring
+  have hq0 := hq_k 0; have hq1 := hq_k 1; have hq2 := hq_k 2
+  simp only [zero_mul, qPow_zero, mul_one, zero_add, one_mul,
+    show (1 : ℤ) + 1 = 2 by norm_num, show (1 : ℤ) + 3 = 4 by norm_num,
+    show (2 : ℤ) + 1 = 3 by norm_num, show (2 : ℤ) + 3 = 5 by norm_num] at hq0 hq1 hq2
+  linear_combination (zSignPow (-1) m * invOneSub 1 (3 * (a : ℤ) + 3 * (Q : ℤ) * m)) * (hq0 + hq1 + hq2)
 
 /-- **Level-30 Decomposition of `(q^{10}; q^{10})_∞ * Φ₅(q²)`**:
 $$(q^{10}; q^{10})_\infty \cdot \Phi_5(q^2)
@@ -1031,26 +853,15 @@ theorem toLSQ_Psi5_expand2 :
   have hraw := toLSQ_eulerProdPow_mul_universalG_dissect3 (a := 4) (Q := 10) (by omega) (by omega)
   norm_num only at hraw
   rw [hraw]
-  -- Invert `appellM h1 2 30 h1 10` → `qPow (-2) * appellM h1 (-2) 30 h1 20`
-  have hinv1 : appellM h1 (-2) 30 h1 20 h30 = qPow 2 * appellM h1 2 30 h1 10 h30 := by
-    have hs := appellM_shift_z h1 (-2) h1 (-10) h30
-    have hi := appellM_inv h1 2 h1 10 h30
-    rw [show (-10 : ℤ) + 30 = 20 by norm_num, zC_one, neg_neg] at hs
-    rw [mul_one, zC_one, show (2 : ℤ) - 10 = -8 by norm_num] at hi
-    rw [hs, hi]
-    calc -1 * qPow 10 * (-1 * qPow (-8) * appellM h1 2 30 h1 10 h30)
-        = (qPow 10 * qPow (-8)) * appellM h1 2 30 h1 10 h30 := by ring
-      _ = qPow 2 * appellM h1 2 30 h1 10 h30 := by rw [qPow_mul_qPow]; norm_num
-  -- Invert `appellM h1 (-8) 30 h1 20` → `qPow 8 * appellM h1 8 30 h1 10`
-  have hinv2 : appellM h1 8 30 h1 10 h30 = qPow (-8) * appellM h1 (-8) 30 h1 20 h30 := by
-    have hs := appellM_shift_z h1 8 h1 (-20) h30
-    have hi := appellM_inv h1 (-8) h1 20 h30
-    rw [show (-20 : ℤ) + 30 = 10 by norm_num, zC_one, neg_neg] at hs
-    rw [mul_one, zC_one, neg_neg, show (-8 : ℤ) - 20 = -28 by norm_num] at hi
-    rw [hs, hi]
-    calc -1 * qPow 20 * (-1 * qPow (-28) * appellM h1 (-8) 30 h1 20 h30)
-        = (qPow 20 * qPow (-28)) * appellM h1 (-8) 30 h1 20 h30 := by ring
-      _ = qPow (-8) * appellM h1 (-8) 30 h1 20 h30 := by rw [qPow_mul_qPow]; norm_num
+  have hinv_30 : ∀ ax az : ℤ, appellM h1 (-ax) 30 h1 (30 - az) h30 = qPow ax * appellM h1 ax 30 h1 az h30 := by
+    intro ax az
+    have hs := appellM_shift_z h1 (-ax) h1 (-az) h30
+    rw [show -az + 30 = 30 - az by ring, zC_one, neg_neg, appellM_inv h1 ax h1 az h30, mul_one, zC_one] at hs
+    rw [hs]
+    have hq : qPow az * qPow (ax - az) = qPow ax := by rw [qPow_mul_qPow]; congr 1; ring
+    linear_combination appellM h1 ax 30 h1 az h30 * hq
+  have hinv1 := hinv_30 2 10; have hinv2 := hinv_30 (-8) 20
+  norm_num only at hinv1 hinv2
   have hterm1 : qPow (-4) * appellM h1 (-2) 30 h1 20 h30 = qPow (-2) * appellM h1 2 30 h1 10 h30 := by
     rw [hinv1, ← mul_assoc, qPow_mul_qPow]; norm_num
   rw [hterm1, hinv2]

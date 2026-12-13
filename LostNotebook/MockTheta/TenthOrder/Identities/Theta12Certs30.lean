@@ -22,290 +22,194 @@ namespace LostNotebook.MockTheta.TenthOrder
 
 def p8t_A_psi : Poly8 := [mkT 1 (-1) 1 2 0 (-1) 0 0 0 0]
 def lit12_A_psi : List ℤ := [1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0]
-def lf12_A_psi : P8Leaf := ⟨p8t_A_psi, lit12_A_psi,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 1, 0, 0, 0⟩ p8t_A_psi lit12_A_psi
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_A_psi : P8Leaf := ⟨p8t_A_psi, lit12_A_psi, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 1, 0, 0, 0⟩ p8t_A_psi lit12_A_psi (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_B_psi : Poly8 := [mkT 1 0 0 (-1) 0 2 0 0 0 0]
 def lit12_B_psi : List ℤ := [1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-def lf12_B_psi : P8Leaf := ⟨p8t_B_psi, lit12_B_psi,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 1, 0, 0, 0, 0, 0⟩ p8t_B_psi lit12_B_psi
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_B_psi : P8Leaf := ⟨p8t_B_psi, lit12_B_psi, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 1, 0, 0, 0, 0, 0⟩ p8t_B_psi lit12_B_psi (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_N_psi : Poly8 := [mkT 1 (-4) 8 1 0 (-2) 0 0 0 0]
 def lit12_N_psi : List ℤ := [1, 4, 6, 7, 9, 6, 7, 15, 12, 12, 13, 6, 12, 18, 18, 13, 15, 18, 12, 24, 12, 13, 27, 12, 24, 15, 12, 24, 28, 30, 12, 27, 18, 12, 30, 18, 19, 27, 24, 24, 27, 24, 36, 30, 18, 19, 24, 24, 24, 45, 18, 12, 45, 30, 24, 28, 18, 36, 36, 36, 24]
-def lf12_N_psi : P8Leaf := ⟨p8t_N_psi, lit12_N_psi,
-  matchesUpTo_of_clear_pos le_rfl ⟨4, 0, 0, 0, 2, 0, 0, 0⟩ p8t_N_psi lit12_N_psi
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_N_psi : P8Leaf := ⟨p8t_N_psi, lit12_N_psi, matchesUpTo_of_clear_pos le_rfl ⟨4, 0, 0, 0, 2, 0, 0, 0⟩ p8t_N_psi lit12_N_psi (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_sum_ab : Poly8 := [mkT 1 0 0 (-2) 4 0 0 (-2) 0 0, mkT 1 1 0 (-3) (-1) 0 0 3 0 2]
 def lit12_sum_ab : List ℤ := [1, 0, 1, 1, -1, -1, 2, -1, 0, 1, -1, -1, 1, -2, 0, 4, -3, 1, 4, -3, -2, 5, -5, -2, 6, -5, -2, 6, -7, -1, 12, -8, 1, 13, -12, -6, 17, -14, -3, 18, -17, -6, 20, -20, -3, 32, -25, -1, 35, -30, -12, 44, -38, -10, 49, -42, -13, 54, -53, -11, 78]
-def lf12_sum_ab : P8Leaf := ⟨p8t_sum_ab, lit12_sum_ab,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 3, 1, 0, 0, 2, 0⟩ p8t_sum_ab lit12_sum_ab
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_sum_ab : P8Leaf := ⟨p8t_sum_ab, lit12_sum_ab, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 3, 1, 0, 0, 2, 0⟩ p8t_sum_ab lit12_sum_ab (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_diff_ab : Poly8 := [mkT 1 2 0 (-1) 0 0 0 (-1) 0 0]
 def lit12_diff_ab : List ℤ := [1, -2, -1, 3, -1, 1, 2, -3, -2, 3, -3, -1, 5, -4, 0, 6, -5, -1, 10, -9, -2, 11, -9, -4, 12, -13, -4, 18, -15, -1, 22, -20, -5, 31, -24, -4, 35, -32, -13, 42, -37, -8, 52, -46, -9, 62, -55, -13, 83, -70, -14, 94, -80, -26, 109, -100, -25, 136, -113, -21, 158]
-def lf12_diff_ab : P8Leaf := ⟨p8t_diff_ab, lit12_diff_ab,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 1, 0, 0, 0, 1, 0⟩ p8t_diff_ab lit12_diff_ab
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_diff_ab : P8Leaf := ⟨p8t_diff_ab, lit12_diff_ab, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 1, 0, 0, 0, 1, 0⟩ p8t_diff_ab lit12_diff_ab (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_sum_ab2 : Poly8 := [mkT 1 0 0 0 0 (-2) 4 0 (-2) 0, mkT 1 0 1 0 0 (-3) (-1) 0 3 4]
 def lit12_sum_ab2 : List ℤ := [1, 0, 0, 0, 1, 0, 1, 0, -1, 0, -1, 0, 2, 0, -1, 0, 0, 0, 1, 0, -1, 0, -1, 0, 1, 0, -2, 0, 0, 0, 4, 0, -3, 0, 1, 0, 4, 0, -3, 0, -2, 0, 5, 0, -5, 0, -2, 0, 6, 0, -5, 0, -2, 0, 6, 0, -7, 0, -1, 0, 12]
-def lf12_sum_ab2 : P8Leaf := ⟨p8t_sum_ab2, lit12_sum_ab2,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 3, 1, 0, 2⟩ p8t_sum_ab2 lit12_sum_ab2
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_sum_ab2 : P8Leaf := ⟨p8t_sum_ab2, lit12_sum_ab2, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 3, 1, 0, 2⟩ p8t_sum_ab2 lit12_sum_ab2 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_diff_ab2 : Poly8 := [mkT 1 0 2 0 0 (-1) 0 0 (-1) 0]
 def lit12_diff_ab2 : List ℤ := [1, 0, -2, 0, -1, 0, 3, 0, -1, 0, 1, 0, 2, 0, -3, 0, -2, 0, 3, 0, -3, 0, -1, 0, 5, 0, -4, 0, 0, 0, 6, 0, -5, 0, -1, 0, 10, 0, -9, 0, -2, 0, 11, 0, -9, 0, -4, 0, 12, 0, -13, 0, -4, 0, 18, 0, -15, 0, -1, 0, 22]
-def lf12_diff_ab2 : P8Leaf := ⟨p8t_diff_ab2, lit12_diff_ab2,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 1, 0, 0, 1⟩ p8t_diff_ab2 lit12_diff_ab2
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_diff_ab2 : P8Leaf := ⟨p8t_diff_ab2, lit12_diff_ab2, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 1, 0, 0, 1⟩ p8t_diff_ab2 lit12_diff_ab2 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_S15_p5 : Poly8 := [mkT 6 (-1) 0 4 (-1) 0 0 (-2) 0 0, mkT (-1) 4 0 (-1) (-2) 0 0 (-1) 0 0]
 def lit12_S15_p5 : List ℤ := [5, 10, 10, -15, 15, 0, 20, -5, -45, 15, 5, 35, -5, -90, 45, 0, 95, 20, -195, 75, -10, 190, -15, -360, 165, 5, 295, -20, -660, 270, 10, 585, 50, -1125, 495, -20, 960, -30, -1890, 780, 15, 1525, -40, -3060, 1305, 20, 2520, 100, -4875, 2010, -50, 3985, -65, -7560, 3180, 25, 5940, -80, -11580, 4770, 35]
-def lf12_S15_p5 : P8Leaf := ⟨p8t_S15_p5, lit12_S15_p5,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 1, 2, 0, 0, 2, 0⟩ p8t_S15_p5 lit12_S15_p5
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_S15_p5 : P8Leaf := ⟨p8t_S15_p5, lit12_S15_p5, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 1, 2, 0, 0, 2, 0⟩ p8t_S15_p5 lit12_S15_p5 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_S30_p5 : Poly8 := [mkT 6 0 (-1) 0 0 4 (-1) 0 (-2) 0, mkT (-1) 0 4 0 0 (-1) (-2) 0 (-1) 0]
 def lit12_S30_p5 : List ℤ := [5, 0, 10, 0, 10, 0, -15, 0, 15, 0, 0, 0, 20, 0, -5, 0, -45, 0, 15, 0, 5, 0, 35, 0, -5, 0, -90, 0, 45, 0, 0, 0, 95, 0, 20, 0, -195, 0, 75, 0, -10, 0, 190, 0, -15, 0, -360, 0, 165, 0, 5, 0, 295, 0, -20, 0, -660, 0, 270, 0, 10]
-def lf12_S30_p5 : P8Leaf := ⟨p8t_S30_p5, lit12_S30_p5,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 1, 0, 0, 1, 2, 0, 2⟩ p8t_S30_p5 lit12_S30_p5
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_S30_p5 : P8Leaf := ⟨p8t_S30_p5, lit12_S30_p5, matchesUpTo_of_clear_pos le_rfl ⟨0, 1, 0, 0, 1, 2, 0, 2⟩ p8t_S30_p5 lit12_S30_p5 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_sm1_5 : Poly8 := [mkT 1 (-1) 0 4 (-1) 0 0 (-2) 0 0, mkT (-1) 4 0 (-1) (-2) 0 0 (-1) 0 0, mkT (-5) 2 0 1 (-4) 0 0 1 0 1]
 def lit12_sm1_5 : List ℤ := [0, 0, 10, -5, 5, -15, -25, 65, -15, 5, -50, -100, 240, -30, 15, -195, -350, 755, -65, 25, -520, -975, 2040, -120, 55, -1370, -2525, 5055, -220, 90, -3180, -5900, 11600, -375, 165, -7145, -13125, 25275, -630, 260, -15000, -27575, 52500, -1020, 435, -30600, -55900, 105115, -1625, 670, -59810, -109100, 203480, -2520, 1060, -114100, -207150, 383190, -3860, 1590, -211200]
-def lf12_sm1_5 : P8Leaf := ⟨p8t_sm1_5, lit12_sm1_5,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 1, 4, 0, 0, 2, 0⟩ p8t_sm1_5 lit12_sm1_5
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_sm1_5 : P8Leaf := ⟨p8t_sm1_5, lit12_sm1_5, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 1, 4, 0, 0, 2, 0⟩ p8t_sm1_5 lit12_sm1_5 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_Ek1m : Poly8 := [mkT 1 (-1) 1 0 5 0 (-5) 0 0 0]
 def lit12_Ek1m : List ℤ := [1, 1, 1, 2, 2, -2, -1, 0, -4, -2, 5, 2, 0, 8, 2, -8, -3, -2, -14, -6, 14, 6, 4, 24, 12, -24, -11, -4, -40, -16, 38, 16, 5, 62, 24, -60, -24, -10, -94, -40, 91, 38, 18, 144, 62, -136, -57, -24, -214, -88, 201, 82, 30, 308, 122, -288, -117, -48, -440, -180, 410]
-def lf12_Ek1m : P8Leaf := ⟨p8t_Ek1m, lit12_Ek1m,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 0, 5, 0, 0⟩ p8t_Ek1m lit12_Ek1m
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_Ek1m : P8Leaf := ⟨p8t_Ek1m, lit12_Ek1m, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 0, 5, 0, 0⟩ p8t_Ek1m lit12_Ek1m (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_r0_num : Poly8 := [mkT 9 0 0 1 1 1 1 0 0 1, mkT (-36) 0 1 0 0 1 1 0 1 2, mkT 7 0 0 0 3 0 3 (-1) (-1) 0, mkT (-10) 0 3 0 0 (-1) 3 0 (-1) 0, mkT 3 3 0 (-1) 3 0 0 (-1) 0 0]
 def lit12_r0_num : List ℤ := [0, 0, -6, 18, 18, -30, -6, -36, 12, 54, -18, -18, -36, -18, 24, 114, 36, -18, -24, -72, -12, 72, 18, -54, -96, -126, 6, 180, 36, -90, 108, -36, 102, 126, -18, -168, -144, -54, 24, 162, 0, -144, -12, -126, 54, 528, 18, -126, -198, -72, -132, 234, 90, -126, -60, -270, 168, 216, 54, -126, 60]
-def lf12_r0_num : P8Leaf := ⟨p8t_r0_num, lit12_r0_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 1, 0, 1, 0, 1, 1⟩ p8t_r0_num lit12_r0_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_r0_num : P8Leaf := ⟨p8t_r0_num, lit12_r0_num, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 1, 0, 1, 0, 1, 1⟩ p8t_r0_num lit12_r0_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_r1_num : Poly8 := [mkT (-7) 0 0 1 1 1 1 0 0 1, mkT 7 1 0 1 1 0 0 1 0 1, mkT (-4) 0 1 0 0 1 1 0 1 2, mkT (-4) 0 3 0 0 (-1) 3 0 (-1) 0, mkT 1 3 0 (-1) 3 0 0 (-1) 0 0, mkT 3 (-1) (-1) 3 0 3 0 0 0 1, mkT 3 (-1) 0 3 (-1) 0 0 3 0 2, mkT (-6) 0 (-1) 0 0 3 (-1) 0 3 4, mkT 3 0 (-1) 2 2 1 1 0 (-1) 0]
 def lit12_r1_num : List ℤ := [0, 0, 10, 5, 10, 10, 15, 20, 40, 30, 30, 10, 25, 10, 40, 45, 80, 10, 40, 40, 80, 80, 70, 30, 45, 30, 90, 95, 140, 50, 65, 20, 150, 110, 130, 40, 40, 30, 120, 120, 180, 80, 100, 70, 210, 160, 150, 70, 75, 40, 160, 140, 230, 70, 105, 70, 280, 180, 170, 70, 125]
-def lf12_r1_num : P8Leaf := ⟨p8t_r1_num, lit12_r1_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 1, 1, 1, 1, 1, 1, 1⟩ p8t_r1_num lit12_r1_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_r1_num : P8Leaf := ⟨p8t_r1_num, lit12_r1_num, matchesUpTo_of_clear_pos le_rfl ⟨1, 1, 1, 1, 1, 1, 1, 1⟩ p8t_r1_num lit12_r1_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_r0 : Poly8 := [mkT 1 0 0 0 3 0 3 (-1) (-1) 0]
 def lit12_M_r0 : List ℤ := [1, 0, 0, 0, 0, -3, 0, 0, 0, 0, -3, 0, 0, 0, 0, 15, 0, 0, 0, 0, -3, 0, 0, 0, 0, -18, 0, 0, 0, 0, 15, 0, 0, 0, 0, -24, 0, 0, 0, 0, -3, 0, 0, 0, 0, 69, 0, 0, 0, 0, -18, 0, 0, 0, 0, -36, 0, 0, 0, 0, 15]
-def lf12_M_r0 : P8Leaf := ⟨p8t_M_r0, lit12_M_r0,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 1, 1⟩ p8t_M_r0 lit12_M_r0
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_r0 : P8Leaf := ⟨p8t_M_r0, lit12_M_r0, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 1, 1⟩ p8t_M_r0 lit12_M_r0 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_r1 : Poly8 := [mkT 1 (-1) 0 0 5 0 0 0 0 0]
 def lit12_M_r1 : List ℤ := [1, 1, 2, 3, 5, 2, 6, 5, 7, 5, 12, 6, 12, 6, 10, 11, 16, 7, 20, 15, 12, 12, 22, 10, 25, 12, 20, 18, 30, 10, 32, 21, 24, 16, 30, 21, 36, 20, 24, 25, 42, 12, 42, 36, 35, 22, 46, 22, 43, 25, 32, 36, 52, 20, 60, 30, 40, 30, 60, 30, 62]
-def lf12_M_r1 : P8Leaf := ⟨p8t_M_r1, lit12_M_r1,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 0, 0, 0, 0⟩ p8t_M_r1 lit12_M_r1
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_r1 : P8Leaf := ⟨p8t_M_r1, lit12_M_r1, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 0, 0, 0, 0⟩ p8t_M_r1 lit12_M_r1 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_Pg0_num : Poly8 := [mkT (-23) 4 0 0 4 0 0 0 0 1, mkT (-81) 0 0 4 0 0 0 4 0 3, mkT (-630) 0 0 2 2 2 2 0 0 2, mkT 936 0 2 0 0 2 2 0 2 4, mkT 234 1 0 2 2 1 1 1 0 2, mkT 828 0 1 1 1 2 2 0 1 3, mkT 184 0 3 1 1 0 4 0 (-1) 1, mkT (-76) 3 0 0 4 1 1 (-1) 0 1, mkT (-205) 1 0 1 4 0 3 0 (-1) 1, mkT 81 0 (-1) 4 1 3 0 1 0 2, mkT 60 0 2 2 2 0 4 0 (-2) 0]
 def lit12_Pg0_num : List ℤ := [60, -120, 90, 0, 180, -330, -420, 300, 630, -240, -60, -1380, 1830, -540, 1500, -210, -1440, 420, -1410, 2280, -1890, 780, -840, 2040, -4260, 120, 2940, 720, -900, -4980, 5010, 8520, -10590, -1260, -2460, 10980, 4560, -9780, 4080, 5580, -2880, -6480, -780, 720, 9240, -19890, -420, 10320, -4590, -4440, -10050, 2700, 26880, -10620, -5640, 5580, 3420, -2760, -1260, -18900, 38100]
-def lf12_Pg0_num : P8Leaf := ⟨p8t_Pg0_num, lit12_Pg0_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 1, 0, 0, 0, 0, 1, 2⟩ p8t_Pg0_num lit12_Pg0_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_Pg0_num : P8Leaf := ⟨p8t_Pg0_num, lit12_Pg0_num, matchesUpTo_of_clear_pos le_rfl ⟨0, 1, 0, 0, 0, 0, 1, 2⟩ p8t_Pg0_num lit12_Pg0_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_Pg0 : Poly8 := [mkT 1 0 (-3) 3 3 2 4 0 (-1) 0]
 def lit12_M_Pg0 : List ℤ := [1, 0, 3, -3, 9, -12, 20, -36, 54, -82, 113, -180, 245, -348, 453, -645, 865, -1116, 1454, -1904, 2489, -3106, 3910, -4962, 6296, -7692, 9463, -11747, 14506, -17528, 21111, -25736, 31246, -37208, 44254, -53130, 63489, -74908, 88030, -104386, 123333, -144116, 167924, -197053, 230419, -267170, 308985, -359158, 416697, -479534, 551095, -635646, 731881, -837232, 956526, -1095871, 1253903, -1426556, 1621335, -1846848, 2100806]
-def lf12_M_Pg0 : P8Leaf := ⟨p8t_M_Pg0, lit12_M_Pg0,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 3, 0, 0, 0, 0, 0, 1⟩ p8t_M_Pg0 lit12_M_Pg0
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_Pg0 : P8Leaf := ⟨p8t_M_Pg0, lit12_M_Pg0, matchesUpTo_of_clear_pos le_rfl ⟨0, 3, 0, 0, 0, 0, 0, 1⟩ p8t_M_Pg0 lit12_M_Pg0 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_Qg0_num : Poly8 := [mkT 3 0 0 4 0 0 0 4 0 3, mkT 4 0 0 2 2 2 2 0 0 2, mkT 12 0 2 0 0 2 2 0 2 4, mkT (-1) 1 0 2 2 1 1 1 0 2, mkT (-4) 0 1 1 1 2 2 0 1 3, mkT (-3) 0 (-1) 4 1 3 0 1 0 2]
 def lit12_Qg0_num : List ℤ := [0, 0, 0, 0, 10, 10, -40, 10, -30, 40, -20, -10, 50, 30, 20, -40, -30, 50, 60, -100, -30, 10, -60, -100, -130, 70, 260, -180, 200, -10, 180, -60, 10, 110, 60, -150, 50, -30, -440, -10, 50, 240, -280, -120, 80, 150, -160, 80, -50, 360, -140, -130, -60, 90, 320, 110, -240, 560, -140, 30, -470]
-def lf12_Qg0_num : P8Leaf := ⟨p8t_Qg0_num, lit12_Qg0_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 1, 0, 0, 0, 0, 0, 0⟩ p8t_Qg0_num lit12_Qg0_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_Qg0_num : P8Leaf := ⟨p8t_Qg0_num, lit12_Qg0_num, matchesUpTo_of_clear_pos le_rfl ⟨0, 1, 0, 0, 0, 0, 0, 0⟩ p8t_Qg0_num lit12_Qg0_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_Qg0 : Poly8 := [mkT 1 (-3) (-2) 2 4 4 3 (-1) 1 0]
 def lit12_M_Qg0 : List ℤ := [1, 3, 11, 26, 68, 141, 305, 578, 1124, 1999, 3600, 6100, 10401, 16955, 27680, 43711, 68961, 106026, 162581, 244339, 365919, 539166, 791217, 1145844, 1652346, 2356547, 3346342, 4707796, 6594933, 9164794, 12683274, 17430978, 23860389, 32462131, 43996514, 59306788, 79654860, 106465493, 141810080, 188061724, 248584186, 327275575, 429544810, 561717919, 732409756, 951767787, 1233392022, 1593391155, 2053052187, 2637694120, 3380369591, 4320514318, 5509054641, 7006884788, 8891900090, 11257379402, 14221635905, 17926469385, 22550389498, 28307422145, 35465181059]
-def lf12_M_Qg0 : P8Leaf := ⟨p8t_M_Qg0, lit12_M_Qg0,
-  matchesUpTo_of_clear_pos le_rfl ⟨3, 2, 0, 0, 0, 0, 1, 0⟩ p8t_M_Qg0 lit12_M_Qg0
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_Qg0 : P8Leaf := ⟨p8t_M_Qg0, lit12_M_Qg0, matchesUpTo_of_clear_pos le_rfl ⟨3, 2, 0, 0, 0, 0, 1, 0⟩ p8t_M_Qg0 lit12_M_Qg0 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_Pg1_num : Poly8 := [mkT 2161 4 0 0 4 0 0 0 0 1, mkT 7104 0 4 0 0 0 4 0 0 2, mkT 1593 0 0 4 0 0 0 4 0 3, mkT 41472 0 0 0 0 4 0 0 4 6, mkT 17262 0 0 2 2 2 2 0 0 2, mkT 3510 2 0 2 2 0 0 2 0 2, mkT (-5400) 0 2 0 0 2 2 0 2 4, mkT (-7632) 1 0 2 2 1 1 1 0 2, mkT (-40644) 0 1 1 1 2 2 0 1 3, mkT (-13280) 0 3 1 1 0 4 0 (-1) 1, mkT 2390 3 0 0 4 1 1 (-1) 0 1, mkT 9125 1 0 1 4 0 3 0 (-1) 1, mkT 2295 0 (-1) 4 1 3 0 1 0 2, mkT (-810) (-1) 0 4 0 1 1 3 0 3, mkT 240 0 2 2 2 0 4 0 (-2) 0, mkT (-6480) 0 (-2) 2 2 4 0 0 2 4, mkT (-250) 0 0 0 6 0 6 (-2) (-2) 0, mkT (-56) 0 6 0 0 (-2) 6 0 (-2) 0, mkT 66 6 0 (-2) 6 0 0 (-2) 0 0, mkT 2430 (-2) (-2) 6 0 6 0 0 0 2, mkT (-16038) (-2) 0 6 (-2) 0 0 6 0 4, mkT 13608 0 (-2) 0 0 6 (-2) 0 6 8]
 def lit12_Pg1_num : List ℤ := [0, 0, 480, 960, -3840, -960, 3840, -8160, 25920, 3840, -57120, 36480, -8640, -6720, 79680, -87840, -13440, 19200, 94560, -10560, -290880, 225600, -59520, 60000, 468480, -647040, -64320, 451680, -11520, -95040, -465600, 44160, -160320, 992640, 277440, -1877280, 1175040, 181440, -115200, 1268160, -2640000, -84480, 1848960, 343200, -55680, -1581120, 85440, -94560, 2481600, -222720, -5129760, 3331200, 455040, 185280, 3791040, -6772800, 55680, 4510080, -463680, -62400, -3757440]
-def lf12_Pg1_num : P8Leaf := ⟨p8t_Pg1_num, lit12_Pg1_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨2, 2, 2, 2, 2, 2, 2, 2⟩ p8t_Pg1_num lit12_Pg1_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_Pg1_num : P8Leaf := ⟨p8t_Pg1_num, lit12_Pg1_num, matchesUpTo_of_clear_pos le_rfl ⟨2, 2, 2, 2, 2, 2, 2, 2⟩ p8t_Pg1_num lit12_Pg1_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_Pg1 : Poly8 := [mkT 1 0 1 0 3 3 0 (-1) 2 0]
 def lit12_M_Pg1 : List ℤ := [1, 0, -1, 0, -1, -3, -3, 3, 3, 3, 4, 9, 0, -9, 1, -6, -3, -6, 5, -9, -11, -9, -2, 3, 2, 48, 9, 15, -4, 9, -12, -18, 7, 15, -1, -54, 11, -45, -14, -6, 23, 12, 10, 9, 2, -15, -1, 51, -30, 3, 6, 15, -10, 39, -4, 48, -6, -33, -16, 0, 20]
-def lf12_M_Pg1 : P8Leaf := ⟨p8t_M_Pg1, lit12_M_Pg1,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 1, 0⟩ p8t_M_Pg1 lit12_M_Pg1
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_Pg1 : P8Leaf := ⟨p8t_M_Pg1, lit12_M_Pg1, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 1, 0⟩ p8t_M_Pg1 lit12_M_Pg1 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_Qg1_num : Poly8 := [mkT 288 4 0 0 4 0 0 0 0 1, mkT (-288) 0 4 0 0 0 4 0 0 2, mkT 837 0 0 2 2 2 2 0 0 2, mkT 1080 2 0 2 2 0 0 2 0 2, mkT 648 1 0 2 2 1 1 1 0 2, mkT (-864) 0 1 1 1 2 2 0 1 3, mkT (-1500) 0 3 1 1 0 4 0 (-1) 1, mkT 210 3 0 0 4 1 1 (-1) 0 1, mkT 1200 1 0 1 4 0 3 0 (-1) 1, mkT 240 0 2 2 2 0 4 0 (-2) 0, mkT (-125) 0 0 0 6 0 6 (-2) (-2) 0, mkT (-28) 0 6 0 0 (-2) 6 0 (-2) 0, mkT 33 6 0 (-2) 6 0 0 (-2) 0 0]
 def lit12_Qg1_num : List ℤ := [120, 0, -720, 120, 1200, -720, 720, 240, -2760, 4680, -2280, -5400, 9240, -12600, -6960, 28560, -12600, -9000, 54360, -36240, -43680, 72960, -62040, -51240, 108360, -58440, -51960, 167520, -54960, -104280, 198240, -131040, -119040, 267720, -149880, -141840, 319080, -184680, -258720, 459480, -225840, -263280, 575520, -311400, -301320, 694440, -287880, -429480, 856320, -426960, -513240, 1015080, -595560, -569400, 1240200, -643560, -748800, 1372560, -820440, -753000, 1725840]
-def lf12_Qg1_num : P8Leaf := ⟨p8t_Qg1_num, lit12_Qg1_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 2, 0, 2, 0, 2, 2⟩ p8t_Qg1_num lit12_Qg1_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_Qg1_num : P8Leaf := ⟨p8t_Qg1_num, lit12_Qg1_num, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 2, 0, 2, 0, 2, 2⟩ p8t_Qg1_num lit12_Qg1_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_Qg1 : Poly8 := [mkT 1 (-2) 2 1 6 2 0 (-1) 0 0]
 def lit12_M_Qg1 : List ℤ := [1, 2, 3, 5, 7, 5, 1, -1, -7, -14, -19, -14, -18, -24, -21, -14, -15, -11, 23, 33, 47, 40, 56, 35, 18, 32, 42, 42, 11, 51, -21, -21, -47, 12, -5, -42, 3, -40, -93, -175, -32, -116, -77, -94, -56, -78, -138, -26, 17, 28, 44, 124, -4, 52, 111, 135, 130, 144, 112, 207, -48]
-def lf12_M_Qg1 : P8Leaf := ⟨p8t_M_Qg1, lit12_M_Qg1,
-  matchesUpTo_of_clear_pos le_rfl ⟨2, 0, 0, 0, 0, 0, 1, 0⟩ p8t_M_Qg1 lit12_M_Qg1
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_Qg1 : P8Leaf := ⟨p8t_M_Qg1, lit12_M_Qg1, matchesUpTo_of_clear_pos le_rfl ⟨2, 0, 0, 0, 0, 0, 1, 0⟩ p8t_M_Qg1 lit12_M_Qg1 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_Pg2_num : Poly8 := [mkT (-1008) 4 0 0 4 0 0 0 0 1, mkT (-18432) 0 4 0 0 0 4 0 0 2, mkT (-23247) 0 0 2 2 2 2 0 0 2, mkT 9072 1 0 2 2 1 1 1 0 2, mkT 50544 0 1 1 1 2 2 0 1 3, mkT 14580 0 3 1 1 0 4 0 (-1) 1, mkT (-3150) 3 0 0 4 1 1 (-1) 0 1, mkT (-9000) 1 0 1 4 0 3 0 (-1) 1, mkT 2880 0 2 2 2 0 4 0 (-2) 0, mkT (-625) 0 0 0 6 0 6 (-2) (-2) 0, mkT (-1292) 0 6 0 0 (-2) 6 0 (-2) 0, mkT 237 6 0 (-2) 6 0 0 (-2) 0 0]
 def lit12_Pg2_num : List ℤ := [1200, 0, -6000, 1800, 10800, -13800, 3000, 10800, -29400, 64800, 0, -106200, 63000, -30600, -55200, 214800, -12600, -235800, 150600, -172800, -150600, 631800, -131400, -235800, 229800, -559800, -121800, 1076400, -176400, -667800, 619200, -1011600, -312000, 1787400, -498600, -790800, 826200, -1236600, -465600, 3097800, -567000, -1576800, 1500000, -2633400, -588600, 4911000, -1211400, -3065400, 1908000, -2757600, -1476600, 7738200, -1431000, -3990600, 3658800, -4800600, -1898400, 9975600, -2140200, -6150600, 4929000]
-def lf12_Pg2_num : P8Leaf := ⟨p8t_Pg2_num, lit12_Pg2_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 2, 0, 2, 0, 2, 2⟩ p8t_Pg2_num lit12_Pg2_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_Pg2_num : P8Leaf := ⟨p8t_Pg2_num, lit12_Pg2_num, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 2, 0, 2, 0, 2, 2⟩ p8t_Pg2_num lit12_Pg2_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_Pg2 : Poly8 := [mkT 1 0 0 1 4 1 4 (-1) (-1) 0]
 def lit12_M_Pg2 : List ℤ := [1, 0, 0, -1, 0, -4, -2, 0, 4, 1, -2, 8, 0, 2, -4, 27, 4, 0, -24, -2, -23, -50, 0, 11, 25, -50, 30, -2, 44, -15, 100, 92, 8, -26, -46, -49, -100, 4, 8, 49, -94, 38, -48, -42, -15, 264, 4, 22, -143, 0, -178, -332, 88, 152, 142, -190, 296, -46, 238, -137, 402]
-def lf12_M_Pg2 : P8Leaf := ⟨p8t_M_Pg2, lit12_M_Pg2,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 1, 1⟩ p8t_M_Pg2 lit12_M_Pg2
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_Pg2 : P8Leaf := ⟨p8t_M_Pg2, lit12_M_Pg2, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 1, 1⟩ p8t_M_Pg2 lit12_M_Pg2 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_Qg2_num : Poly8 := [mkT 3 0 0 1 1 1 1 0 0 1, mkT 4 0 1 0 0 1 1 0 1 2, mkT (-3) (-1) (-1) 3 0 3 0 0 0 1, mkT 3 (-1) 0 3 (-1) 0 0 3 0 2, mkT 18 0 (-1) 0 0 3 (-1) 0 3 4, mkT (-4) 0 (-1) 2 2 1 1 0 (-1) 0]
 def lit12_Qg2_num : List ℤ := [-4, 0, 0, 2, 6, -2, 4, 0, 10, 6, -28, 2, 4, 2, 12, -30, 16, 2, 6, 0, -76, 12, 22, 2, 10, -10, 22, 20, 32, 2, -54, 4, 44, 18, 22, -12, 12, 6, 24, 22, -178, 0, 24, 2, 42, -116, 34, 2, 26, 8, -170, 30, 54, 6, 22, -18, 76, 32, 46, 6, -108]
-def lf12_Qg2_num : P8Leaf := ⟨p8t_Qg2_num, lit12_Qg2_num,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 1, 0, 1, 0, 1, 0, 1⟩ p8t_Qg2_num lit12_Qg2_num
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_Qg2_num : P8Leaf := ⟨p8t_Qg2_num, lit12_Qg2_num, matchesUpTo_of_clear_pos le_rfl ⟨1, 1, 0, 1, 0, 1, 0, 1⟩ p8t_Qg2_num lit12_Qg2_num (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_M_Qg2 : Poly8 := [mkT 1 (-3) (-1) 2 4 3 0 (-1) 0 0]
 def lit12_M_Qg2 : List ℤ := [1, 3, 10, 23, 56, 112, 227, 414, 761, 1303, 2231, 3647, 5946, 9368, 14687, 22462, 34161, 50956, 75558, 110364, 160255, 229849, 327788, 462749, 649741, 904485, 1252694, 1722262, 2356542, 3203811, 4336288, 5836085, 7821932, 10430951, 13856209, 18323410, 24142964, 31681046, 41431821, 53982182, 70111088, 90748148, 117110266, 150654727, 193265979, 247205839, 315368930, 401234368, 509213664, 644612588, 814105207, 1025719377, 1289480872, 1617444941, 2024572107, 2528838874, 3152426469, 3921962169, 4870133213, 6036133123, 7467850046]
-def lf12_M_Qg2 : P8Leaf := ⟨p8t_M_Qg2, lit12_M_Qg2,
-  matchesUpTo_of_clear_pos le_rfl ⟨3, 1, 0, 0, 0, 0, 1, 0⟩ p8t_M_Qg2 lit12_M_Qg2
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_M_Qg2 : P8Leaf := ⟨p8t_M_Qg2, lit12_M_Qg2, matchesUpTo_of_clear_pos le_rfl ⟨3, 1, 0, 0, 0, 0, 1, 0⟩ p8t_M_Qg2 lit12_M_Qg2 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_psi_cubic : Poly8 := [mkT 1 (-2) 4 1 0 (-2) 0 0 0 0]
 def lit12_C_psi_cubic : List ℤ := [1, 2, 1, 1, 0, -1, 2, 2, 1, -1, -2, 0, 1, 4, 1, -1, -2, -2, 3, 2, 2, -1, -4, -2, 2, 6, 3, -2, -4, -3, 2, 6, 3, -4, -8, -3, 5, 10, 5, -3, -10, -6, 7, 10, 5, -8, -12, -6, 7, 16, 8, -7, -16, -9, 9, 18, 10, -10, -22, -10, 11]
-def lf12_C_psi_cubic : P8Leaf := ⟨p8t_C_psi_cubic, lit12_C_psi_cubic,
-  matchesUpTo_of_clear_pos le_rfl ⟨2, 0, 0, 0, 2, 0, 0, 0⟩ p8t_C_psi_cubic lit12_C_psi_cubic
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_psi_cubic : P8Leaf := ⟨p8t_C_psi_cubic, lit12_C_psi_cubic, matchesUpTo_of_clear_pos le_rfl ⟨2, 0, 0, 0, 2, 0, 0, 0⟩ p8t_C_psi_cubic lit12_C_psi_cubic (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_sum_ab : Poly8 := [mkT 1 (-1) 0 2 1 0 0 2 0 0]
 def lit12_C_sum_ab : List ℤ := [1, 1, 2, 1, 3, 2, 3, 2, 5, 4, 5, 4, 7, 6, 7, 5, 9, 5, 10, 4, 10, 7, 12, 6, 12, 9, 15, 7, 15, 13, 16, 6, 17, 10, 19, 10, 19, 15, 16, 10, 20, 13, 22, 11, 21, 15, 24, 12, 25, 16, 28, 16, 22, 21, 27, 15, 27, 22, 30, 12, 30]
-def lf12_C_sum_ab : P8Leaf := ⟨p8t_C_sum_ab, lit12_C_sum_ab,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_sum_ab lit12_C_sum_ab
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_sum_ab : P8Leaf := ⟨p8t_C_sum_ab, lit12_C_sum_ab, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_sum_ab lit12_C_sum_ab (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_S15_p5 : Poly8 := [mkT 1 2 0 2 2 0 0 2 0 0]
 def lit12_C_S15_p5 : List ℤ := [1, -2, -1, 0, 5, 2, -3, 2, -5, -8, -13, 16, 12, 10, -1, 4, 1, -32, 5, -18, 8, -6, 9, 0, 10, 40, -4, -4, -25, 44, -43, -40, 38, -10, 7, -48, 4, 28, 15, 44, 12, -50, -40, -10, -96, 70, 131, 52, 25, -64, 54, 64, -187, 40, -60, -104, -62, -68, 65, 28, 24]
-def lf12_C_S15_p5 : P8Leaf := ⟨p8t_C_S15_p5, lit12_C_S15_p5,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_S15_p5 lit12_C_S15_p5
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_S15_p5 : P8Leaf := ⟨p8t_C_S15_p5, lit12_C_S15_p5, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_S15_p5 lit12_C_S15_p5 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_sm1 : Poly8 := [mkT 1 2 0 (-3) 2 0 0 3 0 0]
 def lit12_C_sm1 : List ℤ := [1, -2, -1, 5, -5, -3, 17, -13, -15, 42, -33, -34, 102, -70, -81, 214, -139, -167, 435, -273, -332, 814, -511, -600, 1500, -905, -1094, 2616, -1585, -1866, 4497, -2670, -3152, 7440, -4413, -5158, 12164, -7107, -8315, 19344, -11298, -13055, 30420, -17570, -20346, 46840, -27049, -31028, 71425, -40904, -46876, 107134, -61277, -69805, 159270, -90544, -103002, 233652, -132645, -150072, 340064]
-def lf12_C_sm1 : P8Leaf := ⟨p8t_C_sm1, lit12_C_sm1,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 3, 0, 0, 0, 0, 0⟩ p8t_C_sm1 lit12_C_sm1
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_sm1 : P8Leaf := ⟨p8t_C_sm1, lit12_C_sm1, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 3, 0, 0, 0, 0, 0⟩ p8t_C_sm1 lit12_C_sm1 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_sp1 : Poly8 := [mkT 1 2 0 2 2 0 0 2 0 0]
 def lit12_C_sp1 : List ℤ := [1, -2, -1, 0, 5, 2, -3, 2, -5, -8, -13, 16, 12, 10, -1, 4, 1, -32, 5, -18, 8, -6, 9, 0, 10, 40, -4, -4, -25, 44, -43, -40, 38, -10, 7, -48, 4, 28, 15, 44, 12, -50, -40, -10, -96, 70, 131, 52, 25, -64, 54, 64, -187, 40, -60, -104, -62, -68, 65, 28, 24]
-def lf12_C_sp1 : P8Leaf := ⟨p8t_C_sp1, lit12_C_sp1,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_sp1 lit12_C_sp1
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_sp1 : P8Leaf := ⟨p8t_C_sp1, lit12_C_sp1, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_sp1 lit12_C_sp1 (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_r0_psi : Poly8 := [mkT 1 0 0 0 2 0 2 2 2 0]
 def lit12_C_r0_psi : List ℤ := [1, 0, 0, 0, 0, -2, 0, 0, 0, 0, -3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 6, 0, 0, 0, 0, 6, 0, 0, 0, 0, -16, 0, 0, 0, 0, -8, 0, 0, 0, 0, 9, 0, 0, 0, 0, -12, 0, 0, 0, 0, 12, 0, 0, 0, 0, -12, 0, 0, 0, 0, 38]
-def lf12_C_r0_psi : P8Leaf := ⟨p8t_C_r0_psi, lit12_C_r0_psi,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_r0_psi lit12_C_r0_psi
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_r0_psi : P8Leaf := ⟨p8t_C_r0_psi, lit12_C_r0_psi, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_r0_psi lit12_C_r0_psi (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_r1_psi : Poly8 := [mkT 1 1 0 1 (-1) 0 4 (-1) 4 2]
 def lit12_C_r1_psi : List ℤ := [0, 0, 1, -1, -1, -1, 1, 3, -2, 1, -1, 1, -1, 0, 3, 1, -2, -4, 0, -6, 1, 0, 4, 3, 2, 3, 0, -7, 11, 7, 0, -6, -14, 3, -14, 1, -1, 3, 1, 10, 8, 0, -9, 6, 5, -5, 0, 4, -8, -12, -2, 7, 20, -17, 18, -9, 8, 13, -28, -10, -13]
-def lf12_C_r1_psi : P8Leaf := ⟨p8t_C_r1_psi, lit12_C_r1_psi,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 1, 0, 0, 1, 0⟩ p8t_C_r1_psi lit12_C_r1_psi
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_r1_psi : P8Leaf := ⟨p8t_C_r1_psi, lit12_C_r1_psi, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 1, 0, 0, 1, 0⟩ p8t_C_r1_psi lit12_C_r1_psi (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_r0_phi : Poly8 := [mkT 1 0 0 0 2 0 2 2 2 0]
 def lit12_C_r0_phi : List ℤ := [1, 0, 0, 0, 0, -2, 0, 0, 0, 0, -3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 6, 0, 0, 0, 0, 6, 0, 0, 0, 0, -16, 0, 0, 0, 0, -8, 0, 0, 0, 0, 9, 0, 0, 0, 0, -12, 0, 0, 0, 0, 12, 0, 0, 0, 0, -12, 0, 0, 0, 0, 38]
-def lf12_C_r0_phi : P8Leaf := ⟨p8t_C_r0_phi, lit12_C_r0_phi,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_r0_phi lit12_C_r0_phi
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_r0_phi : P8Leaf := ⟨p8t_C_r0_phi, lit12_C_r0_phi, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 0, 0, 0, 0, 0⟩ p8t_C_r0_phi lit12_C_r0_phi (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_r1_phi : Poly8 := [mkT 1 1 0 1 (-1) 0 4 (-1) 4 2]
 def lit12_C_r1_phi : List ℤ := [0, 0, 1, -1, -1, -1, 1, 3, -2, 1, -1, 1, -1, 0, 3, 1, -2, -4, 0, -6, 1, 0, 4, 3, 2, 3, 0, -7, 11, 7, 0, -6, -14, 3, -14, 1, -1, 3, 1, 10, 8, 0, -9, 6, 5, -5, 0, 4, -8, -12, -2, 7, 20, -17, 18, -9, 8, 13, -28, -10, -13]
-def lf12_C_r1_phi : P8Leaf := ⟨p8t_C_r1_phi, lit12_C_r1_phi,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 1, 0, 0, 1, 0⟩ p8t_C_r1_phi lit12_C_r1_phi
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_r1_phi : P8Leaf := ⟨p8t_C_r1_phi, lit12_C_r1_phi, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 1, 0, 0, 1, 0⟩ p8t_C_r1_phi lit12_C_r1_phi (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_psi_0_P : Poly8 := [mkT 1 1 0 0 (-8) 4 (-3) 1 5 0]
 def lit12_C_g_psi_0_P : List ℤ := [1, -1, -1, 0, 0, 9, -12, -3, 4, 0, 55, -83, -6, 26, -2, 261, -435, 30, 152, -22, 1058, -1903, 280, 682, -149, 3826, -7323, 1545, 2770, -773, 12644, -25539, 6567, 10022, -3375, 38918, -82352, 24391, 33710, -13003, 112778, -248923, 81634, 105662, -45500, 310783, -712514, 253475, 313717, -147372, 819462, -1946212, 739250, 886083, -447764, 2079747, -5103526, 2049139, 2400191, -1288804, 5100884]
-def lf12_C_g_psi_0_P : P8Leaf := ⟨p8t_C_g_psi_0_P, lit12_C_g_psi_0_P,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 8, 0, 3, 0, 0⟩ p8t_C_g_psi_0_P lit12_C_g_psi_0_P
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_psi_0_P : P8Leaf := ⟨p8t_C_g_psi_0_P, lit12_C_g_psi_0_P, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 8, 0, 3, 0, 0⟩ p8t_C_g_psi_0_P lit12_C_g_psi_0_P (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_psi_0_Q : Poly8 := [mkT 1 1 0 3 (-5) 1 (-6) 1 5 1]
 def lit12_C_g_psi_0_Q : List ℤ := [0, 1, -1, -1, -3, 3, 9, -6, -3, -17, 23, 35, -40, -18, -88, 127, 143, -155, -51, -337, 541, 427, -622, -187, -1201, 2012, 1307, -1994, -480, -3773, 6677, 3381, -6364, -1401, -11191, 20440, 8802, -18006, -3310, -30883, 58397, 20684, -50045, -8407, -81499, 157875, 48431, -129187, -18559, -204922, 406809, 105936, -326414, -42845, -497309, 1006318, 229856, -784447, -89498, -1164657, 2401087]
-def lf12_C_g_psi_0_Q : P8Leaf := ⟨p8t_C_g_psi_0_Q, lit12_C_g_psi_0_Q,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 5, 0, 6, 0, 0⟩ p8t_C_g_psi_0_Q lit12_C_g_psi_0_Q
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_psi_0_Q : P8Leaf := ⟨p8t_C_g_psi_0_Q, lit12_C_g_psi_0_Q, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 5, 0, 6, 0, 0⟩ p8t_C_g_psi_0_Q lit12_C_g_psi_0_Q (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_phi_0_P : Poly8 := [mkT 1 1 0 0 (-8) 4 (-3) 1 5 0]
 def lit12_C_g_phi_0_P : List ℤ := [1, -1, -1, 0, 0, 9, -12, -3, 4, 0, 55, -83, -6, 26, -2, 261, -435, 30, 152, -22, 1058, -1903, 280, 682, -149, 3826, -7323, 1545, 2770, -773, 12644, -25539, 6567, 10022, -3375, 38918, -82352, 24391, 33710, -13003, 112778, -248923, 81634, 105662, -45500, 310783, -712514, 253475, 313717, -147372, 819462, -1946212, 739250, 886083, -447764, 2079747, -5103526, 2049139, 2400191, -1288804, 5100884]
-def lf12_C_g_phi_0_P : P8Leaf := ⟨p8t_C_g_phi_0_P, lit12_C_g_phi_0_P,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 8, 0, 3, 0, 0⟩ p8t_C_g_phi_0_P lit12_C_g_phi_0_P
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_phi_0_P : P8Leaf := ⟨p8t_C_g_phi_0_P, lit12_C_g_phi_0_P, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 8, 0, 3, 0, 0⟩ p8t_C_g_phi_0_P lit12_C_g_phi_0_P (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_phi_0_Q : Poly8 := [mkT 1 1 0 3 (-5) 1 (-6) 1 5 1]
 def lit12_C_g_phi_0_Q : List ℤ := [0, 1, -1, -1, -3, 3, 9, -6, -3, -17, 23, 35, -40, -18, -88, 127, 143, -155, -51, -337, 541, 427, -622, -187, -1201, 2012, 1307, -1994, -480, -3773, 6677, 3381, -6364, -1401, -11191, 20440, 8802, -18006, -3310, -30883, 58397, 20684, -50045, -8407, -81499, 157875, 48431, -129187, -18559, -204922, 406809, 105936, -326414, -42845, -497309, 1006318, 229856, -784447, -89498, -1164657, 2401087]
-def lf12_C_g_phi_0_Q : P8Leaf := ⟨p8t_C_g_phi_0_Q, lit12_C_g_phi_0_Q,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 5, 0, 6, 0, 0⟩ p8t_C_g_phi_0_Q lit12_C_g_phi_0_Q
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_phi_0_Q : P8Leaf := ⟨p8t_C_g_phi_0_Q, lit12_C_g_phi_0_Q, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 5, 0, 6, 0, 0⟩ p8t_C_g_phi_0_Q lit12_C_g_phi_0_Q (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_psi_1_P : Poly8 := [mkT 1 (-1) 0 5 (-7) 3 0 3 1 0]
 def lit12_C_g_psi_1_P : List ℤ := [1, 1, 2, -2, 0, 4, 5, 6, -23, 6, 16, 31, 8, -117, 56, 46, 136, -46, -461, 310, 118, 539, -372, -1531, 1325, 220, 1846, -1786, -4571, 4806, 212, 5797, -6759, -12551, 15598, -628, 16764, -22379, -32332, 46532, -4730, 45592, -67071, -78983, 129914, -19416, 117336, -186831, -184745, 343414, -64446, 288545, -489995, -416162, 866904, -189838, 681311, -1223591, -907784, 2103160, -515264]
-def lf12_C_g_psi_1_P : P8Leaf := ⟨p8t_C_g_psi_1_P, lit12_C_g_psi_1_P,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 7, 0, 0, 0, 0⟩ p8t_C_g_psi_1_P lit12_C_g_psi_1_P
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_psi_1_P : P8Leaf := ⟨p8t_C_g_psi_1_P, lit12_C_g_psi_1_P, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 7, 0, 0, 0, 0⟩ p8t_C_g_psi_1_P lit12_C_g_psi_1_P (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_psi_1_Q : Poly8 := [mkT 1 0 (-3) 3 (-9) 7 0 4 2 0]
 def lit12_C_g_psi_1_Q : List ℤ := [1, 0, 3, -3, 9, 0, 15, 0, 3, 41, 18, 60, 0, 18, 240, 2, 315, -168, 297, 810, 9, 999, -693, 1287, 2881, -684, 3591, -3337, 5805, 7983, -2994, 10386, -11217, 19944, 22374, -14058, 31570, -38034, 66813, 54018, -48447, 86169, -111251, 198603, 129129, -162605, 238653, -318507, 570003, 276867, -483165, 622820, -841977, 1527720, 578557, -1383984, 1618434, -2167032, 3961701, 1093074, -3708658]
-def lf12_C_g_psi_1_Q : P8Leaf := ⟨p8t_C_g_psi_1_Q, lit12_C_g_psi_1_Q,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 3, 0, 9, 0, 0, 0, 0⟩ p8t_C_g_psi_1_Q lit12_C_g_psi_1_Q
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_psi_1_Q : P8Leaf := ⟨p8t_C_g_psi_1_Q, lit12_C_g_psi_1_Q, matchesUpTo_of_clear_pos le_rfl ⟨0, 3, 0, 9, 0, 0, 0, 0⟩ p8t_C_g_psi_1_Q lit12_C_g_psi_1_Q (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_phi_1_P : Poly8 := [mkT 1 (-1) 0 5 (-7) 3 0 3 1 0]
 def lit12_C_g_phi_1_P : List ℤ := [1, 1, 2, -2, 0, 4, 5, 6, -23, 6, 16, 31, 8, -117, 56, 46, 136, -46, -461, 310, 118, 539, -372, -1531, 1325, 220, 1846, -1786, -4571, 4806, 212, 5797, -6759, -12551, 15598, -628, 16764, -22379, -32332, 46532, -4730, 45592, -67071, -78983, 129914, -19416, 117336, -186831, -184745, 343414, -64446, 288545, -489995, -416162, 866904, -189838, 681311, -1223591, -907784, 2103160, -515264]
-def lf12_C_g_phi_1_P : P8Leaf := ⟨p8t_C_g_phi_1_P, lit12_C_g_phi_1_P,
-  matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 7, 0, 0, 0, 0⟩ p8t_C_g_phi_1_P lit12_C_g_phi_1_P
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_phi_1_P : P8Leaf := ⟨p8t_C_g_phi_1_P, lit12_C_g_phi_1_P, matchesUpTo_of_clear_pos le_rfl ⟨1, 0, 0, 7, 0, 0, 0, 0⟩ p8t_C_g_phi_1_P lit12_C_g_phi_1_P (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_phi_1_Q : Poly8 := [mkT 1 0 (-3) 3 (-9) 7 0 4 2 0]
 def lit12_C_g_phi_1_Q : List ℤ := [1, 0, 3, -3, 9, 0, 15, 0, 3, 41, 18, 60, 0, 18, 240, 2, 315, -168, 297, 810, 9, 999, -693, 1287, 2881, -684, 3591, -3337, 5805, 7983, -2994, 10386, -11217, 19944, 22374, -14058, 31570, -38034, 66813, 54018, -48447, 86169, -111251, 198603, 129129, -162605, 238653, -318507, 570003, 276867, -483165, 622820, -841977, 1527720, 578557, -1383984, 1618434, -2167032, 3961701, 1093074, -3708658]
-def lf12_C_g_phi_1_Q : P8Leaf := ⟨p8t_C_g_phi_1_Q, lit12_C_g_phi_1_Q,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 3, 0, 9, 0, 0, 0, 0⟩ p8t_C_g_phi_1_Q lit12_C_g_phi_1_Q
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_phi_1_Q : P8Leaf := ⟨p8t_C_g_phi_1_Q, lit12_C_g_phi_1_Q, matchesUpTo_of_clear_pos le_rfl ⟨0, 3, 0, 9, 0, 0, 0, 0⟩ p8t_C_g_phi_1_Q lit12_C_g_phi_1_Q (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_psi_2_P : Poly8 := [mkT 1 (-2) (-2) 2 (-2) 5 (-8) 2 5 0]
 def lit12_C_g_psi_2_P : List ℤ := [1, 2, 7, 12, 31, 54, 110, 184, 335, 550, 939, 1490, 2437, 3768, 5975, 9048, 13925, 20718, 31130, 45644, 67243, 97142, 140817, 200792, 287081, 404596, 571035, 796484, 1111320, 1535720, 2120844, 2904788, 3975090, 5400224, 7329105, 9881782, 13307662, 17818716, 23825266, 31697160, 42102022, 55671790, 73496140, 96631244, 126845255, 165879898, 216577222, 281803576, 366075360, 474070192, 612910386, 790143074, 1016983059, 1305456390, 1673126362, 2138989764, 2730367030, 3477145146, 4421486985, 5610106510, 7107691876]
-def lf12_C_g_psi_2_P : P8Leaf := ⟨p8t_C_g_psi_2_P, lit12_C_g_psi_2_P,
-  matchesUpTo_of_clear_pos le_rfl ⟨2, 2, 0, 2, 0, 8, 0, 0⟩ p8t_C_g_psi_2_P lit12_C_g_psi_2_P
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_psi_2_P : P8Leaf := ⟨p8t_C_g_psi_2_P, lit12_C_g_psi_2_P, matchesUpTo_of_clear_pos le_rfl ⟨2, 2, 0, 2, 0, 8, 0, 0⟩ p8t_C_g_psi_2_P lit12_C_g_psi_2_P (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_psi_2_Q : Poly8 := [mkT 1 0 0 5 (-4) 0 (-4) 3 4 0]
 def lit12_C_g_psi_2_Q : List ℤ := [1, 0, 0, -5, 0, 4, 5, 0, -20, 10, 18, 20, -15, -90, 40, 47, 90, -60, -270, 180, 139, 290, -270, -835, 545, 306, 915, -815, -2160, 1690, 749, 2520, -2525, -5600, 4410, 1485, 6610, -6570, -13130, 11400, 3213, 16190, -16910, -30555, 26815, 5930, 37935, -39585, -66615, 62010, 11795, 85160, -90945, -143660, 135055, 20673, 184190, -197000, -295920, 288780, 38578]
-def lf12_C_g_psi_2_Q : P8Leaf := ⟨p8t_C_g_psi_2_Q, lit12_C_g_psi_2_Q,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 4, 0, 4, 0, 0⟩ p8t_C_g_psi_2_Q lit12_C_g_psi_2_Q
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_psi_2_Q : P8Leaf := ⟨p8t_C_g_psi_2_Q, lit12_C_g_psi_2_Q, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 4, 0, 4, 0, 0⟩ p8t_C_g_psi_2_Q lit12_C_g_psi_2_Q (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_phi_2_P : Poly8 := [mkT 1 (-2) (-2) 2 (-2) 5 (-8) 2 5 0]
 def lit12_C_g_phi_2_P : List ℤ := [1, 2, 7, 12, 31, 54, 110, 184, 335, 550, 939, 1490, 2437, 3768, 5975, 9048, 13925, 20718, 31130, 45644, 67243, 97142, 140817, 200792, 287081, 404596, 571035, 796484, 1111320, 1535720, 2120844, 2904788, 3975090, 5400224, 7329105, 9881782, 13307662, 17818716, 23825266, 31697160, 42102022, 55671790, 73496140, 96631244, 126845255, 165879898, 216577222, 281803576, 366075360, 474070192, 612910386, 790143074, 1016983059, 1305456390, 1673126362, 2138989764, 2730367030, 3477145146, 4421486985, 5610106510, 7107691876]
-def lf12_C_g_phi_2_P : P8Leaf := ⟨p8t_C_g_phi_2_P, lit12_C_g_phi_2_P,
-  matchesUpTo_of_clear_pos le_rfl ⟨2, 2, 0, 2, 0, 8, 0, 0⟩ p8t_C_g_phi_2_P lit12_C_g_phi_2_P
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_phi_2_P : P8Leaf := ⟨p8t_C_g_phi_2_P, lit12_C_g_phi_2_P, matchesUpTo_of_clear_pos le_rfl ⟨2, 2, 0, 2, 0, 8, 0, 0⟩ p8t_C_g_phi_2_P lit12_C_g_phi_2_P (by decide) (by decide) (by decide +kernel)⟩
 
 def p8t_C_g_phi_2_Q : Poly8 := [mkT 1 0 0 5 (-4) 0 (-4) 3 4 0]
 def lit12_C_g_phi_2_Q : List ℤ := [1, 0, 0, -5, 0, 4, 5, 0, -20, 10, 18, 20, -15, -90, 40, 47, 90, -60, -270, 180, 139, 290, -270, -835, 545, 306, 915, -815, -2160, 1690, 749, 2520, -2525, -5600, 4410, 1485, 6610, -6570, -13130, 11400, 3213, 16190, -16910, -30555, 26815, 5930, 37935, -39585, -66615, 62010, 11795, 85160, -90945, -143660, 135055, 20673, 184190, -197000, -295920, 288780, 38578]
-def lf12_C_g_phi_2_Q : P8Leaf := ⟨p8t_C_g_phi_2_Q, lit12_C_g_phi_2_Q,
-  matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 4, 0, 4, 0, 0⟩ p8t_C_g_phi_2_Q lit12_C_g_phi_2_Q
-    (by decide) (by decide) (by decide +kernel)⟩
+def lf12_C_g_phi_2_Q : P8Leaf := ⟨p8t_C_g_phi_2_Q, lit12_C_g_phi_2_Q, matchesUpTo_of_clear_pos le_rfl ⟨0, 0, 0, 4, 0, 4, 0, 0⟩ p8t_C_g_phi_2_Q lit12_C_g_phi_2_Q (by decide) (by decide) (by decide +kernel)⟩
 
 end LostNotebook.MockTheta.TenthOrder

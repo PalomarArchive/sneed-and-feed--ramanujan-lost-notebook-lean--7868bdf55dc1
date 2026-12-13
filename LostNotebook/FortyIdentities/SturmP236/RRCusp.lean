@@ -47,35 +47,26 @@ def gamma0Conj {N : ℕ} (γ : CongruenceSubgroup.Gamma0 N) {δ : ℕ} (hδ : δ
 def gamma0ConjHom {N : ℕ} {δ : ℕ} (hδ : δ ∣ N) :
     CongruenceSubgroup.Gamma0 N →* SL(2, ℤ) where
   toFun γ := gamma0Conj γ hδ
-  map_one' := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [gamma0Conj]
+  map_one' := by ext i j; fin_cases i <;> fin_cases j <;> simp [gamma0Conj]
   map_mul' γ₁ γ₂ := by
     by_cases hN0 : N = 0
     · subst hN0
       have hc1 : γ₁.1 1 0 = 0 := zero_dvd_iff.mp ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ₁.2)
       have hc2 : γ₂.1 1 0 = 0 := zero_dvd_iff.mp ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ₂.2)
-      ext i j
-      change (gamma0Conj (γ₁ * γ₂) hδ).1 i j = ((gamma0Conj γ₁ hδ).1 * (gamma0Conj γ₂ hδ).1) i j
-      fin_cases i <;> fin_cases j <;>
-        simp [gamma0Conj, Matrix.mul_apply, Fin.sum_univ_two, hc1, hc2]
-      ring
-    · have hNpos : 0 < N := Nat.pos_of_ne_zero hN0
-      have hN_ne : (N : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr hNpos.ne'
-      have hc1 : (N : ℤ) ∣ γ₁.1 1 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ₁.2
-      have hc2 : (N : ℤ) ∣ γ₂.1 1 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ₂.2
+      ext i j; change (gamma0Conj (γ₁ * γ₂) hδ).1 i j = ((gamma0Conj γ₁ hδ).1 * (gamma0Conj γ₂ hδ).1) i j
+      fin_cases i <;> fin_cases j <;> simp [gamma0Conj, Matrix.mul_apply, Fin.sum_univ_two, hc1, hc2]; ring
+    · have hN_ne : (N : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr hN0
       have h1 : (δ : ℤ) * ((N : ℤ) / (δ : ℤ)) = (N : ℤ) := by
         rw [← Int.natCast_ediv]; exact_mod_cast Nat.mul_div_cancel' hδ
-      have hmul1 : (N : ℤ) * (γ₁.1 1 0 / N) = γ₁.1 1 0 := Int.mul_ediv_cancel' hc1
-      have hmul2 : (N : ℤ) * (γ₂.1 1 0 / N) = γ₂.1 1 0 := Int.mul_ediv_cancel' hc2
+      have hmul1 : (N : ℤ) * (γ₁.1 1 0 / N) = γ₁.1 1 0 :=
+        Int.mul_ediv_cancel' ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ₁.2)
+      have hmul2 : (N : ℤ) * (γ₂.1 1 0 / N) = γ₂.1 1 0 :=
+        Int.mul_ediv_cancel' ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ₂.2)
       have hprod_c : (γ₁.1 1 0 * γ₂.1 0 0 + γ₁.1 1 1 * γ₂.1 1 0) / (N : ℤ) =
-          (γ₁.1 1 0 / N) * γ₂.1 0 0 + γ₁.1 1 1 * (γ₂.1 1 0 / N) := by
-        apply Int.ediv_eq_of_eq_mul_right hN_ne
-        linear_combination -γ₂.1 0 0 * hmul1 - γ₁.1 1 1 * hmul2
-      ext i j
-      change (gamma0Conj (γ₁ * γ₂) hδ).1 i j = ((gamma0Conj γ₁ hδ).1 * (gamma0Conj γ₂ hδ).1) i j
-      fin_cases i <;> fin_cases j <;>
-        simp [gamma0Conj, Matrix.mul_apply, Fin.sum_univ_two]
+          (γ₁.1 1 0 / N) * γ₂.1 0 0 + γ₁.1 1 1 * (γ₂.1 1 0 / N) :=
+        Int.ediv_eq_of_eq_mul_right hN_ne (by linear_combination -γ₂.1 0 0 * hmul1 - γ₁.1 1 1 * hmul2)
+      ext i j; change (gamma0Conj (γ₁ * γ₂) hδ).1 i j = ((gamma0Conj γ₁ hδ).1 * (gamma0Conj γ₂ hδ).1) i j
+      fin_cases i <;> fin_cases j <;> simp [gamma0Conj, Matrix.mul_apply, Fin.sum_univ_two]
       · linear_combination -γ₁.1 0 1 * hmul2 - γ₁.1 0 1 * (γ₂.1 1 0 / N) * h1
       · ring
       · rw [hprod_c]; ring
@@ -83,48 +74,37 @@ def gamma0ConjHom {N : ℕ} {δ : ℕ} (hδ : δ ∣ N) :
 
 theorem gamma0Conj_T {N : ℕ} {δ : ℕ} (hδ : δ ∣ N) :
     gamma0Conj ⟨ModularGroup.T, T_mem_gamma0 N⟩ hδ = ModularGroup.T ^ δ := by
-  have hTpow : ∀ n : ℕ, (ModularGroup.T ^ n : SL(2, ℤ)) = ⟨!![1, (n : ℤ); 0, 1], by simp⟩ := by
-    intro n
+  have hTpow : ∀ n : ℕ, (ModularGroup.T ^ n : SL(2, ℤ)) = ⟨!![1, (n : ℤ); 0, 1], by simp⟩ := fun n ↦ by
     induction n with
     | zero => ext i j; fin_cases i <;> fin_cases j <;> simp
     | succ n ih =>
-      rw [pow_succ, ih]
-      ext i j
+      rw [pow_succ, ih]; ext i j
       change ((!![1, (n : ℤ); 0, 1] : Matrix (Fin 2) (Fin 2) ℤ) *
         (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) ℤ)) i j = _
-      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-      ring
-  rw [hTpow]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [gamma0Conj, ModularGroup.T]
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
+  rw [hTpow]; ext i j; fin_cases i <;> fin_cases j <;> simp [gamma0Conj, ModularGroup.T]
 
 theorem gamma0Conj_smul_scalePoint {N : ℕ} (γ : CongruenceSubgroup.Gamma0 N)
     {δ : ℕ} (hδ : δ ∣ N) (hδpos : 0 < δ) (τ : ℍ) :
     gamma0Conj γ hδ • scalePoint hδpos τ = scalePoint hδpos (γ.1 • τ) := by
-  have hcN : (N : ℤ) ∣ γ.1 1 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ.2
   have hc_eq : (δ : ℂ) * ((((N / δ : ℕ) : ℤ) * (γ.1 1 0 / N) : ℤ) : ℂ) = (γ.1 1 0 : ℂ) := by
     have h1 : (δ : ℤ) * ((N / δ : ℕ) : ℤ) = (N : ℤ) := by exact_mod_cast Nat.mul_div_cancel' hδ
-    have h2 : (N : ℤ) * (γ.1 1 0 / N) = γ.1 1 0 := Int.mul_ediv_cancel' hcN
-    have h3 : (δ : ℤ) * (((N / δ : ℕ) : ℤ) * (γ.1 1 0 / N)) = γ.1 1 0 := by
-      rw [← mul_assoc, h1, h2]
-    exact_mod_cast h3
+    have h2 : (N : ℤ) * (γ.1 1 0 / N) = γ.1 1 0 :=
+      Int.mul_ediv_cancel' ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ.2)
+    exact_mod_cast (by rw [← mul_assoc, h1, h2] : (δ : ℤ) * (((N / δ : ℕ) : ℤ) * (γ.1 1 0 / N)) = γ.1 1 0)
   have hden_eq : denom (mapGL ℝ (gamma0Conj γ hδ)) (scalePoint hδpos τ) = denom (mapGL ℝ γ.1) τ := by
     change (((((N / δ : ℕ) : ℤ) * (γ.1 1 0 / N) : ℤ) : ℝ) : ℂ) * ((δ : ℂ) * (τ : ℂ)) +
-        ((γ.1 1 1 : ℝ) : ℂ) =
-      ((γ.1 1 0 : ℝ) : ℂ) * (τ : ℂ) + ((γ.1 1 1 : ℝ) : ℂ)
-    simp only [Complex.ofReal_intCast]
-    linear_combination (τ : ℂ) * hc_eq
+        ((γ.1 1 1 : ℝ) : ℂ) = ((γ.1 1 0 : ℝ) : ℂ) * (τ : ℂ) + ((γ.1 1 1 : ℝ) : ℂ)
+    simp only [Complex.ofReal_intCast]; linear_combination (τ : ℂ) * hc_eq
   ext
   change ((mapGL ℝ (gamma0Conj γ hδ) • scalePoint hδpos τ : ℍ) : ℂ) =
     (δ : ℂ) * ((mapGL ℝ γ.1 • τ : ℍ) : ℂ)
-  rw [UpperHalfPlane.coe_smul_of_det_pos (by simp), UpperHalfPlane.coe_smul_of_det_pos (by simp),
-    hden_eq]
-  have hnum : UpperHalfPlane.num (mapGL ℝ (gamma0Conj γ hδ)) (scalePoint hδpos τ) =
-      (δ : ℂ) * UpperHalfPlane.num (mapGL ℝ γ.1) τ := by
-    change ((γ.1 0 0 : ℝ) : ℂ) * ((δ : ℂ) * (τ : ℂ)) + ((((δ : ℤ) * γ.1 0 1 : ℤ) : ℝ) : ℂ) =
-      (δ : ℂ) * (((γ.1 0 0 : ℝ) : ℂ) * (τ : ℂ) + ((γ.1 0 1 : ℝ) : ℂ))
-    push_cast; ring
-  rw [hnum, mul_div_assoc]
+  rw [UpperHalfPlane.coe_smul_of_det_pos (by simp), UpperHalfPlane.coe_smul_of_det_pos (by simp), hden_eq,
+    show UpperHalfPlane.num (mapGL ℝ (gamma0Conj γ hδ)) (scalePoint hδpos τ) =
+      (δ : ℂ) * UpperHalfPlane.num (mapGL ℝ γ.1) τ by
+      change ((γ.1 0 0 : ℝ) : ℂ) * ((δ : ℂ) * (τ : ℂ)) + ((((δ : ℤ) * γ.1 0 1 : ℤ) : ℝ) : ℂ) =
+        (δ : ℂ) * (((γ.1 0 0 : ℝ) : ℂ) * (τ : ℂ) + ((γ.1 0 1 : ℝ) : ℂ))
+      push_cast; ring, mul_div_assoc]
 
 /-! ### Section 2: Analytic Rogers–Ramanujan Combinations `rrU` and `rrV` on `Γ₀(N)` -/
 
@@ -163,6 +143,21 @@ theorem rrV_mdifferentiable {a b : ℕ} (ha : 0 < a) (hb : 0 < b) : MDiff (rrV a
   ((mdiff_comp_scalePoint rrH_mdifferentiable ha).mul
     (mdiff_comp_scalePoint rrG_mdifferentiable hb))
 
+private lemma etaSqChar_neg5_mul_pow5 (γ : SL(2, ℤ)) :
+    etaSqChar γ ^ (-5 : ℤ) * etaSqChar γ ^ 5 = 1 := by
+  rw [← zpow_natCast, ← zpow_add₀ (etaSqChar_ne_zero γ)]; simp
+
+private lemma rr_slash_from_prod {f : ℍ → ℂ} {γa γb : SL(2, ℤ)} {γ : SL(2, ℤ)}
+    (hprod : ∀ τ : ℍ, etaSqChar γa ^ 5 * etaSqChar γb ^ 5 * f (γ • τ) = f τ) :
+    f ∣[(0 : ℤ)] γ = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γb ^ (-5 : ℤ)) • f := by
+  ext τ
+  rw [SL_slash_apply, neg_zero, zpow_zero, mul_one, Pi.smul_apply, smul_eq_mul]
+  calc f (γ • τ) = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γa ^ 5) *
+          (etaSqChar γb ^ (-5 : ℤ) * etaSqChar γb ^ 5) * f (γ • τ) := by
+        rw [etaSqChar_neg5_mul_pow5, etaSqChar_neg5_mul_pow5]; ring
+    _ = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γb ^ (-5 : ℤ)) * f τ := by
+        rw [← hprod τ]; ring
+
 /-- Exact `Γ₀(N)` weight-0 transformation law for `rrV a b` when `a ≡ b (mod 5)` and
 `N/a ≡ N/b (mod 5)`: `rrV a b (γ • τ) = (etaSqChar γ_a)^(-5) * (etaSqChar γ_b)^(-5) * rrV a b τ`. -/
 theorem rrV_slash_gamma0 {N a b : ℕ} (ha : 0 < a) (hb : 0 < b)
@@ -173,54 +168,29 @@ theorem rrV_slash_gamma0 {N a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     rrV a b ha hb ∣[(0 : ℤ)] γ.1 =
       (etaSqChar (gamma0Conj γ haN) ^ (-5 : ℤ) * etaSqChar (gamma0Conj γ hbN) ^ (-5 : ℤ)) •
         rrV a b ha hb := by
-  ext τ
-  rw [SL_slash_apply, neg_zero, zpow_zero, mul_one, Pi.smul_apply, smul_eq_mul]
-  let γa := gamma0Conj γ haN
-  let γb := gamma0Conj γ hbN
-  have hrep : rrRep5 γa = rrRep5 γb := by
-    apply rrRep5_eq_of_zmod5_eq
-    · rfl
-    · simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab1]
-    · simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab2]
-    · rfl
+  refine rr_slash_from_prod fun τ ↦ ?_
+  let γa := gamma0Conj γ haN; let γb := gamma0Conj γ hbN
+  have hrep : rrRep5 γa = rrRep5 γb :=
+    rrRep5_eq_of_zmod5_eq rfl
+      (by simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab1])
+      (by simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab2]) rfl
   obtain ⟨haG, haH⟩ := rrGH_slash_SL2Z γa (scalePoint ha τ)
   obtain ⟨hbG, hbH⟩ := rrGH_slash_SL2Z γb (scalePoint hb τ)
-  rw [gamma0Conj_smul_scalePoint] at haG haH hbG hbH
-  rw [← hrep] at hbG hbH
+  rw [gamma0Conj_smul_scalePoint] at haG haH hbG hbH; rw [← hrep] at hbG hbH
   have hdet : rrRep5 γa 0 0 * rrRep5 γa 1 1 - rrRep5 γa 0 1 * rrRep5 γa 1 0 = 1 := by
     simpa [Matrix.det_fin_two] using rrRep5_det γa
-  have hprod : etaSqChar γa ^ 5 * etaSqChar γb ^ 5 * rrV a b ha hb (γ.1 • τ) = rrV a b ha hb τ := by
-    dsimp only [rrV]
-    calc etaSqChar γa ^ 5 * etaSqChar γb ^ 5 *
-          (rrG (scalePoint ha (γ.1 • τ)) * rrH (scalePoint hb (γ.1 • τ)) -
-            rrH (scalePoint ha (γ.1 • τ)) * rrG (scalePoint hb (γ.1 • τ)))
-        = (etaSqChar γa ^ 5 * rrG (scalePoint ha (γ.1 • τ))) *
-            (etaSqChar γb ^ 5 * rrH (scalePoint hb (γ.1 • τ))) -
-          (etaSqChar γa ^ 5 * rrH (scalePoint ha (γ.1 • τ))) *
-            (etaSqChar γb ^ 5 * rrG (scalePoint hb (γ.1 • τ))) := by ring
-      _ = (rrRep5 γa 0 0 * rrG (scalePoint ha τ) + rrRep5 γa 0 1 * rrH (scalePoint ha τ)) *
-            (rrRep5 γa 1 0 * rrG (scalePoint hb τ) + rrRep5 γa 1 1 * rrH (scalePoint hb τ)) -
-          (rrRep5 γa 1 0 * rrG (scalePoint ha τ) + rrRep5 γa 1 1 * rrH (scalePoint ha τ)) *
-            (rrRep5 γa 0 0 * rrG (scalePoint hb τ) + rrRep5 γa 0 1 * rrH (scalePoint hb τ)) := by
-          rw [haG, haH, hbG, hbH]
-      _ = (rrRep5 γa 0 0 * rrRep5 γa 1 1 - rrRep5 γa 0 1 * rrRep5 γa 1 0) *
-            (rrG (scalePoint ha τ) * rrH (scalePoint hb τ) -
-              rrH (scalePoint ha τ) * rrG (scalePoint hb τ)) := by ring
-      _ = rrG (scalePoint ha τ) * rrH (scalePoint hb τ) -
-            rrH (scalePoint ha τ) * rrG (scalePoint hb τ) := by rw [hdet, one_mul]
-  have hca : etaSqChar γa ^ (-5 : ℤ) * etaSqChar γa ^ 5 = 1 := by
-    rw [← zpow_natCast, ← zpow_add₀ (etaSqChar_ne_zero γa)]; simp
-  have hcb : etaSqChar γb ^ (-5 : ℤ) * etaSqChar γb ^ 5 = 1 := by
-    rw [← zpow_natCast, ← zpow_add₀ (etaSqChar_ne_zero γb)]; simp
-  calc rrV a b ha hb (γ.1 • τ)
-      = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γa ^ 5) *
-          (etaSqChar γb ^ (-5 : ℤ) * etaSqChar γb ^ 5) * rrV a b ha hb (γ.1 • τ) := by
-        rw [hca, hcb]; ring
-    _ = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γb ^ (-5 : ℤ)) *
-          (etaSqChar γa ^ 5 * etaSqChar γb ^ 5 * rrV a b ha hb (γ.1 • τ)) := by ring
-    _ = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γb ^ (-5 : ℤ)) * rrV a b ha hb τ := by rw [hprod]
+  dsimp only [rrV]
+  calc etaSqChar γa ^ 5 * etaSqChar γb ^ 5 *
+        (rrG (scalePoint ha (γ.1 • τ)) * rrH (scalePoint hb (γ.1 • τ)) -
+          rrH (scalePoint ha (γ.1 • τ)) * rrG (scalePoint hb (γ.1 • τ)))
+      = (etaSqChar γa ^ 5 * rrG (scalePoint ha (γ.1 • τ))) * (etaSqChar γb ^ 5 * rrH (scalePoint hb (γ.1 • τ))) -
+        (etaSqChar γa ^ 5 * rrH (scalePoint ha (γ.1 • τ))) * (etaSqChar γb ^ 5 * rrG (scalePoint hb (γ.1 • τ))) := by ring
+    _ = (rrRep5 γa 0 0 * rrRep5 γa 1 1 - rrRep5 γa 0 1 * rrRep5 γa 1 0) *
+          (rrG (scalePoint ha τ) * rrH (scalePoint hb τ) - rrH (scalePoint ha τ) * rrG (scalePoint hb τ)) := by
+        rw [haG, haH, hbG, hbH]; ring
+    _ = _ := by rw [hdet, one_mul]
 
 /-- Exact `Γ₀(N)` weight-0 transformation law for `rrU a b` when `b ≡ -a (mod 5)` and
 `N/b ≡ -(N/a) (mod 5)`: `rrU a b (γ • τ) = (etaSqChar γ_a)^(-5) * (etaSqChar γ_b)^(-5) * rrU a b τ`. -/
@@ -232,22 +202,17 @@ theorem rrU_slash_gamma0 {N a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     rrU a b ha hb ∣[(0 : ℤ)] γ.1 =
       (etaSqChar (gamma0Conj γ haN) ^ (-5 : ℤ) * etaSqChar (gamma0Conj γ hbN) ^ (-5 : ℤ)) •
         rrU a b ha hb := by
-  ext τ
-  rw [SL_slash_apply, neg_zero, zpow_zero, mul_one, Pi.smul_apply, smul_eq_mul]
-  let γa := gamma0Conj γ haN
-  let γb := gamma0Conj γ hbN
-  have hrep : rrRep5 γb = (rrRep5 γa).map (starRingEnd ℂ) := by
-    apply rrRep5_eq_conj_of_zmod5_neg
-    · rfl
-    · simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab1, neg_mul]
-    · simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab2, neg_mul]
-    · rfl
+  refine rr_slash_from_prod fun τ ↦ ?_
+  let γa := gamma0Conj γ haN; let γb := gamma0Conj γ hbN
+  have hrep : rrRep5 γb = (rrRep5 γa).map (starRingEnd ℂ) :=
+    rrRep5_eq_conj_of_zmod5_neg rfl
+      (by simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab1, neg_mul])
+      (by simp only [γa, γb, gamma0Conj, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+        Matrix.cons_val_one, Int.cast_mul, Int.cast_natCast, hab2, neg_mul]) rfl
   obtain ⟨haG, haH⟩ := rrGH_slash_SL2Z γa (scalePoint ha τ)
   obtain ⟨hbG, hbH⟩ := rrGH_slash_SL2Z γb (scalePoint hb τ)
-  rw [gamma0Conj_smul_scalePoint] at haG haH hbG hbH
-  rw [hrep] at hbG hbH
+  rw [gamma0Conj_smul_scalePoint] at haG haH hbG hbH; rw [hrep] at hbG hbH
   have hU := rrRep5_unitary γa
   have h00 : rrRep5 γa 0 0 * ((rrRep5 γa).map (starRingEnd ℂ)) 0 0 +
       rrRep5 γa 1 0 * ((rrRep5 γa).map (starRingEnd ℂ)) 1 0 = 1 := by
@@ -261,176 +226,100 @@ theorem rrU_slash_gamma0 {N a b : ℕ} (ha : 0 < a) (hb : 0 < b)
   have h11 : rrRep5 γa 0 1 * ((rrRep5 γa).map (starRingEnd ℂ)) 0 1 +
       rrRep5 γa 1 1 * ((rrRep5 γa).map (starRingEnd ℂ)) 1 1 = 1 := by
     simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hU 1) 1
-  have hprod : etaSqChar γa ^ 5 * etaSqChar γb ^ 5 * rrU a b ha hb (γ.1 • τ) = rrU a b ha hb τ := by
-    dsimp only [rrU]
-    calc etaSqChar γa ^ 5 * etaSqChar γb ^ 5 *
-          (rrG (scalePoint ha (γ.1 • τ)) * rrG (scalePoint hb (γ.1 • τ)) +
-            rrH (scalePoint ha (γ.1 • τ)) * rrH (scalePoint hb (γ.1 • τ)))
-        = (etaSqChar γa ^ 5 * rrG (scalePoint ha (γ.1 • τ))) *
-            (etaSqChar γb ^ 5 * rrG (scalePoint hb (γ.1 • τ))) +
-          (etaSqChar γa ^ 5 * rrH (scalePoint ha (γ.1 • τ))) *
-            (etaSqChar γb ^ 5 * rrH (scalePoint hb (γ.1 • τ))) := by ring
-      _ = (rrRep5 γa 0 0 * rrG (scalePoint ha τ) + rrRep5 γa 0 1 * rrH (scalePoint ha τ)) *
-            (((rrRep5 γa).map (starRingEnd ℂ)) 0 0 * rrG (scalePoint hb τ) +
-              ((rrRep5 γa).map (starRingEnd ℂ)) 0 1 * rrH (scalePoint hb τ)) +
-          (rrRep5 γa 1 0 * rrG (scalePoint ha τ) + rrRep5 γa 1 1 * rrH (scalePoint ha τ)) *
-            (((rrRep5 γa).map (starRingEnd ℂ)) 1 0 * rrG (scalePoint hb τ) +
-              ((rrRep5 γa).map (starRingEnd ℂ)) 1 1 * rrH (scalePoint hb τ)) := by
-          rw [haG, haH, hbG, hbH]
-      _ = (rrRep5 γa 0 0 * ((rrRep5 γa).map (starRingEnd ℂ)) 0 0 +
-            rrRep5 γa 1 0 * ((rrRep5 γa).map (starRingEnd ℂ)) 1 0) *
-            (rrG (scalePoint ha τ) * rrG (scalePoint hb τ)) +
-          (rrRep5 γa 0 0 * ((rrRep5 γa).map (starRingEnd ℂ)) 0 1 +
-            rrRep5 γa 1 0 * ((rrRep5 γa).map (starRingEnd ℂ)) 1 1) *
-            (rrG (scalePoint ha τ) * rrH (scalePoint hb τ)) +
-          (rrRep5 γa 0 1 * ((rrRep5 γa).map (starRingEnd ℂ)) 0 0 +
-            rrRep5 γa 1 1 * ((rrRep5 γa).map (starRingEnd ℂ)) 1 0) *
-            (rrH (scalePoint ha τ) * rrG (scalePoint hb τ)) +
-          (rrRep5 γa 0 1 * ((rrRep5 γa).map (starRingEnd ℂ)) 0 1 +
-            rrRep5 γa 1 1 * ((rrRep5 γa).map (starRingEnd ℂ)) 1 1) *
-            (rrH (scalePoint ha τ) * rrH (scalePoint hb τ)) := by ring
-      _ = rrG (scalePoint ha τ) * rrG (scalePoint hb τ) +
-            rrH (scalePoint ha τ) * rrH (scalePoint hb τ) := by
-          rw [h00, h01, h10, h11]; ring
-  have hca : etaSqChar γa ^ (-5 : ℤ) * etaSqChar γa ^ 5 = 1 := by
-    rw [← zpow_natCast, ← zpow_add₀ (etaSqChar_ne_zero γa)]; simp
-  have hcb : etaSqChar γb ^ (-5 : ℤ) * etaSqChar γb ^ 5 = 1 := by
-    rw [← zpow_natCast, ← zpow_add₀ (etaSqChar_ne_zero γb)]; simp
-  calc rrU a b ha hb (γ.1 • τ)
-      = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γa ^ 5) *
-          (etaSqChar γb ^ (-5 : ℤ) * etaSqChar γb ^ 5) * rrU a b ha hb (γ.1 • τ) := by
-        rw [hca, hcb]; ring
-    _ = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γb ^ (-5 : ℤ)) *
-          (etaSqChar γa ^ 5 * etaSqChar γb ^ 5 * rrU a b ha hb (γ.1 • τ)) := by ring
-    _ = (etaSqChar γa ^ (-5 : ℤ) * etaSqChar γb ^ (-5 : ℤ)) * rrU a b ha hb τ := by rw [hprod]
+  dsimp only [rrU]
+  calc etaSqChar γa ^ 5 * etaSqChar γb ^ 5 *
+        (rrG (scalePoint ha (γ.1 • τ)) * rrG (scalePoint hb (γ.1 • τ)) +
+          rrH (scalePoint ha (γ.1 • τ)) * rrH (scalePoint hb (γ.1 • τ)))
+      = (etaSqChar γa ^ 5 * rrG (scalePoint ha (γ.1 • τ))) * (etaSqChar γb ^ 5 * rrG (scalePoint hb (γ.1 • τ))) +
+        (etaSqChar γa ^ 5 * rrH (scalePoint ha (γ.1 • τ))) * (etaSqChar γb ^ 5 * rrH (scalePoint hb (γ.1 • τ))) := by ring
+    _ = _ := by
+        rw [haG, haH, hbG, hbH]
+        linear_combination (rrG (scalePoint ha τ) * rrG (scalePoint hb τ)) * h00 +
+          (rrG (scalePoint ha τ) * rrH (scalePoint hb τ)) * h01 +
+          (rrH (scalePoint ha τ) * rrG (scalePoint hb τ)) * h10 +
+          (rrH (scalePoint ha τ) * rrH (scalePoint hb τ)) * h11
 
 /-! ### Section 3: Exact Cusp Asymptotics for `rrG`, `rrH`, `rrU`, `rrV`, and Even `η`-Quotients -/
 
 private lemma norm_rrTheta_le (c : ℤ) (hc : c = 1 ∨ c = 3) :
     ∀ᶠ τ : ℍ in atImInfty, ‖rrTheta c τ‖ ≤ 3 * Real.exp (-(Real.pi * τ.im / 20)) := by
-  have hev : ∀ᶠ τ : ℍ in atImInfty, (1 : ℝ) ≤ τ.im :=
-    Filter.tendsto_comap.eventually (Filter.eventually_ge_atTop (1 : ℝ))
-  filter_upwards [hev] with τ hτ
-  have hsum_j : Summable (fun n : ℤ ↦
-      Complex.exp ((c : ℂ) ^ 2 * ↑Real.pi * Complex.I * (τ : ℂ) / 20) *
-        jacobiTheta₂_term n ((c : ℂ) * (τ : ℂ) / 2 + 1 / 2) (5 * (τ : ℂ))) := by
-    have him5 : 0 < (5 * (τ : ℂ)).im := by
-      have : (5 * (τ : ℂ)).im = 5 * τ.im := by simp [UpperHalfPlane.coe_im]
-      rw [this]; linarith [τ.im_pos]
-    exact ((summable_jacobiTheta₂_term_iff _ _).mpr him5).mul_left _
+  filter_upwards [Filter.tendsto_comap.eventually (Filter.eventually_ge_atTop (1 : ℝ))] with τ hτ
   have hterm_norm : ∀ n : ℤ,
-      ‖Complex.exp ((c : ℂ) ^ 2 * ↑Real.pi * Complex.I * (τ : ℂ) / 20) *
-        jacobiTheta₂_term n ((c : ℂ) * (τ : ℂ) / 2 + 1 / 2) (5 * (τ : ℂ))‖ =
-      Real.exp (-(Real.pi * τ.im * ((10 * n + c : ℤ) : ℝ) ^ 2 / 20)) := by
-    intro n
-    rw [jacobiTheta₂_term, ← Complex.exp_add]
-    have harg : (c : ℂ) ^ 2 * ↑Real.pi * Complex.I * (τ : ℂ) / 20 +
-        (2 * ↑Real.pi * Complex.I * (n : ℂ) * ((c : ℂ) * (τ : ℂ) / 2 + 1 / 2) +
-          ↑Real.pi * Complex.I * (n : ℂ) ^ 2 * (5 * (τ : ℂ))) =
-        (n : ℂ) * ↑Real.pi * Complex.I +
-          ↑Real.pi * Complex.I * (τ : ℂ) * ((10 * n + c : ℤ) : ℂ) ^ 2 / 20 := by
-      push_cast; ring
-    rw [harg, Complex.exp_add, norm_mul,
-      show (n : ℂ) * ↑Real.pi * Complex.I = ↑((n : ℝ) * Real.pi) * Complex.I by push_cast; ring,
-      Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_exp]
+      ‖(-1 : ℂ) ^ n * Complex.exp (↑Real.pi * Complex.I * (τ : ℂ) * ((10 * n + c : ℤ) : ℂ) ^ 2 / 20)‖ =
+      Real.exp (-(Real.pi * τ.im * ((10 * n + c : ℤ) : ℝ) ^ 2 / 20)) := fun n ↦ by
+    rw [norm_mul, norm_zpow, norm_neg, norm_one, _root_.one_zpow, one_mul, Complex.norm_exp]
     congr 1
     rw [show ↑Real.pi * Complex.I * (τ : ℂ) * ((10 * n + c : ℤ) : ℂ) ^ 2 / 20 =
-        ((Real.pi * ((10 * n + c : ℤ) : ℝ) ^ 2 / 20 : ℝ) : ℂ) * (Complex.I * (τ : ℂ)) by
-          push_cast; ring,
-      Complex.re_ofReal_mul]
-    have hIt : (Complex.I * (τ : ℂ)).re = -τ.im := by simp [Complex.I_re, Complex.I_im]
-    rw [hIt]; ring
+        ((Real.pi * ((10 * n + c : ℤ) : ℝ) ^ 2 / 20 : ℝ) : ℂ) * (Complex.I * (τ : ℂ)) by push_cast; ring,
+      Complex.re_ofReal_mul, show (Complex.I * (τ : ℂ)).re = -τ.im by simp]
+    ring
   have hbound_n : ∀ n : ℤ,
       Real.exp (-(Real.pi * τ.im * ((10 * n + c : ℤ) : ℝ) ^ 2 / 20)) ≤
-      Real.exp (-(Real.pi * τ.im / 20)) * (Real.exp (-Real.pi)) ^ n.natAbs := by
-    intro n
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
-    apply Real.exp_le_exp.mpr
+      Real.exp (-(Real.pi * τ.im / 20)) * (Real.exp (-Real.pi)) ^ n.natAbs := fun n ↦ by
+    rw [← Real.exp_nat_mul, ← Real.exp_add]; apply Real.exp_le_exp.mpr
     have hsq : (1 : ℝ) + 20 * (n.natAbs : ℝ) ≤ ((10 * n + c : ℤ) : ℝ) ^ 2 := by
       have hint : (1 : ℤ) + 20 * |n| ≤ (10 * n + c) ^ 2 := by
         rcases hc with rfl | rfl <;>
         · by_cases hn : 0 ≤ n
-          · rw [abs_of_nonneg hn]
-            rcases eq_or_lt_of_le hn with rfl | hpos <;> nlinarith
+          · rw [abs_of_nonneg hn]; rcases eq_or_lt_of_le hn with rfl | hpos <;> nlinarith
           · rw [abs_of_neg (not_le.mp hn)]; nlinarith
       have hcast : ((1 + 20 * |n| : ℤ) : ℝ) ≤ (((10 * n + c) ^ 2 : ℤ) : ℝ) := by exact_mod_cast hint
       simpa [Int.cast_abs] using hcast
-    have hpi : 0 < Real.pi := Real.pi_pos
+    have hpos : 0 ≤ Real.pi * τ.im / 20 := by positivity
     have h1 : Real.pi * τ.im * (1 + 20 * (n.natAbs : ℝ)) / 20 ≤
-        Real.pi * τ.im * ((10 * n + c : ℤ) : ℝ) ^ 2 / 20 := by
-      have hpos : 0 ≤ Real.pi * τ.im / 20 := by positivity
-      nlinarith
-    have h2 : (n.natAbs : ℝ) * Real.pi ≤ (n.natAbs : ℝ) * (Real.pi * τ.im) := by
-      have hn0 : (0 : ℝ) ≤ (n.natAbs : ℝ) := Nat.cast_nonneg _
-      have hpt : Real.pi ≤ Real.pi * τ.im := by nlinarith
-      exact mul_le_mul_of_nonneg_left hpt hn0
+        Real.pi * τ.im * ((10 * n + c : ℤ) : ℝ) ^ 2 / 20 := by nlinarith
+    have h2 : (n.natAbs : ℝ) * Real.pi ≤ (n.natAbs : ℝ) * (Real.pi * τ.im) :=
+      mul_le_mul_of_nonneg_left (by nlinarith [Real.pi_pos]) (Nat.cast_nonneg _)
     linarith
   have hr_le : Real.exp (-Real.pi) ≤ 1 / 3 := by
     rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos _) (by norm_num)]
-    have h1 : Real.pi + 1 ≤ Real.exp Real.pi := by linarith [Real.add_one_le_exp Real.pi]
-    have h2 : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
-    linarith
-  have hr_nonneg : 0 ≤ Real.exp (-Real.pi) := (Real.exp_pos _).le
-  have hr_lt1 : Real.exp (-Real.pi) < 1 := by linarith
+    linarith [Real.add_one_le_exp Real.pi, Real.two_le_pi]
   have hsum_nat : HasSum (fun m : ℕ ↦ (Real.exp (-Real.pi)) ^ m) (1 - Real.exp (-Real.pi))⁻¹ :=
-    hasSum_geometric_of_lt_one hr_nonneg hr_lt1
-  have hsum_int : Summable (fun n : ℤ ↦ (Real.exp (-Real.pi)) ^ n.natAbs) := by
-    rw [summable_int_iff_summable_nat_and_neg]
-    refine ⟨by simpa using hsum_nat.summable, ?_⟩
-    simpa [Int.natAbs_neg] using hsum_nat.summable
+    hasSum_geometric_of_lt_one (Real.exp_pos _).le (by linarith)
+  have hsum_int : Summable (fun n : ℤ ↦ (Real.exp (-Real.pi)) ^ n.natAbs) :=
+    summable_int_iff_summable_nat_and_neg.mpr
+      ⟨by simpa using hsum_nat.summable, by simpa [Int.natAbs_neg] using hsum_nat.summable⟩
   have htsum_int_le : (∑' n : ℤ, (Real.exp (-Real.pi)) ^ n.natAbs) ≤ 3 := by
-    have hsplit : (∑' n : ℤ, (Real.exp (-Real.pi)) ^ n.natAbs) =
-        (∑' m : ℕ, (Real.exp (-Real.pi)) ^ m) + (∑' m : ℕ, (Real.exp (-Real.pi)) ^ (m + 1)) := by
-      have habs : ∀ n : ℕ, (-((n : ℤ) + 1)).natAbs = n + 1 := fun n ↦ by omega
-      have h1 := tsum_of_nat_of_neg_add_one (f := fun n : ℤ ↦ (Real.exp (-Real.pi)) ^ n.natAbs)
-        (by simpa using hsum_nat.summable)
-        (((summable_nat_add_iff 1).mpr hsum_nat.summable).congr fun n ↦
-          congrArg (fun k ↦ (Real.exp (-Real.pi)) ^ k) (habs n).symm)
-      rw [h1]
-      exact congrArg₂ (· + ·) (tsum_congr fun m ↦ by simp)
-        (tsum_congr fun m ↦ congrArg (fun k ↦ (Real.exp (-Real.pi)) ^ k) (habs m))
-    have h2 : (∑' m : ℕ, (Real.exp (-Real.pi)) ^ (m + 1)) =
+    have habs : ∀ n : ℕ, (-((n : ℤ) + 1)).natAbs = n + 1 := fun n ↦ by omega
+    have h1 := tsum_of_nat_of_neg_add_one (f := fun n : ℤ ↦ (Real.exp (-Real.pi)) ^ n.natAbs)
+      (by simpa using hsum_nat.summable)
+      (((summable_nat_add_iff 1).mpr hsum_nat.summable).congr fun n ↦ by rw [habs])
+    have h2 : (∑' m : ℕ, (Real.exp (-Real.pi)) ^ (-((m : ℤ) + 1)).natAbs) =
         Real.exp (-Real.pi) * (1 - Real.exp (-Real.pi))⁻¹ := by
-      simp_rw [pow_succ']
-      rw [tsum_mul_left, hsum_nat.tsum_eq]
-    rw [hsplit, hsum_nat.tsum_eq, h2]
-    have hpos : 0 < 1 - Real.exp (-Real.pi) := by linarith
-    rw [show (1 - Real.exp (-Real.pi))⁻¹ + Real.exp (-Real.pi) * (1 - Real.exp (-Real.pi))⁻¹ =
-        (1 + Real.exp (-Real.pi)) / (1 - Real.exp (-Real.pi)) by ring, div_le_iff₀ hpos]
+      simp_rw [habs, pow_succ']; rw [tsum_mul_left, hsum_nat.tsum_eq]
+    rw [h1, show (∑' m : ℕ, (Real.exp (-Real.pi)) ^ (m : ℤ).natAbs) = (1 - Real.exp (-Real.pi))⁻¹ by
+        simpa using hsum_nat.tsum_eq, h2,
+      show (1 - Real.exp (-Real.pi))⁻¹ + Real.exp (-Real.pi) * (1 - Real.exp (-Real.pi))⁻¹ =
+        (1 + Real.exp (-Real.pi)) / (1 - Real.exp (-Real.pi)) by ring, div_le_iff₀ (by linarith)]
     linarith
-  rw [rrTheta, jacobiTheta₂, ← tsum_mul_left]
-  calc ‖∑' n : ℤ, Complex.exp ((c : ℂ) ^ 2 * ↑Real.pi * Complex.I * (τ : ℂ) / 20) *
-          jacobiTheta₂_term n ((c : ℂ) * (τ : ℂ) / 2 + 1 / 2) (5 * (τ : ℂ))‖
-      ≤ ∑' n : ℤ, ‖Complex.exp ((c : ℂ) ^ 2 * ↑Real.pi * Complex.I * (τ : ℂ) / 20) *
-          jacobiTheta₂_term n ((c : ℂ) * (τ : ℂ) / 2 + 1 / 2) (5 * (τ : ℂ))‖ :=
-        norm_tsum_le_tsum_norm hsum_j.norm
-    _ ≤ ∑' n : ℤ, Real.exp (-(Real.pi * τ.im / 20)) * (Real.exp (-Real.pi)) ^ n.natAbs := by
-        refine Summable.tsum_le_tsum (fun n ↦ by rw [hterm_norm]; exact hbound_n n)
-          hsum_j.norm (hsum_int.mul_left _)
-    _ = Real.exp (-(Real.pi * τ.im / 20)) * ∑' n : ℤ, (Real.exp (-Real.pi)) ^ n.natAbs :=
-        tsum_mul_left
-    _ ≤ 3 * Real.exp (-(Real.pi * τ.im / 20)) := by
-        have hexp : 0 < Real.exp (-(Real.pi * τ.im / 20)) := Real.exp_pos _
-        nlinarith
+  have hsum_norm : Summable (fun n : ℤ ↦ ‖(-1 : ℂ) ^ n *
+      Complex.exp (↑Real.pi * Complex.I * (τ : ℂ) * ((10 * n + c : ℤ) : ℂ) ^ 2 / 20)‖) :=
+    (hsum_int.mul_left _).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun n ↦ by rw [hterm_norm]; exact hbound_n n
+  rw [rrTheta_eq_tsum]
+  calc ‖∑' n : ℤ, (-1 : ℂ) ^ n * Complex.exp (↑Real.pi * Complex.I * (τ : ℂ) * ((10 * n + c : ℤ) : ℂ) ^ 2 / 20)‖
+      ≤ ∑' n : ℤ, ‖(-1 : ℂ) ^ n * Complex.exp (↑Real.pi * Complex.I * (τ : ℂ) * ((10 * n + c : ℤ) : ℂ) ^ 2 / 20)‖ :=
+        norm_tsum_le_tsum_norm hsum_norm
+    _ ≤ ∑' n : ℤ, Real.exp (-(Real.pi * τ.im / 20)) * (Real.exp (-Real.pi)) ^ n.natAbs :=
+        Summable.tsum_le_tsum (fun n ↦ by rw [hterm_norm]; exact hbound_n n) hsum_norm (hsum_int.mul_left _)
+    _ = Real.exp (-(Real.pi * τ.im / 20)) * ∑' n : ℤ, (Real.exp (-Real.pi)) ^ n.natAbs := tsum_mul_left
+    _ ≤ 3 * Real.exp (-(Real.pi * τ.im / 20)) := by nlinarith [Real.exp_pos (-(Real.pi * τ.im / 20))]
 
 private lemma tendsto_eta_tprod_atImInfty :
     Tendsto (fun τ : ℍ ↦ ∏' n : ℕ, (1 - ModularForm.eta_q n (τ : ℂ))) atImInfty (𝓝 1) := by
-  have hcont : ContinuousOn (fun q : ℂ ↦ ∏' n : ℕ, (1 - q ^ (n + 1))) (Metric.ball 0 1) :=
-    ModularForm.differentiableOn_tprod_one_sub_pow.continuousOn
   have h1 : Tendsto (fun q : ℂ ↦ ∏' n : ℕ, (1 - q ^ (n + 1))) (𝓝 0) (𝓝 1) := by
-    simpa [tprod_one] using (hcont.continuousAt (Metric.ball_mem_nhds 0 one_pos)).tendsto
-  have h2 := h1.comp (UpperHalfPlane.qParam_tendsto_atImInfty one_pos)
-  refine h2.congr fun τ ↦ ?_
-  exact tprod_congr fun n ↦ by simp [ModularForm.eta_q]
+    simpa [tprod_one] using
+      (ModularForm.differentiableOn_tprod_one_sub_pow.continuousOn.continuousAt
+        (Metric.ball_mem_nhds 0 one_pos)).tendsto
+  exact (h1.comp (UpperHalfPlane.qParam_tendsto_atImInfty one_pos)).congr fun τ ↦
+    tprod_congr fun n ↦ by simp [ModularForm.eta_q]
 
 private lemma norm_qParam24 (τ : ℍ) :
     ‖Function.Periodic.qParam 24 (τ : ℂ)‖ = Real.exp (-(Real.pi * τ.im / 12)) := by
-  rw [Function.Periodic.qParam, Complex.norm_exp]
-  congr 1
-  rw [show 2 * ↑Real.pi * Complex.I * (τ : ℂ) / ((24 : ℝ) : ℂ) =
-      ↑(Real.pi / 12) * (Complex.I * (τ : ℂ)) by push_cast; ring, Complex.re_ofReal_mul]
-  have hIt : (Complex.I * (τ : ℂ)).re = -τ.im := by simp [Complex.I_re, Complex.I_im]
-  rw [hIt]; ring
+  rw [Function.Periodic.qParam, Complex.norm_exp,
+    show 2 * ↑Real.pi * Complex.I * (τ : ℂ) / ((24 : ℝ) : ℂ) =
+      ↑(Real.pi / 12) * (Complex.I * (τ : ℂ)) by push_cast; ring,
+    Complex.re_ofReal_mul, show (Complex.I * (τ : ℂ)).re = -τ.im by simp]
+  congr 1; ring
 
 private lemma isTheta_eta_atImInfty :
     (fun τ : ℍ ↦ ModularForm.eta (τ : ℂ)) =Θ[atImInfty]
@@ -438,74 +327,54 @@ private lemma isTheta_eta_atImInfty :
   have h1 : ∀ᶠ τ : ℍ in atImInfty,
       (1 / 2 : ℝ) ≤ ‖∏' n : ℕ, (1 - ModularForm.eta_q n (τ : ℂ))‖ ∧
       ‖∏' n : ℕ, (1 - ModularForm.eta_q n (τ : ℂ))‖ ≤ 3 / 2 := by
-    have ht := tendsto_eta_tprod_atImInfty.norm
-    rw [norm_one] at ht
+    have ht := tendsto_eta_tprod_atImInfty.norm; rw [norm_one] at ht
     exact ht.eventually (Icc_mem_nhds (by norm_num) (by norm_num))
   constructor
-  · rw [Asymptotics.isBigO_iff]
-    refine ⟨3 / 2, ?_⟩
+  · refine Asymptotics.isBigO_iff.mpr ⟨3 / 2, ?_⟩
     filter_upwards [h1] with τ hτ
     rw [ModularForm.eta, norm_mul, norm_qParam24, Real.norm_of_nonneg (Real.exp_pos _).le]
-    have hexp : 0 < Real.exp (-(Real.pi * τ.im / 12)) := Real.exp_pos _
-    nlinarith [hτ.2]
-  · rw [Asymptotics.isBigO_iff]
-    refine ⟨2, ?_⟩
+    nlinarith [Real.exp_pos (-(Real.pi * τ.im / 12)), hτ.2]
+  · refine Asymptotics.isBigO_iff.mpr ⟨2, ?_⟩
     filter_upwards [h1] with τ hτ
     rw [ModularForm.eta, norm_mul, norm_qParam24, Real.norm_of_nonneg (Real.exp_pos _).le]
-    have hexp : 0 < Real.exp (-(Real.pi * τ.im / 12)) := Real.exp_pos _
-    nlinarith [hτ.1]
+    nlinarith [Real.exp_pos (-(Real.pi * τ.im / 12)), hτ.1]
+
+private lemma isBigO_rrTheta_div_eta (c : ℤ) (hc : c = 1 ∨ c = 3) :
+    (fun τ : ℍ ↦ rrTheta c τ / ModularForm.eta (τ : ℂ)) =O[atImInfty]
+      fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / 30) := by
+  have hnum : rrTheta c =O[atImInfty] fun τ : ℍ ↦ Real.exp (-(Real.pi * τ.im / 20)) := by
+    refine Asymptotics.isBigO_iff.mpr ⟨3, ?_⟩
+    filter_upwards [norm_rrTheta_le c hc] with τ hτ
+    simpa [Real.norm_of_nonneg (Real.exp_pos _).le] using hτ
+  refine (hnum.mul isTheta_eta_atImInfty.inv.1).congr'
+    (.of_forall fun τ ↦ by simp [div_eq_mul_inv])
+    (.of_forall fun τ ↦ by dsimp only; rw [← Real.exp_neg, ← Real.exp_add]; congr 1; ring)
 
 theorem isBigO_rrG_atImInfty :
-    rrG =O[atImInfty] fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / 30) := by
-  have hnum : rrTheta 1 =O[atImInfty] fun τ : ℍ ↦ Real.exp (-(Real.pi * τ.im / 20)) := by
-    rw [Asymptotics.isBigO_iff]
-    refine ⟨3, ?_⟩
-    filter_upwards [norm_rrTheta_le 1 (Or.inl rfl)] with τ hτ
-    simpa [Real.norm_of_nonneg (Real.exp_pos _).le] using hτ
-  have hdiv := hnum.mul isTheta_eta_atImInfty.inv.1
-  refine hdiv.congr' (.of_forall fun τ ↦ by simp [rrG, div_eq_mul_inv]) (.of_forall fun τ ↦ ?_)
-  dsimp only
-  rw [← Real.exp_neg, ← Real.exp_add]
-  congr 1; ring
+    rrG =O[atImInfty] fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / 30) :=
+  isBigO_rrTheta_div_eta 1 (Or.inl rfl)
 
 theorem isBigO_rrH_atImInfty :
-    rrH =O[atImInfty] fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / 30) := by
-  have hnum : rrTheta 3 =O[atImInfty] fun τ : ℍ ↦ Real.exp (-(Real.pi * τ.im / 20)) := by
-    rw [Asymptotics.isBigO_iff]
-    refine ⟨3, ?_⟩
-    filter_upwards [norm_rrTheta_le 3 (Or.inr rfl)] with τ hτ
-    simpa [Real.norm_of_nonneg (Real.exp_pos _).le] using hτ
-  have hdiv := hnum.mul isTheta_eta_atImInfty.inv.1
-  refine hdiv.congr' (.of_forall fun τ ↦ by simp [rrH, div_eq_mul_inv]) (.of_forall fun τ ↦ ?_)
-  dsimp only
-  rw [← Real.exp_neg, ← Real.exp_add]
-  congr 1; ring
+    rrH =O[atImInfty] fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / 30) :=
+  isBigO_rrTheta_div_eta 3 (Or.inr rfl)
 
 private lemma im_upperTriangular_smul (U : GL (Fin 2) ℝ)
     (h10 : U 1 0 = 0) (h00 : 0 < U 0 0) (h11 : 0 < U 1 1) (τ : ℍ) :
     (U • τ).im = (U 0 0 / U 1 1) * τ.im := by
-  have hdet : 0 < (U.det : ℝ) := by
-    change 0 < U.1.det
-    rw [Matrix.det_fin_two, h10, mul_zero, sub_zero]
-    exact mul_pos h00 h11
-  rw [UpperHalfPlane.im_smul_eq_div_normSq, UpperHalfPlane.denom, h10]
-  simp only [Complex.ofReal_zero, zero_mul, zero_add, Complex.normSq_ofReal]
   have hdet_eq : (U.det : ℝ) = U 0 0 * U 1 1 := by
-    change U.1.det = U 0 0 * U 1 1
-    rw [Matrix.det_fin_two, h10, mul_zero, sub_zero]
-  rw [hdet_eq, abs_of_pos (mul_pos h00 h11)]
+    change U.1.det = _; rw [Matrix.det_fin_two, h10, mul_zero, sub_zero]
+  rw [UpperHalfPlane.im_smul_eq_div_normSq, UpperHalfPlane.denom, h10, hdet_eq,
+    abs_of_pos (mul_pos h00 h11)]
+  simp only [Complex.ofReal_zero, zero_mul, zero_add, Complex.normSq_ofReal]
   field_simp [h11.ne']
 
 private lemma tendsto_upperTriangular_atImInfty (U : GL (Fin 2) ℝ)
     (h10 : U 1 0 = 0) (h00 : 0 < U 0 0) (h11 : 0 < U 1 1) :
     Tendsto (fun τ : ℍ ↦ U • τ) atImInfty atImInfty := by
   rw [atImInfty, Filter.tendsto_comap_iff]
-  have hratio : 0 < U 0 0 / U 1 1 := div_pos h00 h11
-  have hmul : Tendsto (fun x : ℝ ↦ (U 0 0 / U 1 1) * x) atTop atTop :=
-    Filter.Tendsto.const_mul_atTop hratio tendsto_id
-  have hcomp := hmul.comp (Filter.tendsto_comap (f := UpperHalfPlane.im))
-  refine hcomp.congr fun τ ↦ ?_
-  exact (im_upperTriangular_smul U h10 h00 h11 τ).symm
+  exact ((Filter.Tendsto.const_mul_atTop (div_pos h00 h11) tendsto_id).comp
+    (Filter.tendsto_comap (f := UpperHalfPlane.im))).congr fun τ ↦
+      (im_upperTriangular_smul U h10 h00 h11 τ).symm
 
 private lemma scale_gamma_decomp_smul {δ : ℕ} [NeZero δ] (hδpos : 0 < δ) (γ : SL(2, ℤ))
     {σ : SL(2, ℤ)} {U : GL (Fin 2) ℝ}
@@ -515,87 +384,53 @@ private lemma scale_gamma_decomp_smul {δ : ℕ} [NeZero δ] (hδpos : 0 < δ) (
     ext; simp [scaleMatGL_smul]; exact Or.inl rfl
   rw [h1, ← mul_smul, hdecomp, mul_smul]; rfl
 
-theorem isBigO_rrG_scale_slash {δ : ℕ} [NeZero δ] (hδpos : 0 < δ) (γ : SL(2, ℤ)) :
-    (fun τ : ℍ ↦ rrG (scalePoint hδpos (γ • τ))) =O[atImInfty]
+private lemma isBigO_rrGH_scale_slash {δ : ℕ} [NeZero δ] (hδpos : 0 < δ) (γ : SL(2, ℤ)) :
+    ((fun τ : ℍ ↦ rrG (scalePoint hδpos (γ • τ))) =O[atImInfty]
       fun τ : ℍ ↦ Real.exp ((Real.pi / 30) * τ.im *
-        ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ))) := by
+        ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ)))) ∧
+    ((fun τ : ℍ ↦ rrH (scalePoint hδpos (γ • τ))) =O[atImInfty]
+      fun τ : ℍ ↦ Real.exp ((Real.pi / 30) * τ.im *
+        ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ)))) := by
   obtain ⟨σ, U, hU10, hU00, hU11, hdecomp⟩ := exists_SL2_upperTriangular_decomp δ γ
   have hg_pos : (0 : ℝ) < (Nat.gcd δ (γ 1 0).natAbs : ℝ) :=
     Nat.cast_pos.mpr (Nat.gcd_pos_of_pos_left _ hδpos)
   have hδ'_pos : (0 : ℝ) < ((δ / Nat.gcd δ (γ 1 0).natAbs : ℕ) : ℝ) := by
-    have hmul : Nat.gcd δ (γ 1 0).natAbs * (δ / Nat.gcd δ (γ 1 0).natAbs) = δ :=
-      Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
-    have hne : δ / Nat.gcd δ (γ 1 0).natAbs ≠ 0 := by
-      intro h0; rw [h0, mul_zero] at hmul; exact hδpos.ne' hmul.symm
-    exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero hne)
-  have htU : Tendsto (fun τ : ℍ ↦ U • τ) atImInfty atImInfty :=
-    tendsto_upperTriangular_atImInfty U hU10 (hU00 ▸ hg_pos) (hU11 ▸ hδ'_pos)
+    have hmul := Nat.mul_div_cancel' (Nat.gcd_dvd_left δ (γ 1 0).natAbs)
+    exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero fun h0 ↦ by rw [h0, mul_zero] at hmul; exact hδpos.ne' hmul.symm)
+  have htU := tendsto_upperTriangular_atImInfty U hU10 (hU00 ▸ hg_pos) (hU11 ▸ hδ'_pos)
   have hG := isBigO_rrG_atImInfty.comp_tendsto htU
   have hH := isBigO_rrH_atImInfty.comp_tendsto htU
-  have hcomb : (fun τ : ℍ ↦ etaSqChar σ ^ (-5 : ℤ) *
-        (rrRep5 σ 0 0 * rrG (U • τ) + rrRep5 σ 0 1 * rrH (U • τ))) =O[atImInfty]
-      fun τ : ℍ ↦ Real.exp (Real.pi * (U • τ).im / 30) :=
-    ((hG.const_mul_left _).add (hH.const_mul_left _)).const_mul_left _
-  have heq : ∀ τ : ℍ, rrG (scalePoint hδpos (γ • τ)) =
-      etaSqChar σ ^ (-5 : ℤ) * (rrRep5 σ 0 0 * rrG (U • τ) + rrRep5 σ 0 1 * rrH (U • τ)) := by
-    intro τ
-    rw [scale_gamma_decomp_smul hδpos γ hdecomp τ]
-    have hσ := (rrGH_slash_SL2Z σ (U • τ)).1
-    have hc : etaSqChar σ ^ (-5 : ℤ) * etaSqChar σ ^ 5 = 1 := by
-      rw [← zpow_natCast, ← zpow_add₀ (etaSqChar_ne_zero σ)]; simp
-    rw [← hσ, ← mul_assoc, hc, one_mul]
   have him_eq : ∀ τ : ℍ, Real.pi * (U • τ).im / 30 =
-      (Real.pi / 30) * τ.im * ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ)) := by
-    intro τ
+      (Real.pi / 30) * τ.im * ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ)) := fun τ ↦ by
     rw [im_upperTriangular_smul U hU10 (hU00 ▸ hg_pos) (hU11 ▸ hδ'_pos), hU00, hU11]
     have hmul : (Nat.gcd δ (γ 1 0).natAbs : ℝ) * ((δ / Nat.gcd δ (γ 1 0).natAbs : ℕ) : ℝ) =
         (δ : ℝ) := by exact_mod_cast Nat.mul_div_cancel' (Nat.gcd_dvd_left δ (γ 1 0).natAbs)
-    have hδ_ne : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hδpos.ne'
-    field_simp [hδ'_pos.ne', hδ_ne]
-    nlinarith [hmul]
-  exact hcomb.congr' (.of_forall fun τ ↦ (heq τ).symm)
-    (.of_forall fun τ ↦ by dsimp only; rw [him_eq])
+    field_simp [hδ'_pos.ne', Nat.cast_ne_zero.mpr hδpos.ne']; nlinarith [hmul]
+  constructor
+  · refine (((hG.const_mul_left (rrRep5 σ 0 0)).add (hH.const_mul_left (rrRep5 σ 0 1))).const_mul_left
+      (etaSqChar σ ^ (-5 : ℤ))).congr' (.of_forall fun τ ↦ ?_)
+      (.of_forall fun τ ↦ by dsimp only [Function.comp_apply]; rw [him_eq])
+    dsimp only [Function.comp_apply]
+    rw [scale_gamma_decomp_smul hδpos γ hdecomp τ, ← (rrGH_slash_SL2Z σ (U • τ)).1,
+      ← mul_assoc, etaSqChar_neg5_mul_pow5, one_mul]
+  · refine (((hG.const_mul_left (rrRep5 σ 1 0)).add (hH.const_mul_left (rrRep5 σ 1 1))).const_mul_left
+      (etaSqChar σ ^ (-5 : ℤ))).congr' (.of_forall fun τ ↦ ?_)
+      (.of_forall fun τ ↦ by dsimp only [Function.comp_apply]; rw [him_eq])
+    dsimp only [Function.comp_apply]
+    rw [scale_gamma_decomp_smul hδpos γ hdecomp τ, ← (rrGH_slash_SL2Z σ (U • τ)).2,
+      ← mul_assoc, etaSqChar_neg5_mul_pow5, one_mul]
+
+theorem isBigO_rrG_scale_slash {δ : ℕ} [NeZero δ] (hδpos : 0 < δ) (γ : SL(2, ℤ)) :
+    (fun τ : ℍ ↦ rrG (scalePoint hδpos (γ • τ))) =O[atImInfty]
+      fun τ : ℍ ↦ Real.exp ((Real.pi / 30) * τ.im *
+        ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ))) :=
+  (isBigO_rrGH_scale_slash hδpos γ).1
 
 theorem isBigO_rrH_scale_slash {δ : ℕ} [NeZero δ] (hδpos : 0 < δ) (γ : SL(2, ℤ)) :
     (fun τ : ℍ ↦ rrH (scalePoint hδpos (γ • τ))) =O[atImInfty]
       fun τ : ℍ ↦ Real.exp ((Real.pi / 30) * τ.im *
-        ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ))) := by
-  obtain ⟨σ, U, hU10, hU00, hU11, hdecomp⟩ := exists_SL2_upperTriangular_decomp δ γ
-  have hg_pos : (0 : ℝ) < (Nat.gcd δ (γ 1 0).natAbs : ℝ) :=
-    Nat.cast_pos.mpr (Nat.gcd_pos_of_pos_left _ hδpos)
-  have hδ'_pos : (0 : ℝ) < ((δ / Nat.gcd δ (γ 1 0).natAbs : ℕ) : ℝ) := by
-    have hmul : Nat.gcd δ (γ 1 0).natAbs * (δ / Nat.gcd δ (γ 1 0).natAbs) = δ :=
-      Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
-    have hne : δ / Nat.gcd δ (γ 1 0).natAbs ≠ 0 := by
-      intro h0; rw [h0, mul_zero] at hmul; exact hδpos.ne' hmul.symm
-    exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero hne)
-  have htU : Tendsto (fun τ : ℍ ↦ U • τ) atImInfty atImInfty :=
-    tendsto_upperTriangular_atImInfty U hU10 (hU00 ▸ hg_pos) (hU11 ▸ hδ'_pos)
-  have hG := isBigO_rrG_atImInfty.comp_tendsto htU
-  have hH := isBigO_rrH_atImInfty.comp_tendsto htU
-  have hcomb : (fun τ : ℍ ↦ etaSqChar σ ^ (-5 : ℤ) *
-        (rrRep5 σ 1 0 * rrG (U • τ) + rrRep5 σ 1 1 * rrH (U • τ))) =O[atImInfty]
-      fun τ : ℍ ↦ Real.exp (Real.pi * (U • τ).im / 30) :=
-    ((hG.const_mul_left _).add (hH.const_mul_left _)).const_mul_left _
-  have heq : ∀ τ : ℍ, rrH (scalePoint hδpos (γ • τ)) =
-      etaSqChar σ ^ (-5 : ℤ) * (rrRep5 σ 1 0 * rrG (U • τ) + rrRep5 σ 1 1 * rrH (U • τ)) := by
-    intro τ
-    rw [scale_gamma_decomp_smul hδpos γ hdecomp τ]
-    have hσ := (rrGH_slash_SL2Z σ (U • τ)).2
-    have hc : etaSqChar σ ^ (-5 : ℤ) * etaSqChar σ ^ 5 = 1 := by
-      rw [← zpow_natCast, ← zpow_add₀ (etaSqChar_ne_zero σ)]; simp
-    rw [← hσ, ← mul_assoc, hc, one_mul]
-  have him_eq : ∀ τ : ℍ, Real.pi * (U • τ).im / 30 =
-      (Real.pi / 30) * τ.im * ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ)) := by
-    intro τ
-    rw [im_upperTriangular_smul U hU10 (hU00 ▸ hg_pos) (hU11 ▸ hδ'_pos), hU00, hU11]
-    have hmul : (Nat.gcd δ (γ 1 0).natAbs : ℝ) * ((δ / Nat.gcd δ (γ 1 0).natAbs : ℕ) : ℝ) =
-        (δ : ℝ) := by exact_mod_cast Nat.mul_div_cancel' (Nat.gcd_dvd_left δ (γ 1 0).natAbs)
-    have hδ_ne : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hδpos.ne'
-    field_simp [hδ'_pos.ne', hδ_ne]
-    nlinarith [hmul]
-  exact hcomb.congr' (.of_forall fun τ ↦ (heq τ).symm)
-    (.of_forall fun τ ↦ by dsimp only; rw [him_eq])
+        ((Nat.gcd δ (γ 1 0).natAbs : ℝ) ^ 2 / (δ : ℝ))) :=
+  (isBigO_rrGH_scale_slash hδpos γ).2
 
 theorem isBigO_rrU_slash {a b : ℕ} [NeZero a] [NeZero b] (ha : 0 < a) (hb : 0 < b) (γ : SL(2, ℤ)) :
     (rrU a b ha hb ∣[(0 : ℤ)] γ) =O[atImInfty]
@@ -785,6 +620,52 @@ private lemma isBigO_pow_exp {f : ℍ → ℂ} {g : ℍ → ℝ}
   have hp := h.pow p
   exact hp.congr' (.of_forall fun _ ↦ rfl) (.of_forall fun τ ↦ by dsimp only; rw [← Real.exp_nat_mul])
 
+private lemma isBoundedAtImInfty_rr_eta_slash {N a b : ℕ} [NeZero N] (ha : 0 < a) (hb : 0 < b)
+    (haN : a ∣ N) (hbN : b ∣ N) (p : ℕ) (m : ℕ → ℤ) {k : ℤ}
+    (hk : ∑ δ ∈ N.divisors, m δ = k)
+    (hcusp : ∀ c ∈ N.divisors,
+      2 * (p : ℤ) * (((Nat.gcd a c) ^ 2 * (N / a) + (Nat.gcd b c) ^ 2 * (N / b) : ℕ) : ℤ) ≤
+        5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c)
+    (γ : SL(2, ℤ)) {f : ℍ → ℂ}
+    (hf : (f ∣[(0 : ℤ)] γ) =O[atImInfty]
+      fun τ : ℍ ↦ Real.exp ((Real.pi / 30) * τ.im *
+        ((Nat.gcd a (γ 1 0).natAbs : ℝ) ^ 2 / (a : ℝ) +
+          (Nat.gcd b (γ 1 0).natAbs : ℝ) ^ 2 / (b : ℝ)))) :
+    IsBoundedAtImInfty (((fun τ ↦ f τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) := by
+  let c0 : ℕ := Nat.gcd N (γ 1 0).natAbs
+  have hc0_mem : c0 ∈ N.divisors := Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_left _ _, NeZero.ne N⟩
+  have hga : Nat.gcd a (γ 1 0).natAbs = Nat.gcd a c0 := by
+    dsimp only [c0]; rw [← Nat.gcd_assoc, Nat.gcd_eq_left haN]
+  have hgb : Nat.gcd b (γ 1 0).natAbs = Nat.gcd b c0 := by
+    dsimp only [c0]; rw [← Nat.gcd_assoc, Nat.gcd_eq_left hbN]
+  have hcomb : (((fun z ↦ f z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) =O[atImInfty]
+      fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / (60 * (N : ℝ)) *
+        ((2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
+          5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0 : ℤ) : ℝ)) := by
+    refine ((isBigO_pow_exp hf p).mul (isTheta_even_etaQuotient_slash m hk γ).1).congr'
+      (.of_forall fun τ ↦ by simp [SL_slash_apply, mul_assoc]) (.of_forall fun τ ↦ ?_)
+    dsimp only; rw [← Real.exp_add, hga, hgb]; congr 1
+    have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
+    have hda : (a : ℝ) * ((N / a : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast Nat.mul_div_cancel' haN
+    have hdb : (b : ℝ) * ((N / b : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast Nat.mul_div_cancel' hbN
+    have ha_div : ((Nat.gcd a c0 : ℝ) ^ 2) / (a : ℝ) = ((Nat.gcd a c0 : ℝ) ^ 2 * ((N / a : ℕ) : ℝ)) / (N : ℝ) := by
+      rw [← hda]; field_simp [Nat.cast_ne_zero.mpr ha.ne', hN_ne]
+    have hb_div : ((Nat.gcd b c0 : ℝ) ^ 2) / (b : ℝ) = ((Nat.gcd b c0 : ℝ) ^ 2 * ((N / b : ℕ) : ℝ)) / (N : ℝ) := by
+      rw [← hdb]; field_simp [Nat.cast_ne_zero.mpr hb.ne', hN_ne]
+    rw [ha_div, hb_div, show Nat.gcd N (γ 1 0).natAbs = c0 from rfl]
+    simp only [Int.cast_sub, Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast,
+      Nat.cast_add, Nat.cast_mul, Nat.cast_pow]
+    field_simp [hN_ne]; ring
+  refine hcomb.trans (.of_bound 1 (.of_forall fun τ ↦ ?_))
+  rw [Pi.one_apply, Real.norm_of_nonneg (Real.exp_pos _).le, norm_one, one_mul, Real.exp_le_one_iff]
+  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
+  have hle : ((2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
+      5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0 : ℤ) : ℝ) ≤ 0 := by
+    exact_mod_cast (by have := hcusp c0 hc0_mem; omega :
+      2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
+        5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0 ≤ 0)
+  exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hle
+
 /-- Sharp Ligozat-type cusp boundedness for `(rrU a b)^p * etaQuotient N (2 * m)` at every cusp
 of `SL(2, ℤ)`. -/
 theorem isBoundedAtImInfty_rrU_eta_slash {N a b : ℕ} [NeZero N] (ha : 0 < a) (hb : 0 < b)
@@ -794,59 +675,9 @@ theorem isBoundedAtImInfty_rrU_eta_slash {N a b : ℕ} [NeZero N] (ha : 0 < a) (
       2 * (p : ℤ) * (((Nat.gcd a c) ^ 2 * (N / a) + (Nat.gcd b c) ^ 2 * (N / b) : ℕ) : ℤ) ≤
         5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c)
     (γ : SL(2, ℤ)) :
-    IsBoundedAtImInfty (((fun τ ↦ rrU a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) := by
-  have : NeZero a := ⟨ha.ne'⟩
-  have : NeZero b := ⟨hb.ne'⟩
-  let c0 : ℕ := Nat.gcd N (γ 1 0).natAbs
-  have hc0_mem : c0 ∈ N.divisors := Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_left _ _, NeZero.ne N⟩
-  have hga : Nat.gcd a (γ 1 0).natAbs = Nat.gcd a c0 := by
-    dsimp only [c0]; rw [← Nat.gcd_assoc, Nat.gcd_eq_left haN]
-  have hgb : Nat.gcd b (γ 1 0).natAbs = Nat.gcd b c0 := by
-    dsimp only [c0]; rw [← Nat.gcd_assoc, Nat.gcd_eq_left hbN]
-  have hU_p := isBigO_pow_exp (isBigO_rrU_slash ha hb γ) p
-  have hη := (isTheta_even_etaQuotient_slash m hk γ).1
-  have hmul := hU_p.mul hη
-  have hslash_split : ∀ τ : ℍ,
-      (((fun z ↦ rrU a b ha hb z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) τ =
-        ((rrU a b ha hb ∣[(0 : ℤ)] γ) τ) ^ p * (etaQuotient N (fun δ ↦ 2 * m δ) ∣[k] γ) τ := by
-    intro τ
-    simp [SL_slash_apply, mul_assoc]
-  have hcomb : (((fun z ↦ rrU a b ha hb z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) =O[atImInfty]
-      fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / (60 * (N : ℝ)) *
-        ((2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
-          5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0 : ℤ) : ℝ)) := by
-    refine hmul.congr' (.of_forall fun τ ↦ (hslash_split τ).symm) (.of_forall fun τ ↦ ?_)
-    dsimp only
-    rw [← Real.exp_add, hga, hgb]
-    congr 1
-    have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-    have ha_ne : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr ha.ne'
-    have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
-    have hda : (a : ℝ) * ((N / a : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast Nat.mul_div_cancel' haN
-    have hdb : (b : ℝ) * ((N / b : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast Nat.mul_div_cancel' hbN
-    have ha_div : ((Nat.gcd a c0 : ℝ) ^ 2) / (a : ℝ) =
-        ((Nat.gcd a c0 : ℝ) ^ 2 * ((N / a : ℕ) : ℝ)) / (N : ℝ) := by
-      rw [← hda]; field_simp [ha_ne, hN_ne]
-    have hb_div : ((Nat.gcd b c0 : ℝ) ^ 2) / (b : ℝ) =
-        ((Nat.gcd b c0 : ℝ) ^ 2 * ((N / b : ℕ) : ℝ)) / (N : ℝ) := by
-      rw [← hdb]; field_simp [hb_ne, hN_ne]
-    rw [ha_div, hb_div, show Nat.gcd N (γ 1 0).natAbs = c0 from rfl]
-    simp only [Int.cast_sub, Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast,
-      Nat.cast_add, Nat.cast_mul, Nat.cast_pow]
-    field_simp [hN_ne]
-    ring
-  rw [IsBoundedAtImInfty, Filter.BoundedAtFilter]
-  refine hcomb.trans (.of_bound 1 (.of_forall fun τ ↦ ?_))
-  rw [Pi.one_apply, Real.norm_of_nonneg (Real.exp_pos _).le, norm_one, one_mul, Real.exp_le_one_iff]
-  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
-  have hpre : 0 < Real.pi * τ.im / (60 * (N : ℝ)) := by positivity
-  have hle : ((2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
-      5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0 : ℤ) : ℝ) ≤ 0 := by
-    have h1 := hcusp c0 hc0_mem
-    have h2 : (2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
-        5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0) ≤ 0 := by omega
-    exact_mod_cast h2
-  exact mul_nonpos_of_nonneg_of_nonpos hpre.le hle
+    IsBoundedAtImInfty (((fun τ ↦ rrU a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) :=
+  have : NeZero a := ⟨ha.ne'⟩; have : NeZero b := ⟨hb.ne'⟩
+  isBoundedAtImInfty_rr_eta_slash ha hb haN hbN p m hk hcusp γ (isBigO_rrU_slash ha hb γ)
 
 /-- Sharp Ligozat-type cusp boundedness for `(rrV a b)^p * etaQuotient N (2 * m)` at every cusp
 of `SL(2, ℤ)`. -/
@@ -857,58 +688,8 @@ theorem isBoundedAtImInfty_rrV_eta_slash {N a b : ℕ} [NeZero N] (ha : 0 < a) (
       2 * (p : ℤ) * (((Nat.gcd a c) ^ 2 * (N / a) + (Nat.gcd b c) ^ 2 * (N / b) : ℕ) : ℤ) ≤
         5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c)
     (γ : SL(2, ℤ)) :
-    IsBoundedAtImInfty (((fun τ ↦ rrV a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) := by
-  have : NeZero a := ⟨ha.ne'⟩
-  have : NeZero b := ⟨hb.ne'⟩
-  let c0 : ℕ := Nat.gcd N (γ 1 0).natAbs
-  have hc0_mem : c0 ∈ N.divisors := Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_left _ _, NeZero.ne N⟩
-  have hga : Nat.gcd a (γ 1 0).natAbs = Nat.gcd a c0 := by
-    dsimp only [c0]; rw [← Nat.gcd_assoc, Nat.gcd_eq_left haN]
-  have hgb : Nat.gcd b (γ 1 0).natAbs = Nat.gcd b c0 := by
-    dsimp only [c0]; rw [← Nat.gcd_assoc, Nat.gcd_eq_left hbN]
-  have hV_p := isBigO_pow_exp (isBigO_rrV_slash ha hb γ) p
-  have hη := (isTheta_even_etaQuotient_slash m hk γ).1
-  have hmul := hV_p.mul hη
-  have hslash_split : ∀ τ : ℍ,
-      (((fun z ↦ rrV a b ha hb z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) τ =
-        ((rrV a b ha hb ∣[(0 : ℤ)] γ) τ) ^ p * (etaQuotient N (fun δ ↦ 2 * m δ) ∣[k] γ) τ := by
-    intro τ
-    simp [SL_slash_apply, mul_assoc]
-  have hcomb : (((fun z ↦ rrV a b ha hb z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) =O[atImInfty]
-      fun τ : ℍ ↦ Real.exp (Real.pi * τ.im / (60 * (N : ℝ)) *
-        ((2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
-          5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0 : ℤ) : ℝ)) := by
-    refine hmul.congr' (.of_forall fun τ ↦ (hslash_split τ).symm) (.of_forall fun τ ↦ ?_)
-    dsimp only
-    rw [← Real.exp_add, hga, hgb]
-    congr 1
-    have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-    have ha_ne : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr ha.ne'
-    have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
-    have hda : (a : ℝ) * ((N / a : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast Nat.mul_div_cancel' haN
-    have hdb : (b : ℝ) * ((N / b : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast Nat.mul_div_cancel' hbN
-    have ha_div : ((Nat.gcd a c0 : ℝ) ^ 2) / (a : ℝ) =
-        ((Nat.gcd a c0 : ℝ) ^ 2 * ((N / a : ℕ) : ℝ)) / (N : ℝ) := by
-      rw [← hda]; field_simp [ha_ne, hN_ne]
-    have hb_div : ((Nat.gcd b c0 : ℝ) ^ 2) / (b : ℝ) =
-        ((Nat.gcd b c0 : ℝ) ^ 2 * ((N / b : ℕ) : ℝ)) / (N : ℝ) := by
-      rw [← hdb]; field_simp [hb_ne, hN_ne]
-    rw [ha_div, hb_div, show Nat.gcd N (γ 1 0).natAbs = c0 from rfl]
-    simp only [Int.cast_sub, Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast,
-      Nat.cast_add, Nat.cast_mul, Nat.cast_pow]
-    field_simp [hN_ne]
-    ring
-  rw [IsBoundedAtImInfty, Filter.BoundedAtFilter]
-  refine hcomb.trans (.of_bound 1 (.of_forall fun τ ↦ ?_))
-  rw [Pi.one_apply, Real.norm_of_nonneg (Real.exp_pos _).le, norm_one, one_mul, Real.exp_le_one_iff]
-  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
-  have hpre : 0 < Real.pi * τ.im / (60 * (N : ℝ)) := by positivity
-  have hle : ((2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
-      5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0 : ℤ) : ℝ) ≤ 0 := by
-    have h1 := hcusp c0 hc0_mem
-    have h2 : (2 * (p : ℤ) * (((Nat.gcd a c0) ^ 2 * (N / a) + (Nat.gcd b c0) ^ 2 * (N / b) : ℕ) : ℤ) -
-        5 * etaCuspVal24N N (fun δ ↦ 2 * m δ) c0) ≤ 0 := by omega
-    exact_mod_cast h2
-  exact mul_nonpos_of_nonneg_of_nonpos hpre.le hle
+    IsBoundedAtImInfty (((fun τ ↦ rrV a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ) :=
+  have : NeZero a := ⟨ha.ne'⟩; have : NeZero b := ⟨hb.ne'⟩
+  isBoundedAtImInfty_rr_eta_slash ha hb haN hbN p m hk hcusp γ (isBigO_rrV_slash ha hb γ)
 
 end LostNotebook.FortyIdentities.SturmP236

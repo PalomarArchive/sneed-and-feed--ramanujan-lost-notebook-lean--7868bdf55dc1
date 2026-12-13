@@ -124,34 +124,15 @@ def P8Expr.validProf8 (k : ℕ) (e : P8Expr) : Bool :=
   | some (some p) => p.isValidB k
   | none => false
 
-private lemma Prof8.le_refl (p : Prof8) : p.le p :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, Int.le_refl _, Int.le_refl _, Int.le_refl _, Int.le_refl _,
-   Int.le_refl _, Int.le_refl _, Int.le_refl _, Int.le_refl _⟩
+private lemma Prof8.le_refl (p : Prof8) : p.le p := by simp [Prof8.le]
 
-private lemma Prof8.le_trans {p q r : Prof8} (h1 : p.le q) (h2 : q.le r) : p.le r :=
-  ⟨h1.1.trans h2.1, h1.2.1.trans h2.2.1, h1.2.2.1.trans h2.2.2.1,
-   h1.2.2.2.1.trans h2.2.2.2.1, h1.2.2.2.2.1.trans h2.2.2.2.2.1, h1.2.2.2.2.2.1.trans h2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.2 h2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+private lemma Prof8.le_trans {p q r : Prof8} (h1 : p.le q) (h2 : q.le r) : p.le r := by
+  unfold Prof8.le at *; omega
 
-private lemma Prof8.join_le {p q r : Prof8} (h : Prof8.join p q = some r) :
-    r.le p ∧ r.le q := by
-  unfold Prof8.join at h
-  split at h
-  · rename_i hc
-    simp only [Bool.and_eq_true, beq_iff_eq] at hc
-    injection h with hr; subst hr
-    rcases hc with ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩
-    refine ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, min_le_left _ _, min_le_left _ _, min_le_left _ _,
-      min_le_left _ _, min_le_left _ _, min_le_left _ _, min_le_left _ _, min_le_left _ _⟩,
-      ⟨h1, h2, h3, h4, h5, h6, min_le_right _ _, min_le_right _ _, min_le_right _ _,
-      min_le_right _ _, min_le_right _ _, min_le_right _ _, min_le_right _ _, min_le_right _ _⟩⟩
+private lemma Prof8.join_le {p q r : Prof8} (h : Prof8.join p q = some r) : r.le p ∧ r.le q := by
+  unfold Prof8.join at h; split at h
+  · rename_i hc; simp only [Bool.and_eq_true, beq_iff_eq] at hc; injection h with hr; subst hr
+    simp only [Prof8.le, hc, min_le_left, min_le_right, and_self]
   · cases h
 
 private lemma Term8.toProf8_mul (a b : Term8) :
@@ -160,50 +141,19 @@ private lemma Term8.toProf8_mul (a b : Term8) :
   rcases a with ⟨ca, ⟨a1, a2, a3, a5, a6, a10, a15, a30⟩, sa⟩
   rcases b with ⟨cb, ⟨b1, b2, b3, b5, b6, b10, b15, b30⟩, sb⟩
   simp only [Term8.toProf8, Prof8.mul, E8.add, Nat.cast_add]
-  congr 1
-  · ring
-  · ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
+  congr 1 <;> (try rw [← Int.add_emod]; congr 1) <;> ring
 
 private lemma Prof8.mul_le {p1 q1 p2 q2 : Prof8} (h1 : p1.le q1) (h2 : p2.le q2) :
     (Prof8.mul p1 p2).le (Prof8.mul q1 q2) := by
-  refine ⟨by simp [Prof8.mul, h1.1, h2.1], by simp [Prof8.mul, h1.2.1, h2.2.1],
-    by simp [Prof8.mul, h1.2.2.1, h2.2.2.1], by simp [Prof8.mul, h1.2.2.2.1, h2.2.2.2.1],
-    by simp [Prof8.mul, h1.2.2.2.2.1, h2.2.2.2.2.1], by simp [Prof8.mul, h1.2.2.2.2.2.1, h2.2.2.2.2.2.1],
-    Int.add_le_add h1.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.2 h2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+  unfold Prof8.le Prof8.mul at *
+  rcases h1 with ⟨e1, e2, e3, e4, e5, e6, _⟩; rcases h2 with ⟨f1, f2, f3, f4, f5, f6, _⟩
+  simp only [e1, e2, e3, e4, e5, e6, f1, f2, f3, f4, f5, f6, true_and]; omega
 
 private lemma Term8.validB_of_prof8 (k : ℕ) (p : Prof8) (t : Term8)
     (hp : p.isValidB k = true) (hle : p.le t.toProf8) : t.validB k = true := by
-  unfold Prof8.isValidB at hp
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hp
-  rcases hp with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hw, hs1⟩, hs2⟩, hc2⟩, hc3⟩, hc5⟩, ho1⟩, ho2⟩, ho3⟩, ho5⟩, ho6⟩, ho10⟩, ho15⟩, ho30⟩
-  unfold Term8.validB E8.cuspsNonneg
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
-  rcases hle with ⟨hw', hs1', hs2', hc2', hc3', hc5', ho1', ho2', ho3', ho5', ho6', ho10', ho15', ho30'⟩
-  dsimp only [Term8.toProf8] at hw' hs1' hs2' hc2' hc3' hc5' ho1' ho2' ho3' ho5' ho6' ho10' ho15' ho30'
-  exact ⟨⟨⟨⟨⟨⟨Int.sub_eq_zero.mp (hs1'.symm.trans hs1), hs2'.symm.trans hs2⟩, hw'.symm.trans hw⟩,
-    hc2'.symm.trans hc2⟩, hc3'.symm.trans hc3⟩, hc5'.symm.trans hc5⟩,
-    ⟨⟨⟨⟨⟨⟨⟨Int.le_trans ho1 ho1', Int.le_trans ho2 ho2'⟩, Int.le_trans ho3 ho3'⟩,
-      Int.le_trans ho5 ho5'⟩, Int.le_trans ho6 ho6'⟩, Int.le_trans ho10 ho10'⟩,
-      Int.le_trans ho15 ho15'⟩, Int.le_trans ho30 ho30'⟩⟩
+  simp only [Prof8.isValidB, Term8.validB, E8.cuspsNonneg, Prof8.le, Term8.toProf8,
+    Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hp hle ⊢
+  omega
 
 private def SatOpt8 (o : Option (Option Prof8)) (l : Poly8) : Prop :=
   match o with
@@ -214,107 +164,67 @@ private def SatOpt8 (o : Option (Option Prof8)) (l : Poly8) : Prop :=
 private lemma satOpt8_join {o1 o2 : Option (Option Prof8)} {l1 l2 : Poly8}
     (h1 : SatOpt8 o1 l1) (h2 : SatOpt8 o2 l2) (hne : joinOpt8 o1 o2 ≠ none) :
     SatOpt8 (joinOpt8 o1 o2) (p8Add l1 l2) := by
-  cases o1 with
-  | none => exact False.elim h1
-  | some x1 =>
-    cases o2 with
-    | none => exact False.elim h2
-    | some x2 =>
-      cases x1 with
-      | none =>
-        subst h1; simpa [joinOpt8, p8Add] using h2
-      | some p1 =>
-        cases x2 with
-        | none =>
-          subst h2; simpa [joinOpt8, p8Add] using h1
-        | some p2 =>
-          simp only [joinOpt8] at hne ⊢
-          cases hj : Prof8.join p1 p2 with
-          | none => simp [hj] at hne
-          | some r =>
-            simp only [Option.map_some, SatOpt8]
-            have ⟨hr1, hr2⟩ := Prof8.join_le hj
-            intro t ht
-            rcases List.mem_append.mp ht with ht1 | ht2
-            · exact Prof8.le_trans hr1 (h1 t ht1)
-            · exact Prof8.le_trans hr2 (h2 t ht2)
+  rcases o1 with _ | _ | p1; · exact h1.elim
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h1; simpa [joinOpt8, p8Add] using h2
+    · subst h1; simpa [joinOpt8, p8Add] using h2
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h2; simpa [joinOpt8, p8Add] using h1
+    · simp only [joinOpt8] at hne ⊢
+      cases hj : Prof8.join p1 p2 with
+      | none => simp [hj] at hne
+      | some r =>
+        have ⟨hr1, hr2⟩ := Prof8.join_le hj
+        intro t ht; rcases List.mem_append.mp ht with ht1 | ht2
+        · exact Prof8.le_trans hr1 (h1 t ht1)
+        · exact Prof8.le_trans hr2 (h2 t ht2)
 
-private lemma satOpt8_poly8Prof (l : Poly8) (hne : poly8Prof l ≠ none) :
-    SatOpt8 (poly8Prof l) l := by
+private lemma satOpt8_poly8Prof (l : Poly8) (hne : poly8Prof l ≠ none) : SatOpt8 (poly8Prof l) l := by
   induction l with
   | nil => rfl
   | cons t ts ih =>
-    have hts : poly8Prof ts ≠ none := by
-      intro hc; simp [poly8Prof, hc, joinOpt8] at hne
-    have h1 : SatOpt8 (some (some t.toProf8)) [t] := fun u hu ↦ by
-      rw [List.mem_singleton.mp hu]; exact Prof8.le_refl _
+    have hts : poly8Prof ts ≠ none := fun hc ↦ by simp [poly8Prof, hc, joinOpt8] at hne
+    have h1 : SatOpt8 (some (some t.toProf8)) [t] := fun u hu ↦ by rw [List.mem_singleton.mp hu]; exact Prof8.le_refl _
     simpa [poly8Prof, p8Add] using satOpt8_join h1 (ih hts) hne
 
 private lemma satOpt8_mul {o1 o2 : Option (Option Prof8)} {l1 l2 : Poly8}
-    (h1 : SatOpt8 o1 l1) (h2 : SatOpt8 o2 l2) :
-    SatOpt8 (mulOpt8 o1 o2) (p8Mul l1 l2) := by
-  cases o1 with
-  | none => exact False.elim h1
-  | some x1 =>
-    cases o2 with
-    | none => exact False.elim h2
-    | some x2 =>
-      cases x1 with
-      | none => subst h1; simp [mulOpt8, SatOpt8, p8Mul]
-      | some p1 =>
-        cases x2 with
-        | none =>
-          subst h2
-          simp only [mulOpt8, SatOpt8, p8Mul, p8MulTerm, List.map_nil]
-          clear h1
-          induction l1 with
-          | nil => rfl
-          | cons _ _ ih => exact ih
-        | some p2 =>
-          simp only [mulOpt8, SatOpt8]
-          intro t ht
-          unfold p8Mul at ht
-          rw [List.mem_flatMap] at ht
-          obtain ⟨a, ha, hb⟩ := ht
-          unfold p8MulTerm at hb
-          rw [List.mem_map] at hb
-          obtain ⟨b, hb, rfl⟩ := hb
-          rw [Term8.toProf8_mul]
-          exact Prof8.mul_le (h1 a ha) (h2 b hb)
+    (h1 : SatOpt8 o1 l1) (h2 : SatOpt8 o2 l2) : SatOpt8 (mulOpt8 o1 o2) (p8Mul l1 l2) := by
+  rcases o1 with _ | _ | p1; · exact h1.elim
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h1; simp [mulOpt8, SatOpt8, p8Mul]
+    · subst h1; simp [mulOpt8, SatOpt8, p8Mul]
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h2; simp only [mulOpt8, SatOpt8, p8Mul, p8MulTerm, List.map_nil]
+      clear h1; induction l1 with | nil => rfl | cons _ _ ih => exact ih
+    · intro t ht
+      obtain ⟨a, ha, hmem⟩ := List.mem_flatMap.mp ht
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hmem
+      rw [Term8.toProf8_mul]; exact Prof8.mul_le (h1 a ha) (h2 b hb)
 
-private lemma satOpt8_expr (e : P8Expr) (hne : e.prof8 ≠ none) :
-    SatOpt8 e.prof8 e.toPoly8Raw := by
+private lemma satOpt8_expr (e : P8Expr) (hne : e.prof8 ≠ none) : SatOpt8 e.prof8 e.toPoly8Raw := by
   induction e with
   | zero => rfl
   | leaf x => exact satOpt8_poly8Prof x.poly hne
   | raw p => exact satOpt8_poly8Prof p hne
   | add a b iha ihb =>
-    have ha : a.prof8 ≠ none := by intro hc; simp [P8Expr.prof8, hc, joinOpt8] at hne
-    have hb : b.prof8 ≠ none := by intro hc; simp [P8Expr.prof8, hc, joinOpt8] at hne
-    exact satOpt8_join (iha ha) (ihb hb) hne
+    exact satOpt8_join (iha fun hc ↦ by simp [P8Expr.prof8, hc, joinOpt8] at hne)
+      (ihb fun hc ↦ by cases ha : a.prof8 <;> simp [P8Expr.prof8, ha, hc, joinOpt8] at hne) hne
   | scale c a iha =>
     simp only [P8Expr.prof8] at hne ⊢
     have h := iha hne
-    cases hp : a.prof8 with
-    | none => exact absurd hp hne
-    | some x =>
-      rw [hp] at h
-      cases x with
-      | none =>
-        simp only [SatOpt8] at h
-        simp [P8Expr.toPoly8Raw, h, p8Scale, SatOpt8]
-      | some p =>
-        simp only [P8Expr.toPoly8Raw, SatOpt8]
-        intro t ht
-        unfold p8Scale at ht
-        split at ht
-        · cases ht
-        · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
-          exact h u hu
+    rcases hp : a.prof8 with _ | _ | p
+    · exact absurd hp hne
+    · rw [hp] at h; simp only [SatOpt8] at h; simp [P8Expr.toPoly8Raw, h, p8Scale, SatOpt8]
+    · rw [hp] at h; intro t ht; simp only [P8Expr.toPoly8Raw, p8Scale] at ht
+      split at ht; · cases ht
+      · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht; exact h u hu
   | mul a b iha ihb =>
-    have ha : a.prof8 ≠ none := by intro hc; simp [P8Expr.prof8, hc, mulOpt8] at hne
-    have hb : b.prof8 ≠ none := by intro hc; simp [P8Expr.prof8, hc, mulOpt8] at hne
-    exact satOpt8_mul (iha ha) (ihb hb)
+    exact satOpt8_mul (iha fun hc ↦ by simp [P8Expr.prof8, hc, mulOpt8] at hne)
+      (ihb fun hc ↦ by cases ha : a.prof8 <;> simp [P8Expr.prof8, ha, hc, mulOpt8] at hne)
 
 private lemma evalPoly8_toPoly8Raw (e : P8Expr) : evalPoly8 e.toPoly8Raw = e.eval := by
   induction e with
@@ -453,41 +363,15 @@ def P12Expr.validProf12 (k : ℕ) (e : P12Expr) : Bool :=
   | some (some p) => p.isValidB k
   | none => false
 
-private lemma Prof12.le_refl (p : Prof12) : p.le p :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, Int.le_refl _, Int.le_refl _, Int.le_refl _, Int.le_refl _,
-   Int.le_refl _, Int.le_refl _, Int.le_refl _, Int.le_refl _, Int.le_refl _, Int.le_refl _,
-   Int.le_refl _, Int.le_refl _⟩
+private lemma Prof12.le_refl (p : Prof12) : p.le p := by simp [Prof12.le]
 
-private lemma Prof12.le_trans {p q r : Prof12} (h1 : p.le q) (h2 : q.le r) : p.le r :=
-  ⟨h1.1.trans h2.1, h1.2.1.trans h2.2.1, h1.2.2.1.trans h2.2.2.1,
-   h1.2.2.2.1.trans h2.2.2.2.1, h1.2.2.2.2.1.trans h2.2.2.2.2.1, h1.2.2.2.2.2.1.trans h2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-   Int.le_trans h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+private lemma Prof12.le_trans {p q r : Prof12} (h1 : p.le q) (h2 : q.le r) : p.le r := by
+  unfold Prof12.le at *; omega
 
-private lemma Prof12.join_le {p q r : Prof12} (h : Prof12.join p q = some r) :
-    r.le p ∧ r.le q := by
-  unfold Prof12.join at h
-  split at h
-  · rename_i hc
-    simp only [Bool.and_eq_true, beq_iff_eq] at hc
-    injection h with hr; subst hr
-    rcases hc with ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩
-    refine ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, min_le_left _ _, min_le_left _ _, min_le_left _ _,
-      min_le_left _ _, min_le_left _ _, min_le_left _ _, min_le_left _ _, min_le_left _ _,
-      min_le_left _ _, min_le_left _ _, min_le_left _ _, min_le_left _ _⟩,
-      ⟨h1, h2, h3, h4, h5, h6, min_le_right _ _, min_le_right _ _, min_le_right _ _,
-      min_le_right _ _, min_le_right _ _, min_le_right _ _, min_le_right _ _, min_le_right _ _,
-      min_le_right _ _, min_le_right _ _, min_le_right _ _, min_le_right _ _⟩⟩
+private lemma Prof12.join_le {p q r : Prof12} (h : Prof12.join p q = some r) : r.le p ∧ r.le q := by
+  unfold Prof12.join at h; split at h
+  · rename_i hc; simp only [Bool.and_eq_true, beq_iff_eq] at hc; injection h with hr; subst hr
+    simp only [Prof12.le, hc, min_le_left, min_le_right, and_self]
   · cases h
 
 private lemma Term12.toProf12_mul (a b : Term12) :
@@ -496,59 +380,24 @@ private lemma Term12.toProf12_mul (a b : Term12) :
   rcases a with ⟨ca, ⟨a1, a2, a3, a4, a5, a6, a10, a12, a15, a20, a30, a60⟩, sa⟩
   rcases b with ⟨cb, ⟨b1, b2, b3, b4, b5, b6, b10, b12, b15, b20, b30, b60⟩, sb⟩
   simp only [Term12.toProf12, Prof12.mul, E12.add, Nat.cast_add]
-  congr 1
-  · ring
-  · ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · rw [← Int.add_emod]; congr 1; ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
-  · ring
+  congr 1 <;> (try rw [← Int.add_emod]; congr 1) <;> ring
 
 private lemma Prof12.mul_le {p1 q1 p2 q2 : Prof12} (h1 : p1.le q1) (h2 : p2.le q2) :
     (Prof12.mul p1 p2).le (Prof12.mul q1 q2) := by
-  refine ⟨by simp [Prof12.mul, h1.1, h2.1], by simp [Prof12.mul, h1.2.1, h2.2.1],
-    by simp [Prof12.mul, h1.2.2.1, h2.2.2.1], by simp [Prof12.mul, h1.2.2.2.1, h2.2.2.2.1],
-    by simp [Prof12.mul, h1.2.2.2.2.1, h2.2.2.2.2.1], by simp [Prof12.mul, h1.2.2.2.2.2.1, h2.2.2.2.2.2.1],
-    Int.add_le_add h1.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-    Int.add_le_add h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 h2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+  unfold Prof12.le Prof12.mul at *
+  rcases h1 with ⟨e1, e2, e3, e4, e5, e6, _⟩; rcases h2 with ⟨f1, f2, f3, f4, f5, f6, _⟩
+  simp only [e1, e2, e3, e4, e5, e6, f1, f2, f3, f4, f5, f6, true_and]; omega
 
 private lemma Term12.validB_of_prof12 (k : ℕ) (p : Prof12) (t : Term12)
     (hp : p.isValidB k = true) (hle : p.le t.toProf12) : t.validB k = true := by
-  unfold Prof12.isValidB at hp
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hp
-  rcases hp with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hw, hs1⟩, hs2⟩, hc2⟩, hc3⟩, hc5⟩, ho1⟩, ho2⟩, ho3⟩, ho4⟩, ho5⟩, ho6⟩, ho10⟩, ho12⟩, ho15⟩, ho20⟩, ho30⟩, ho60⟩
-  unfold Term12.validB E12.cuspsNonneg
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
-  rcases hle with ⟨hw', hs1', hs2', hc2', hc3', hc5', ho1', ho2', ho3', ho4', ho5', ho6', ho10', ho12', ho15', ho20', ho30', ho60'⟩
-  dsimp only [Term12.toProf12] at hw' hs1' hs2' hc2' hc3' hc5' ho1' ho2' ho3' ho4' ho5' ho6' ho10' ho12' ho15' ho20' ho30' ho60'
-  exact ⟨⟨⟨⟨⟨⟨Int.sub_eq_zero.mp (hs1'.symm.trans hs1), hs2'.symm.trans hs2⟩, hw'.symm.trans hw⟩,
-    hc2'.symm.trans hc2⟩, hc3'.symm.trans hc3⟩, hc5'.symm.trans hc5⟩,
-    ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨Int.le_trans ho1 ho1', Int.le_trans ho2 ho2'⟩, Int.le_trans ho3 ho3'⟩,
-      Int.le_trans ho4 ho4'⟩, Int.le_trans ho5 ho5'⟩, Int.le_trans ho6 ho6'⟩,
-      Int.le_trans ho10 ho10'⟩, Int.le_trans ho12 ho12'⟩, Int.le_trans ho15 ho15'⟩,
-      Int.le_trans ho20 ho20'⟩, Int.le_trans ho30 ho30'⟩, Int.le_trans ho60 ho60'⟩⟩
+  simp only [Prof12.isValidB, Term12.validB, E12.cuspsNonneg, Prof12.le, Term12.toProf12,
+    Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, and_assoc] at hp hle ⊢
+  rcases hle with ⟨ew, es1, es2, ec2, ec3, ec5, h1, h2, h3, h4, h5, h6, h10, h12, h15, h20, h30, h60⟩
+  rcases hp with ⟨qw, qs1, qs2, qc2, qc3, qc5, c1, c2, c3, c4, c5, c6, c10, c12, c15, c20, c30, c60⟩
+  exact ⟨sub_eq_zero.mp (es1.symm.trans qs1), es2.symm.trans qs2, ew.symm.trans qw,
+    ec2.symm.trans qc2, ec3.symm.trans qc3, ec5.symm.trans qc5,
+    le_trans c1 h1, le_trans c2 h2, le_trans c3 h3, le_trans c4 h4, le_trans c5 h5, le_trans c6 h6,
+    le_trans c10 h10, le_trans c12 h12, le_trans c15 h15, le_trans c20 h20, le_trans c30 h30, le_trans c60 h60⟩
 
 private def SatOpt12 (o : Option (Option Prof12)) (l : Poly12) : Prop :=
   match o with
@@ -559,103 +408,66 @@ private def SatOpt12 (o : Option (Option Prof12)) (l : Poly12) : Prop :=
 private lemma satOpt12_join {o1 o2 : Option (Option Prof12)} {l1 l2 : Poly12}
     (h1 : SatOpt12 o1 l1) (h2 : SatOpt12 o2 l2) (hne : joinOpt12 o1 o2 ≠ none) :
     SatOpt12 (joinOpt12 o1 o2) (p12Add l1 l2) := by
-  cases o1 with
-  | none => exact False.elim h1
-  | some x1 =>
-    cases o2 with
-    | none => exact False.elim h2
-    | some x2 =>
-      cases x1 with
-      | none => subst h1; simpa [joinOpt12, p12Add] using h2
-      | some p1 =>
-        cases x2 with
-        | none => subst h2; simpa [joinOpt12, p12Add] using h1
-        | some p2 =>
-          simp only [joinOpt12] at hne ⊢
-          cases hj : Prof12.join p1 p2 with
-          | none => simp [hj] at hne
-          | some r =>
-            simp only [Option.map_some, SatOpt12]
-            have ⟨hr1, hr2⟩ := Prof12.join_le hj
-            intro t ht
-            rcases List.mem_append.mp ht with ht1 | ht2
-            · exact Prof12.le_trans hr1 (h1 t ht1)
-            · exact Prof12.le_trans hr2 (h2 t ht2)
+  rcases o1 with _ | _ | p1; · exact h1.elim
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h1; simpa [joinOpt12, p12Add] using h2
+    · subst h1; simpa [joinOpt12, p12Add] using h2
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h2; simpa [joinOpt12, p12Add] using h1
+    · simp only [joinOpt12] at hne ⊢
+      cases hj : Prof12.join p1 p2 with
+      | none => simp [hj] at hne
+      | some r =>
+        have ⟨hr1, hr2⟩ := Prof12.join_le hj
+        intro t ht; rcases List.mem_append.mp ht with ht1 | ht2
+        · exact Prof12.le_trans hr1 (h1 t ht1)
+        · exact Prof12.le_trans hr2 (h2 t ht2)
 
-private lemma satOpt12_poly12Prof (l : Poly12) (hne : poly12Prof l ≠ none) :
-    SatOpt12 (poly12Prof l) l := by
+private lemma satOpt12_poly12Prof (l : Poly12) (hne : poly12Prof l ≠ none) : SatOpt12 (poly12Prof l) l := by
   induction l with
   | nil => rfl
   | cons t ts ih =>
-    have hts : poly12Prof ts ≠ none := by
-      intro hc; simp [poly12Prof, hc, joinOpt12] at hne
-    have h1 : SatOpt12 (some (some t.toProf12)) [t] := fun u hu ↦ by
-      rw [List.mem_singleton.mp hu]; exact Prof12.le_refl _
+    have hts : poly12Prof ts ≠ none := fun hc ↦ by simp [poly12Prof, hc, joinOpt12] at hne
+    have h1 : SatOpt12 (some (some t.toProf12)) [t] := fun u hu ↦ by rw [List.mem_singleton.mp hu]; exact Prof12.le_refl _
     simpa [poly12Prof, p12Add] using satOpt12_join h1 (ih hts) hne
 
 private lemma satOpt12_mul {o1 o2 : Option (Option Prof12)} {l1 l2 : Poly12}
-    (h1 : SatOpt12 o1 l1) (h2 : SatOpt12 o2 l2) :
-    SatOpt12 (mulOpt12 o1 o2) (p12Mul l1 l2) := by
-  cases o1 with
-  | none => exact False.elim h1
-  | some x1 =>
-    cases o2 with
-    | none => exact False.elim h2
-    | some x2 =>
-      cases x1 with
-      | none => subst h1; simp [mulOpt12, SatOpt12, p12Mul]
-      | some p1 =>
-        cases x2 with
-        | none =>
-          subst h2
-          simp only [mulOpt12, SatOpt12, p12Mul, List.map_nil]
-          clear h1
-          induction l1 with
-          | nil => rfl
-          | cons _ _ ih => exact ih
-        | some p2 =>
-          simp only [mulOpt12, SatOpt12]
-          intro t ht
-          unfold p12Mul at ht
-          rw [List.mem_flatMap] at ht
-          obtain ⟨a, ha, hb⟩ := ht
-          rw [List.mem_map] at hb
-          obtain ⟨b, hb, rfl⟩ := hb
-          rw [Term12.toProf12_mul]
-          exact Prof12.mul_le (h1 a ha) (h2 b hb)
+    (h1 : SatOpt12 o1 l1) (h2 : SatOpt12 o2 l2) : SatOpt12 (mulOpt12 o1 o2) (p12Mul l1 l2) := by
+  rcases o1 with _ | _ | p1; · exact h1.elim
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h1; simp [mulOpt12, SatOpt12, p12Mul]
+    · subst h1; simp [mulOpt12, SatOpt12, p12Mul]
+  · rcases o2 with _ | _ | p2
+    · exact h2.elim
+    · subst h2; simp only [mulOpt12, SatOpt12, p12Mul, List.map_nil]
+      clear h1; induction l1 with | nil => rfl | cons _ _ ih => exact ih
+    · intro t ht
+      obtain ⟨a, ha, hmem⟩ := List.mem_flatMap.mp ht
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hmem
+      rw [Term12.toProf12_mul]; exact Prof12.mul_le (h1 a ha) (h2 b hb)
 
-private lemma satOpt12_expr (e : P12Expr) (hne : e.prof12 ≠ none) :
-    SatOpt12 e.prof12 e.toPoly12Raw := by
+private lemma satOpt12_expr (e : P12Expr) (hne : e.prof12 ≠ none) : SatOpt12 e.prof12 e.toPoly12Raw := by
   induction e with
   | zero => rfl
   | leaf x => exact satOpt12_poly12Prof x.poly hne
   | add a b iha ihb =>
-    have ha : a.prof12 ≠ none := by intro hc; simp [P12Expr.prof12, hc, joinOpt12] at hne
-    have hb : b.prof12 ≠ none := by intro hc; simp [P12Expr.prof12, hc, joinOpt12] at hne
-    exact satOpt12_join (iha ha) (ihb hb) hne
+    exact satOpt12_join (iha fun hc ↦ by simp [P12Expr.prof12, hc, joinOpt12] at hne)
+      (ihb fun hc ↦ by cases ha : a.prof12 <;> simp [P12Expr.prof12, ha, hc, joinOpt12] at hne) hne
   | scale c a iha =>
     simp only [P12Expr.prof12] at hne ⊢
     have h := iha hne
-    cases hp : a.prof12 with
-    | none => exact absurd hp hne
-    | some x =>
-      rw [hp] at h
-      cases x with
-      | none =>
-        simp only [SatOpt12] at h
-        simp [P12Expr.toPoly12Raw, h, p12Scale, SatOpt12]
-      | some p =>
-        simp only [P12Expr.toPoly12Raw, SatOpt12]
-        intro t ht
-        unfold p12Scale at ht
-        split at ht
-        · cases ht
-        · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
-          exact h u hu
+    rcases hp : a.prof12 with _ | _ | p
+    · exact absurd hp hne
+    · rw [hp] at h; simp only [SatOpt12] at h; simp [P12Expr.toPoly12Raw, h, p12Scale, SatOpt12]
+    · rw [hp] at h; intro t ht; simp only [P12Expr.toPoly12Raw, p12Scale] at ht
+      split at ht; · cases ht
+      · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht; exact h u hu
   | mul a b iha ihb =>
-    have ha : a.prof12 ≠ none := by intro hc; simp [P12Expr.prof12, hc, mulOpt12] at hne
-    have hb : b.prof12 ≠ none := by intro hc; simp [P12Expr.prof12, hc, mulOpt12] at hne
-    exact satOpt12_mul (iha ha) (ihb hb)
+    exact satOpt12_mul (iha fun hc ↦ by simp [P12Expr.prof12, hc, mulOpt12] at hne)
+      (ihb fun hc ↦ by cases ha : a.prof12 <;> simp [P12Expr.prof12, ha, hc, mulOpt12] at hne)
 
 private lemma evalPoly12_toPoly12Raw (e : P12Expr) : evalPoly12 e.toPoly12Raw = e.eval := by
   induction e with

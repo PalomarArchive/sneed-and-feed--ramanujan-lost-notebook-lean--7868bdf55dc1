@@ -1,7 +1,7 @@
 {
-  "timestamp_utc": "2026-12-13T08:22:33Z",
+  "timestamp_utc": "2026-12-13T16:02:03Z",
   "repo_root": "C:\\Users\\x\\Documents\\antigravity\\ramanujan-lost-notebook-lean",
-  "git_head": "84c0ba5",
+  "git_head": "6ec506e",
   "strict": true,
   "overall_passed": true,
   "checks": {
@@ -1065,7 +1065,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/HighLevels.lean",
-          "line": 348,
+          "line": 335,
           "catalog_id": "LN_p236_id22",
           "associated_decl": "LN_p236_id22",
           "found_in_catalog": true,
@@ -1076,7 +1076,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/HighLevels.lean",
-          "line": 793,
+          "line": 577,
           "catalog_id": "LN_p236_id17",
           "associated_decl": "LN_p236_id17",
           "found_in_catalog": true,
@@ -1087,7 +1087,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/HighLevels.lean",
-          "line": 1266,
+          "line": 861,
           "catalog_id": "LN_p236_id21",
           "associated_decl": "LN_p236_id21_cleared",
           "found_in_catalog": true,
@@ -1098,7 +1098,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/HighLevels.lean",
-          "line": 1285,
+          "line": 880,
           "catalog_id": "LN_p236_id21",
           "associated_decl": "LN_p236_id21",
           "found_in_catalog": true,
@@ -1109,7 +1109,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 142,
+          "line": 146,
           "catalog_id": "LN_p236_id05",
           "associated_decl": "LN_p236_id05",
           "found_in_catalog": true,
@@ -1120,7 +1120,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 252,
+          "line": 192,
           "catalog_id": "LN_p236_id10",
           "associated_decl": "LN_p236_id10_cleared",
           "found_in_catalog": true,
@@ -1131,7 +1131,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 264,
+          "line": 203,
           "catalog_id": "LN_p236_id10",
           "associated_decl": "LN_p236_id10",
           "found_in_catalog": true,
@@ -1142,7 +1142,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 370,
+          "line": 249,
           "catalog_id": "LN_p236_id11",
           "associated_decl": "LN_p236_id11_cleared",
           "found_in_catalog": true,
@@ -1153,7 +1153,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 382,
+          "line": 261,
           "catalog_id": "LN_p236_id11",
           "associated_decl": "LN_p236_id11",
           "found_in_catalog": true,
@@ -1164,7 +1164,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 523,
+          "line": 318,
           "catalog_id": "LN_p236_id14",
           "associated_decl": "LN_p236_id14_cleared",
           "found_in_catalog": true,
@@ -1175,7 +1175,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 536,
+          "line": 330,
           "catalog_id": "LN_p236_id14",
           "associated_decl": "LN_p236_id14",
           "found_in_catalog": true,
@@ -1186,7 +1186,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 685,
+          "line": 392,
           "catalog_id": "LN_p236_id15",
           "associated_decl": "LN_p236_id15_cleared",
           "found_in_catalog": true,
@@ -1197,7 +1197,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 699,
+          "line": 406,
           "catalog_id": "LN_p236_id15",
           "associated_decl": "LN_p236_id15",
           "found_in_catalog": true,
@@ -1208,7 +1208,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 767,
+          "line": 446,
           "catalog_id": "LN_p236_id16",
           "associated_decl": "LN_p236_id16",
           "found_in_catalog": true,
@@ -1219,7 +1219,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 829,
+          "line": 480,
           "catalog_id": "LN_p236_id18",
           "associated_decl": "LN_p236_id18",
           "found_in_catalog": true,
@@ -1230,7 +1230,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 983,
+          "line": 538,
           "catalog_id": "LN_p236_id19",
           "associated_decl": "LN_p236_id19_cleared",
           "found_in_catalog": true,
@@ -1241,7 +1241,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/LowLevels.lean",
-          "line": 996,
+          "line": 551,
           "catalog_id": "LN_p236_id19",
           "associated_decl": "LN_p236_id19",
           "found_in_catalog": true,
@@ -1252,7 +1252,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 361,
+          "line": 314,
           "catalog_id": "LN_p237_id07",
           "associated_decl": "LN_p237_id07_cleared",
           "found_in_catalog": true,
@@ -1263,7 +1263,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 374,
+          "line": 327,
           "catalog_id": "LN_p237_id07",
           "associated_decl": "LN_p237_id07",
           "found_in_catalog": true,
@@ -1274,7 +1274,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 478,
+          "line": 407,
           "catalog_id": "LN_p237_id09",
           "associated_decl": "LN_p237_id09",
           "found_in_catalog": true,
@@ -1285,7 +1285,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 555,
+          "line": 466,
           "catalog_id": "LN_p237_id10",
           "associated_decl": "LN_p237_id10",
           "found_in_catalog": true,
@@ -1296,7 +1296,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 657,
+          "line": 542,
           "catalog_id": "LN_p237_id11",
           "associated_decl": "LN_p237_id11_cleared",
           "found_in_catalog": true,
@@ -1307,7 +1307,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 676,
+          "line": 561,
           "catalog_id": "LN_p237_id11",
           "associated_decl": "LN_p237_id11",
           "found_in_catalog": true,
@@ -1318,7 +1318,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 824,
+          "line": 656,
           "catalog_id": "LN_p237_id12",
           "associated_decl": "LN_p237_id12_cleared",
           "found_in_catalog": true,
@@ -1329,7 +1329,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 847,
+          "line": 679,
           "catalog_id": "LN_p237_id12",
           "associated_decl": "LN_p237_id12",
           "found_in_catalog": true,
@@ -1340,7 +1340,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 148,
+          "line": 145,
           "catalog_id": "LN_p237_id13",
           "associated_decl": "LN_p237_id13_cleared",
           "found_in_catalog": true,
@@ -1351,7 +1351,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 169,
+          "line": 166,
           "catalog_id": "LN_p237_id13",
           "associated_decl": "LN_p237_id13",
           "found_in_catalog": true,
@@ -1362,7 +1362,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 278,
+          "line": 248,
           "catalog_id": "LN_p237_id15",
           "associated_decl": "LN_p237_id15_cleared",
           "found_in_catalog": true,
@@ -1373,7 +1373,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 296,
+          "line": 266,
           "catalog_id": "LN_p237_id15",
           "associated_decl": "LN_p237_id15",
           "found_in_catalog": true,
@@ -1384,7 +1384,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 414,
+          "line": 345,
           "catalog_id": "LN_p237_id16",
           "associated_decl": "LN_p237_id16_cleared",
           "found_in_catalog": true,
@@ -1395,7 +1395,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 432,
+          "line": 363,
           "catalog_id": "LN_p237_id16",
           "associated_decl": "LN_p237_id16",
           "found_in_catalog": true,
@@ -1406,7 +1406,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 564,
+          "line": 456,
           "catalog_id": "LN_p237_id17",
           "associated_decl": "LN_p237_id17_cleared",
           "found_in_catalog": true,
@@ -1417,7 +1417,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 583,
+          "line": 475,
           "catalog_id": "LN_p237_id17",
           "associated_decl": "LN_p237_id17",
           "found_in_catalog": true,
@@ -1428,7 +1428,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 808,
+          "line": 633,
           "catalog_id": "LN_p237_id19",
           "associated_decl": "LN_p237_id19_cleared",
           "found_in_catalog": true,
@@ -1439,7 +1439,7 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchB.lean",
-          "line": 843,
+          "line": 665,
           "catalog_id": "LN_p237_id19",
           "associated_decl": "LN_p237_id19",
           "found_in_catalog": true,
@@ -1835,7 +1835,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1013,
+          "line": 609,
           "catalog_id": "LN_p019_mtc_01",
           "associated_decl": "LN_p019_mtc_01",
           "found_in_catalog": true,
@@ -1846,7 +1846,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1017,
+          "line": 613,
           "catalog_id": "LN_p019_mtc_02",
           "associated_decl": "LN_p019_mtc_02",
           "found_in_catalog": true,
@@ -1857,7 +1857,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1021,
+          "line": 617,
           "catalog_id": "LN_p019_mtc_03",
           "associated_decl": "LN_p019_mtc_03",
           "found_in_catalog": true,
@@ -1868,7 +1868,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1025,
+          "line": 621,
           "catalog_id": "LN_p019_mtc_04",
           "associated_decl": "LN_p019_mtc_04",
           "found_in_catalog": true,
@@ -1879,7 +1879,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1029,
+          "line": 625,
           "catalog_id": "LN_p019_mtc_05",
           "associated_decl": "LN_p019_mtc_05",
           "found_in_catalog": true,
@@ -1890,7 +1890,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1033,
+          "line": 629,
           "catalog_id": "LN_p019_mtc_06",
           "associated_decl": "LN_p019_mtc_06",
           "found_in_catalog": true,
@@ -1901,7 +1901,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1037,
+          "line": 633,
           "catalog_id": "LN_p020_mtc_07",
           "associated_decl": "LN_p020_mtc_07",
           "found_in_catalog": true,
@@ -1912,7 +1912,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1041,
+          "line": 637,
           "catalog_id": "LN_p020_mtc_08",
           "associated_decl": "LN_p020_mtc_08",
           "found_in_catalog": true,
@@ -1923,7 +1923,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1045,
+          "line": 641,
           "catalog_id": "LN_p020_mtc_09",
           "associated_decl": "LN_p020_mtc_09",
           "found_in_catalog": true,
@@ -1934,7 +1934,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 1049,
+          "line": 645,
           "catalog_id": "LN_p020_mtc_10",
           "associated_decl": "LN_p020_mtc_10",
           "found_in_catalog": true,
@@ -1945,7 +1945,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/CubicDissection.lean",
-          "line": 1082,
+          "line": 667,
           "catalog_id": "LN_p013_mt6_05",
           "associated_decl": "LN_p013_mt6_05",
           "found_in_catalog": true,
@@ -1956,7 +1956,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/CubicDissection.lean",
-          "line": 1159,
+          "line": 706,
           "catalog_id": "LN_p013_mt6_06",
           "associated_decl": "LN_p013_mt6_06",
           "found_in_catalog": true,
@@ -1967,7 +1967,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/Gamma6P017.lean",
-          "line": 1347,
+          "line": 928,
           "catalog_id": "LN_p017_mt6_01",
           "associated_decl": "LN_p017_mt6_01",
           "found_in_catalog": true,
@@ -1978,7 +1978,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006.lean",
-          "line": 368,
+          "line": 222,
           "catalog_id": "LN_p006_mt6_01",
           "associated_decl": "LN_p006_mt6_01",
           "found_in_catalog": true,
@@ -1989,7 +1989,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyEven.lean",
-          "line": 961,
+          "line": 617,
           "catalog_id": "LN_p013_mt6_02",
           "associated_decl": "LN_p013_mt6_02",
           "found_in_catalog": true,
@@ -2000,7 +2000,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyEven.lean",
-          "line": 1037,
+          "line": 665,
           "catalog_id": "LN_p013_mt6_03",
           "associated_decl": "LN_p013_mt6_03",
           "found_in_catalog": true,
@@ -2011,7 +2011,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyOdd.lean",
-          "line": 726,
+          "line": 423,
           "catalog_id": "LN_p013_mt6_01",
           "associated_decl": "LN_p013_mt6_01",
           "found_in_catalog": true,
@@ -2022,7 +2022,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyOdd.lean",
-          "line": 807,
+          "line": 467,
           "catalog_id": "LN_p013_mt6_04",
           "associated_decl": "LN_p013_mt6_04",
           "found_in_catalog": true,
@@ -2055,7 +2055,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Identities56.lean",
-          "line": 258,
+          "line": 207,
           "catalog_id": "LN_p009_mt10_05",
           "associated_decl": "LN_p009_mt10_05",
           "found_in_catalog": true,
@@ -2066,7 +2066,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Identities56.lean",
-          "line": 503,
+          "line": 354,
           "catalog_id": "LN_p009_mt10_06",
           "associated_decl": "LN_p009_mt10_06",
           "found_in_catalog": true,
@@ -2077,7 +2077,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta12.lean",
-          "line": 1247,
+          "line": 1042,
           "catalog_id": "LN_p009_mt10_01",
           "associated_decl": "LN_p009_mt10_01",
           "found_in_catalog": true,
@@ -2088,7 +2088,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta12.lean",
-          "line": 1280,
+          "line": 1075,
           "catalog_id": "LN_p009_mt10_02",
           "associated_decl": "LN_p009_mt10_02",
           "found_in_catalog": true,
@@ -2099,7 +2099,7 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34.lean",
-          "line": 1183,
+          "line": 902,
           "catalog_id": "LN_p009_mt10_04",
           "associated_decl": "LN_p009_mt10_04",
           "found_in_catalog": true,
@@ -2781,7 +2781,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 219,
+          "line": 218,
           "catalog_id": "LN_p138_eq3_6",
           "associated_decl": "eulerProdPow5_mul_X_mul_dissect5_4_zmod25",
           "found_in_catalog": true,
@@ -2792,7 +2792,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 284,
+          "line": 262,
           "catalog_id": "LN_p151_eq11_1",
           "associated_decl": "eulerProdPow4_mul_partitionGenFun_zmod2",
           "found_in_catalog": true,
@@ -2803,7 +2803,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 545,
+          "line": 456,
           "catalog_id": "LN_p151_eq11_4",
           "associated_decl": "eulerProdPow3_mul_lambertMod3",
           "found_in_catalog": true,
@@ -2814,7 +2814,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 576,
+          "line": 471,
           "catalog_id": "LN_p151_eq11_4",
           "associated_decl": "X_mul_eulerProdPow9_cube_div_eulerProdPow3",
           "found_in_catalog": true,
@@ -2825,7 +2825,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 585,
+          "line": 479,
           "catalog_id": "LN_p151_eq11_5",
           "associated_decl": "eulerProdPow9_mul_partitionGenFun_zmod3",
           "found_in_catalog": true,
@@ -2836,7 +2836,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 851,
+          "line": 633,
           "catalog_id": "LN_p139_eq4_6",
           "associated_decl": "eulerProd_pow_five_eq_eulerProdPow5_mul_lambert",
           "found_in_catalog": true,
@@ -2847,7 +2847,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 885,
+          "line": 656,
           "catalog_id": "LN_p139_eq4_6",
           "associated_decl": "eulerProd_pow_five_div_eulerProdPow5",
           "found_in_catalog": true,
@@ -2858,7 +2858,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 1170,
+          "line": 841,
           "catalog_id": "LN_p139_eq4_5",
           "associated_decl": "X_mul_eulerProdPow5_pow_five_mul_partitionGenFun",
           "found_in_catalog": true,
@@ -2869,7 +2869,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/AlgebraicClosures.lean",
-          "line": 1266,
+          "line": 906,
           "catalog_id": "LN_p139_eq4_5",
           "associated_decl": "X_mul_eulerProdPow5_pow_five_eq_eulerProd_mul_lambert",
           "found_in_catalog": true,
@@ -2880,7 +2880,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 178,
+          "line": 143,
           "catalog_id": "LN_p155_eq14_1",
           "associated_decl": "dissect13_6_partitionGenFun_mod13",
           "found_in_catalog": true,
@@ -2891,7 +2891,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 221,
+          "line": 171,
           "catalog_id": "LN_p155_eq14_1",
           "associated_decl": "partitionCount_13n_add_6_mod13",
           "found_in_catalog": true,
@@ -2902,7 +2902,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 1243,
+          "line": 880,
           "catalog_id": "LN_p166_eq18_8",
           "associated_decl": "dissect_partitionGenFun_mod121",
           "found_in_catalog": true,
@@ -2913,7 +2913,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 1308,
+          "line": 929,
           "catalog_id": "LN_p166_eq18_8",
           "associated_decl": "partitionCount_121n_add_116_dvd",
           "found_in_catalog": true,
@@ -2924,7 +2924,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 1318,
+          "line": 939,
           "catalog_id": "LN_p166_eq18_8",
           "associated_decl": "partitionCount_121n_add_116_mod121",
           "found_in_catalog": true,
@@ -2935,7 +2935,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 57,
+          "line": 54,
           "catalog_id": "LN_p145_eq8_2",
           "associated_decl": "level7_eq8_2_cleared",
           "found_in_catalog": true,
@@ -2946,7 +2946,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 68,
+          "line": 65,
           "catalog_id": "LN_p145_eq8_2",
           "associated_decl": "level7_eq8_2",
           "found_in_catalog": true,
@@ -2957,7 +2957,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 358,
+          "line": 264,
           "catalog_id": "LN_p145_eq8_1",
           "associated_decl": "level7_eq8_1_cleared",
           "found_in_catalog": true,
@@ -2968,7 +2968,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 369,
+          "line": 275,
           "catalog_id": "LN_p145_eq8_1",
           "associated_decl": "level7_eq8_1",
           "found_in_catalog": true,
@@ -2979,7 +2979,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 533,
+          "line": 374,
           "catalog_id": "LN_p146_eq8_6",
           "associated_decl": "tauGenFun_sub_three_lambda_add_qDeriv_sigma_mod49",
           "found_in_catalog": true,
@@ -2990,7 +2990,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 573,
+          "line": 423,
           "catalog_id": "LN_p146_eq8_6",
           "associated_decl": "ramanujanTau_sub_three_lambda_mod49",
           "found_in_catalog": true,
@@ -3001,7 +3001,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 762,
+          "line": 589,
           "catalog_id": "LN_p152_eq12_2",
           "associated_decl": "eulerProdPow3_pow9_eq_mul_lambertMod3Weight3_int",
           "found_in_catalog": true,
@@ -3012,7 +3012,7 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 920,
+          "line": 697,
           "catalog_id": "LN_p152_eq12_2",
           "associated_decl": "eulerProdPow3_pow9_div_eulerProd_cube_eq_lambertMod3Weight3",
           "found_in_catalog": true,
@@ -5206,112 +5206,112 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 71,
+          "line": 63,
           "decl": "chiEven_pow_twelve"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 80,
+          "line": 72,
           "decl": "chiEven_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 111,
+          "line": 99,
           "decl": "chiEven_add"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 118,
+          "line": 105,
           "decl": "chiEven_sub"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 125,
+          "line": 111,
           "decl": "etaQuotient_even_slash_chiEven"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 204,
+          "line": 169,
           "decl": "chiEven_eq_one_of_newman"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 219,
+          "line": 180,
           "decl": "chiEven_eq_of_newman"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 262,
+          "line": 235,
           "decl": "rrU_eta_slash_chiEven"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 286,
+          "line": 247,
           "decl": "rrV_eta_slash_chiEven"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 440,
+          "line": 389,
           "decl": "powerSeries_sum_eq_zero_of_rr_sturm"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 463,
+          "line": 412,
           "decl": "SturmTerm.agrees_trunc"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 483,
+          "line": 432,
           "decl": "agrees_sturmListTrunc"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 493,
+          "line": 442,
           "decl": "powerSeries_sum_eq_zero_of_rr_sturm_trunc"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 515,
+          "line": 461,
           "decl": "etaFormalProd_mul_prod_eulerProdPow"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 532,
+          "line": 477,
           "decl": "negSubst_ramanujanChi_expand_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 539,
+          "line": 483,
           "decl": "ramanujanChi_expand_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 549,
+          "line": 491,
           "decl": "map_formalU"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 556,
+          "line": 498,
           "decl": "map_formalV"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 564,
+          "line": 506,
           "decl": "eq_of_sq_eq_of_coeff_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 575,
+          "line": 512,
           "decl": "ne_zero_of_coeff_ne_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/Bridge.lean",
-          "line": 579,
+          "line": 516,
           "decl": "eq_zero_of_four_factors_eq_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/HighLevels.lean",
-          "line": 142,
+          "line": 115,
           "decl": "agrees_tMulSparse"
         },
         {
@@ -5331,107 +5331,107 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 117,
+          "line": 105,
           "decl": "agrees_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 120,
+          "line": 107,
           "decl": "agrees_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 124,
+          "line": 110,
           "decl": "agrees_add"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 130,
+          "line": 114,
           "decl": "agrees_sub"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 136,
+          "line": 118,
           "decl": "agrees_scale"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 142,
+          "line": 122,
           "decl": "agrees_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 153,
+          "line": 130,
           "decl": "agrees_pow"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 165,
+          "line": 139,
           "decl": "agrees_shift"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 173,
+          "line": 146,
           "decl": "agrees_expand"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 193,
+          "line": 160,
           "decl": "agrees_of_mul_eq"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 229,
+          "line": 192,
           "decl": "agrees_theta1D_bounded"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 313,
+          "line": 274,
           "decl": "agrees_tEuler65"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 326,
+          "line": 278,
           "decl": "agrees_tThetaA65"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 339,
+          "line": 282,
           "decl": "agrees_tThetaB65"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 352,
+          "line": 289,
           "decl": "agrees_tEulerInv65"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 361,
+          "line": 295,
           "decl": "agrees_tRogersG65"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 366,
+          "line": 299,
           "decl": "agrees_tRogersH65"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 380,
+          "line": 312,
           "decl": "agrees_tEulerPowZ"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 430,
+          "line": 351,
           "decl": "agrees_tEtaList"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 457,
+          "line": 376,
           "decl": "agrees_tFormalU"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/PolyCheck.lean",
-          "line": 464,
+          "line": 383,
           "decl": "agrees_tFormalV"
         },
         {
@@ -5451,107 +5451,107 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/QExpBridge.lean",
-          "line": 420,
+          "line": 284,
           "decl": "rrG0_props"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/QExpBridge.lean",
-          "line": 428,
+          "line": 292,
           "decl": "rrH0_props"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/QExpBridge.lean",
-          "line": 495,
+          "line": 325,
           "decl": "qExpansion_comp_scalePoint"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/QExpBridge.lean",
-          "line": 908,
+          "line": 724,
           "decl": "qExpansion_rrU_eta"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/QExpBridge.lean",
-          "line": 947,
+          "line": 744,
           "decl": "qExpansion_rrV_eta"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 84,
+          "line": 75,
           "decl": "gamma0Conj_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 101,
+          "line": 87,
           "decl": "gamma0Conj_smul_scalePoint"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 154,
+          "line": 134,
           "decl": "rrU_mdifferentiable"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 160,
+          "line": 140,
           "decl": "rrV_mdifferentiable"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 168,
+          "line": 163,
           "decl": "rrV_slash_gamma0"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 227,
+          "line": 197,
           "decl": "rrU_slash_gamma0"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 458,
+          "line": 353,
           "decl": "isBigO_rrG_atImInfty"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 471,
+          "line": 357,
           "decl": "isBigO_rrH_atImInfty"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 518,
+          "line": 423,
           "decl": "isBigO_rrG_scale_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 559,
+          "line": 429,
           "decl": "isBigO_rrH_scale_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 600,
+          "line": 435,
           "decl": "isBigO_rrU_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 610,
+          "line": 445,
           "decl": "isBigO_rrV_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 621,
+          "line": 456,
           "decl": "isTheta_etaSq_scale_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 711,
+          "line": 546,
           "decl": "isTheta_even_etaQuotient_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 790,
+          "line": 671,
           "decl": "isBoundedAtImInfty_rrU_eta_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRCusp.lean",
-          "line": 853,
+          "line": 684,
           "decl": "isBoundedAtImInfty_rrV_eta_slash"
         },
         {
@@ -5561,127 +5561,127 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRVector.lean",
-          "line": 83,
+          "line": 77,
           "decl": "rrH_mdifferentiable"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRVector.lean",
-          "line": 144,
+          "line": 138,
           "decl": "rrG_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRVector.lean",
-          "line": 165,
+          "line": 143,
           "decl": "rrH_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRVector.lean",
-          "line": 374,
+          "line": 278,
           "decl": "rrTheta_eq_tsum"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRVector.lean",
-          "line": 663,
+          "line": 500,
           "decl": "rrG_S"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRVector.lean",
-          "line": 689,
+          "line": 510,
           "decl": "rrH_S"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/RRVector.lean",
-          "line": 720,
+          "line": 524,
           "decl": "rrGH_slash_SL2Z"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 144,
+          "line": 122,
           "decl": "zeta5_pow_five"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 150,
+          "line": 127,
           "decl": "zeta5_ne_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 163,
+          "line": 135,
           "decl": "zeta5_cyclotomic"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 267,
+          "line": 216,
           "decl": "rrRep5_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 273,
+          "line": 221,
           "decl": "rrRep5_mul_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 283,
+          "line": 231,
           "decl": "rrRep5_mul_S"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 296,
+          "line": 243,
           "decl": "rrRep5_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 299,
+          "line": 246,
           "decl": "rrRep5_S"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 302,
+          "line": 249,
           "decl": "rrRep5_det"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 312,
+          "line": 256,
           "decl": "rrRep5_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 353,
+          "line": 285,
           "decl": "rrRep5_unitary"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 366,
+          "line": 296,
           "decl": "rrRep5_eq_of_zmod5_eq"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP236/SL2Mod5Rep.lean",
-          "line": 372,
+          "line": 302,
           "decl": "rrRep5_eq_conj_of_zmod5_neg"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 220,
+          "line": 194,
           "decl": "matches_E48"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 223,
+          "line": 197,
           "decl": "matches_G48"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 229,
+          "line": 202,
           "decl": "matches_H48"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 235,
+          "line": 207,
           "decl": "matches_NChi48"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/BatchA.lean",
-          "line": 244,
+          "line": 215,
           "decl": "matches_Chi48"
         },
         {
@@ -5696,287 +5696,287 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 100,
+          "line": 94,
           "decl": "zeta5C_cyclotomic"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 109,
+          "line": 103,
           "decl": "toComplex_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 112,
+          "line": 104,
           "decl": "toComplex_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 115,
+          "line": 105,
           "decl": "toComplex_ofInt"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 118,
+          "line": 106,
           "decl": "toComplex_add"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 122,
+          "line": 108,
           "decl": "toComplex_neg"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 126,
+          "line": 110,
           "decl": "toComplex_sub"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 130,
+          "line": 112,
           "decl": "toComplex_scale"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 134,
+          "line": 115,
           "decl": "toComplex_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 228,
+          "line": 204,
           "decl": "toMatRaw_id"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 232,
+          "line": 207,
           "decl": "toMatRaw_scale"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 237,
+          "line": 210,
           "decl": "toMatRaw_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 242,
+          "line": 214,
           "decl": "toMatRaw_transpose"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 246,
+          "line": 217,
           "decl": "toMatRaw_det"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 355,
+          "line": 300,
           "decl": "rho5_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 361,
+          "line": 304,
           "decl": "rho5_S"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 366,
+          "line": 308,
           "decl": "rho5_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 399,
+          "line": 340,
           "decl": "rho5_det"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 423,
+          "line": 355,
           "decl": "rho5_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 464,
+          "line": 372,
           "decl": "rho5_congr_mod5"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 494,
+          "line": 393,
           "decl": "rho5_transpose_mul_conjJ"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 534,
+          "line": 425,
           "decl": "rho5_transpose_mul_J_conj"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 548,
+          "line": 434,
           "decl": "rho5_T_entries"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RepZ5.lean",
-          "line": 558,
+          "line": 444,
           "decl": "rho5_S_entries"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 249,
+          "line": 210,
           "decl": "rrA_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 253,
+          "line": 214,
           "decl": "rrB_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 257,
+          "line": 218,
           "decl": "rrA07_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 286,
+          "line": 268,
           "decl": "rrATilde_slash_gamma0"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 358,
+          "line": 304,
           "decl": "rrBTilde_slash_gamma0"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 439,
+          "line": 343,
           "decl": "rrA07Tilde_slash_gamma0"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 654,
+          "line": 474,
           "decl": "isBoundedAtImInfty_of_pow_five"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 674,
+          "line": 505,
           "decl": "rrA5_slash_bdd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 692,
+          "line": 511,
           "decl": "rrB5_slash_bdd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRForms.lean",
-          "line": 713,
+          "line": 523,
           "decl": "rrA07_5_slash_bdd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRMonomials.lean",
-          "line": 521,
+          "line": 432,
           "decl": "RRModPiece.eq_zero_of_sturm"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRMonomials.lean",
-          "line": 532,
+          "line": 443,
           "decl": "RRModPiece.eq_zero_of_matches"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRMonomials.lean",
-          "line": 1202,
+          "line": 919,
           "decl": "etaFormalProd_eq_prod_pow"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRMonomials.lean",
-          "line": 1213,
+          "line": 929,
           "decl": "eq_zero_of_X_pow_mul_eq_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 253,
+          "line": 158,
           "decl": "periodic_of_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 281,
+          "line": 189,
           "decl": "analyticAt_rrTheta1Hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 285,
+          "line": 193,
           "decl": "analyticAt_rrTheta2Hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 289,
+          "line": 197,
           "decl": "qExpansion_rrTheta1Hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 294,
+          "line": 204,
           "decl": "qExpansion_rrTheta2Hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 299,
+          "line": 211,
           "decl": "tendsto_eulerFunction_qParam"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 310,
+          "line": 221,
           "decl": "isBoundedAtImInfty_rrG_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 318,
+          "line": 226,
           "decl": "isBoundedAtImInfty_rrH_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 326,
+          "line": 231,
           "decl": "analyticAt_rrG_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 330,
+          "line": 235,
           "decl": "analyticAt_rrH_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 351,
+          "line": 273,
           "decl": "qExpansion_rrG_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 363,
+          "line": 276,
           "decl": "qExpansion_rrH_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 377,
+          "line": 293,
           "decl": "analyticAt_and_qExpansion_scale"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 457,
+          "line": 350,
           "decl": "analyticAt_and_qExpansion_shiftHalf"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 529,
+          "line": 399,
           "decl": "etaSq_add_half"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 673,
+          "line": 487,
           "decl": "rrMono5_bdd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 729,
+          "line": 523,
           "decl": "rrMono5_SL2Z_slash_bdd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 831,
+          "line": 635,
           "decl": "rrMono5_scale_slash_bdd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRQExp.lean",
-          "line": 969,
+          "line": 725,
           "decl": "rrMono5_half_slash_bdd"
         },
         {
@@ -5996,182 +5996,182 @@
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 94,
+          "line": 92,
           "decl": "eta_eq_qParam24_mul_eulerFunction"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 101,
+          "line": 106,
           "decl": "rrG_eq_exp_mul_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 120,
+          "line": 110,
           "decl": "rrH_eq_exp_mul_hol"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 150,
+          "line": 129,
           "decl": "rrTheta1Hol_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 155,
+          "line": 134,
           "decl": "rrTheta2Hol_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 160,
+          "line": 146,
           "decl": "rrG_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 173,
+          "line": 152,
           "decl": "rrH_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 186,
+          "line": 158,
           "decl": "rrG_hol_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 201,
+          "line": 164,
           "decl": "rrH_hol_mdiff"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 222,
+          "line": 201,
           "decl": "rrTheta1Hol_add_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 241,
+          "line": 204,
           "decl": "rrTheta2Hol_add_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 260,
+          "line": 211,
           "decl": "rrG_hol_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 266,
+          "line": 214,
           "decl": "rrH_hol_T"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 272,
+          "line": 217,
           "decl": "rrVec_T_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 678,
+          "line": 437,
           "decl": "rrVec_S_slash"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/RRTheta.lean",
-          "line": 793,
+          "line": 513,
           "decl": "rrVec_slash_SL2Z"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 181,
+          "line": 163,
           "decl": "Matches.of_lEq"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 185,
+          "line": 167,
           "decl": "Matches.coeff_eq_zero_of_lEq_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 205,
+          "line": 180,
           "decl": "Matches.trunc"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 209,
+          "line": 184,
           "decl": "matches_zero"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 212,
+          "line": 187,
           "decl": "matches_C"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 219,
+          "line": 193,
           "decl": "matches_one"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 240,
+          "line": 207,
           "decl": "Matches.add"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 262,
+          "line": 222,
           "decl": "Matches.sub"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 266,
+          "line": 226,
           "decl": "Matches.C_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 338,
+          "line": 277,
           "decl": "Matches.mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 349,
+          "line": 288,
           "decl": "Matches.pow"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 360,
+          "line": 297,
           "decl": "Matches.X_pow_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 373,
+          "line": 306,
           "decl": "Matches.expand"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 412,
+          "line": 333,
           "decl": "Matches.negSubst"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 419,
+          "line": 339,
           "decl": "Matches.of_unit_mul"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 456,
+          "line": 371,
           "decl": "matches_theta1D"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 496,
+          "line": 424,
           "decl": "matches_eulerProd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 508,
+          "line": 429,
           "decl": "matches_rogersG_mul_eulerProd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 520,
+          "line": 434,
           "decl": "matches_rogersH_mul_eulerProd"
         },
         {
           "file": "LostNotebook/FortyIdentities/SturmP237/TruncCheck.lean",
-          "line": 535,
+          "line": 442,
           "decl": "eq_of_sq_eq_of_coeff_zero"
         },
         {
@@ -6301,52 +6301,52 @@
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProof.lean",
-          "line": 946,
+          "line": 574,
           "decl": "mtc05_and_mtc06_int"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofBailey.lean",
-          "line": 374,
+          "line": 224,
           "decl": "baileyPair_fifth_q"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofBailey.lean",
-          "line": 430,
+          "line": 255,
           "decl": "baileyPair_fifth_one"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofBailey.lean",
-          "line": 441,
+          "line": 266,
           "decl": "eulerProd_mul_f1_5"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofBailey.lean",
-          "line": 481,
+          "line": 284,
           "decl": "eulerProd_mul_f0_5"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofBailey.lean",
-          "line": 520,
+          "line": 309,
           "decl": "psi_sq_sub_X_psi5_sq_int"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofEvalB.lean",
-          "line": 848,
+          "line": 560,
           "decl": "lsSum_J1b_eval_neg"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofEvalB.lean",
-          "line": 1180,
+          "line": 779,
           "decl": "lsSum_J1b_eval_pos"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofEvalP.lean",
-          "line": 505,
+          "line": 388,
           "decl": "pSum_dissect5"
         },
         {
           "file": "LostNotebook/MockTheta/FifthOrderConjectures/HickersonProofEvalP.lean",
-          "line": 692,
+          "line": 469,
           "decl": "master_eval_eq"
         },
         {
@@ -6356,67 +6356,67 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/AppellChangeZAx0.lean",
-          "line": 522,
+          "line": 414,
           "decl": "appellM_change_z_ax0"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/AppellChangeZAx0.lean",
-          "line": 636,
+          "line": 524,
           "decl": "toLSQ_fTheta12_mul_phi6_eq_appellM"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/AppellChangeZAx0.lean",
-          "line": 784,
+          "line": 602,
           "decl": "toLSQ_fTheta12_mul_psi6_eq_appellM"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/CubicDissection.lean",
-          "line": 620,
+          "line": 411,
           "decl": "cubic_norm_phiNeg_identity"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/CubicDissection.lean",
-          "line": 706,
+          "line": 488,
           "decl": "appellM_1_0_3_m1_0_eq"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/CubicDissection.lean",
-          "line": 893,
+          "line": 549,
           "decl": "appellM_1_0_1_m1_0_dissect3"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/CubicDissection.lean",
-          "line": 1057,
+          "line": 649,
           "decl": "cubic_dissect_cleared_Z"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/Gamma6P017.lean",
-          "line": 53,
+          "line": 205,
           "decl": "lsSum_six_u_plus_one_eq"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/Gamma6P017.lean",
-          "line": 1259,
+          "line": 871,
           "decl": "LN_p017_mt6_01_cleared_int"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/Gamma6P017Eval.lean",
-          "line": 88,
+          "line": 111,
           "decl": "theta_deg2_deriv_evalZ_eq_basis"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/Gamma6P017Eval.lean",
-          "line": 274,
+          "line": 193,
           "decl": "toLSQ_eulerProd_mul_gamma6_eq"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/Gamma6P017Eval.lean",
-          "line": 1302,
+          "line": 793,
           "decl": "cH_1_1_3_eval_q2_zero"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/Gamma6P017Eval.lean",
-          "line": 1349,
+          "line": 824,
           "decl": "cH_1_1_3_eval_q2_one"
         },
         {
@@ -6426,17 +6426,17 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/HeineHom.lean",
-          "line": 134,
+          "line": 107,
           "decl": "qBinom_hom"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/HeineHom.lean",
-          "line": 198,
+          "line": 196,
           "decl": "andrews_heine_A3_hom"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/HeineHom.lean",
-          "line": 394,
+          "line": 270,
           "decl": "andrews_heine_A1_hom"
         },
         {
@@ -6486,97 +6486,97 @@
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Eval.lean",
-          "line": 194,
+          "line": 152,
           "decl": "evalZ_cH_p006_one"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Eval.lean",
-          "line": 281,
+          "line": 216,
           "decl": "evalZ_cH_p006_negOne"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Eval.lean",
-          "line": 1082,
+          "line": 708,
           "decl": "evalZ_cH_p006_negQ"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Master.lean",
-          "line": 1145,
+          "line": 769,
           "decl": "cH_p006_rec"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Slater.lean",
-          "line": 144,
+          "line": 154,
           "decl": "eulerProd_mul_slaterS1"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Slater.lean",
-          "line": 457,
+          "line": 358,
           "decl": "eulerProd_mul_slaterS2"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Slater.lean",
-          "line": 1108,
+          "line": 868,
           "decl": "one_add_six_legendreLambert3_eq"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Theta.lean",
-          "line": 81,
+          "line": 90,
           "decl": "phi_mul_phi3_sub_four_psi2_psi6"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Theta.lean",
-          "line": 196,
+          "line": 159,
           "decl": "psiNeg_mul_psiNeg3"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Theta.lean",
-          "line": 379,
+          "line": 280,
           "decl": "eulerProd_mul_qPochhammerInf_negSq_eq_negSubst_psi"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Theta.lean",
-          "line": 424,
+          "line": 309,
           "decl": "fTheta_X_X5_eq_chi_mul_negSubst_psi3"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Theta.lean",
-          "line": 462,
+          "line": 329,
           "decl": "eulerProdPow_two_sq_eq_psi_mul_eulerProd"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LambertP006Theta.lean",
-          "line": 468,
+          "line": 334,
           "decl": "psi_mul_phiNeg2_eq_euler2_sq_mul_chi"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyBailey.lean",
-          "line": 326,
+          "line": 335,
           "decl": "lovejoy_1_8"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyBailey.lean",
-          "line": 688,
+          "line": 563,
           "decl": "lovejoy_1_7"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyEven.lean",
-          "line": 475,
+          "line": 328,
           "decl": "lovejoy_1_5_at_one"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyEven.lean",
-          "line": 1028,
+          "line": 658,
           "decl": "twoMu6_eq_phi6_expand2_sub_two_sigma6_neg"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyOdd.lean",
-          "line": 572,
+          "line": 348,
           "decl": "lovejoy_1_6_master"
         },
         {
           "file": "LostNotebook/MockTheta/SixthOrder/LovejoyOdd.lean",
-          "line": 793,
+          "line": 457,
           "decl": "X_mul_lambda6_eq"
         },
         {
@@ -6681,62 +6681,62 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 386,
+          "line": 307,
           "decl": "phi10_appellM_neg_one"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 423,
+          "line": 332,
           "decl": "psi10_appellM_neg_one"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 464,
+          "line": 361,
           "decl": "X10_appellM_neg_one_base20"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 493,
+          "line": 381,
           "decl": "chi10_appellM_neg_one_base20"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 597,
+          "line": 493,
           "decl": "phi10_eq_appellM_28"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 684,
+          "line": 546,
           "decl": "psi10_eq_appellM_46"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 787,
+          "line": 619,
           "decl": "X10_eq_appellM_14"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/AppellForms.lean",
-          "line": 1011,
+          "line": 763,
           "decl": "chi10_eq_appellM_23"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3Core.lean",
-          "line": 559,
+          "line": 436,
           "decl": "LN_p009_mt10_01_of_lsDissect3"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3Core.lean",
-          "line": 658,
+          "line": 474,
           "decl": "LN_p009_mt10_02_of_lsDissect3"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3Core.lean",
-          "line": 756,
+          "line": 512,
           "decl": "LN_p009_mt10_04_of_lsDissect3"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3Core.lean",
-          "line": 854,
+          "line": 553,
           "decl": "LN_p009_mt10_03_corrected_of_lsDissect3"
         },
         {
@@ -6746,147 +6746,147 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3M.lean",
-          "line": 137,
+          "line": 93,
           "decl": "chi10_appellM_neg_one_base5"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3M.lean",
-          "line": 539,
+          "line": 388,
           "decl": "appellM_neg_one_dissect3"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3M.lean",
-          "line": 763,
+          "line": 535,
           "decl": "lsDissect3_X10_eq_theta"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3M.lean",
-          "line": 802,
+          "line": 561,
           "decl": "lsDissect3_chi10_eq_theta"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3M.lean",
-          "line": 841,
+          "line": 587,
           "decl": "lsDissect3_psi10_eq_theta"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Dissect3M.lean",
-          "line": 884,
+          "line": 615,
           "decl": "lsDissect3_phi10_eq_theta"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaPoly30.lean",
-          "line": 413,
+          "line": 308,
           "decl": "poly8_eq_zero_of_pAllZero"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaPoly60.lean",
-          "line": 642,
+          "line": 582,
           "decl": "matchesUpTo_of_clear_pos60"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaPoly60.lean",
-          "line": 747,
+          "line": 687,
           "decl": "P12Expr.eval_eq_zero"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaSturmEngine.lean",
-          "line": 172,
+          "line": 156,
           "decl": "dedekindPsi_thirty"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaSturmEngine.lean",
-          "line": 449,
+          "line": 375,
           "decl": "coe_eta15MF"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaSturmEngine.lean",
-          "line": 453,
+          "line": 379,
           "decl": "eta15_slash_gamma0"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaSturmEngine.lean",
-          "line": 758,
+          "line": 670,
           "decl": "etaSum15_eq_zero"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/EtaSturmEngine.lean",
-          "line": 791,
+          "line": 681,
           "decl": "etaSum30_eq_zero"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Gamma30Full.lean",
-          "line": 691,
-          "decl": "etaSum30Full_eq_zero"
-        },
-        {
-          "file": "LostNotebook/MockTheta/TenthOrder/Identities/Gamma30Full.lean",
-          "line": 1235,
+          "line": 558,
           "decl": "etaSum30Full_of_coeff_zero"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Gamma30Full.lean",
-          "line": 1263,
+          "line": 587,
+          "decl": "etaSum30Full_eq_zero"
+        },
+        {
+          "file": "LostNotebook/MockTheta/TenthOrder/Identities/Gamma30Full.lean",
+          "line": 1007,
           "decl": "etaSum30Full_pFast_eq_zero"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Gamma60Full.lean",
-          "line": 334,
+          "line": 307,
           "decl": "etaSum60Full_of_coeff_zero"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Level15Eta.lean",
-          "line": 69,
+          "line": 74,
           "decl": "xi1_eta_cleared"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Level15Eta.lean",
-          "line": 161,
+          "line": 145,
           "decl": "S15_eta_cleared"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Level15Eta.lean",
-          "line": 284,
+          "line": 313,
           "decl": "u1_mul_v0_eq"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Level15Eta.lean",
-          "line": 421,
+          "line": 365,
           "decl": "u0v0_sub_qu1v2_eq"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Level15Eta.lean",
-          "line": 613,
+          "line": 452,
           "decl": "R0_mul_xi1_cleared"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Level15Eta.lean",
-          "line": 743,
+          "line": 543,
           "decl": "W_eta_cleared"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta12Bridge.lean",
-          "line": 1015,
+          "line": 878,
           "decl": "master_FA_FE_psi_and_phi"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta12Core.lean",
-          "line": 315,
+          "line": 291,
           "decl": "T_psi_six_factor"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta12Core.lean",
-          "line": 396,
+          "line": 372,
           "decl": "qT_phi_six_factor"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta12Profile.lean",
-          "line": 329,
+          "line": 239,
           "decl": "P8Expr.eval_eq_zero_prof"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta12Profile.lean",
-          "line": 674,
+          "line": 486,
           "decl": "P12Expr.eval_eq_zero_prof"
         },
         {
@@ -7016,22 +7016,22 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34.lean",
-          "line": 1267,
+          "line": 947,
           "decl": "LN_p009_mt10_03_corrected"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Certs.lean",
-          "line": 459,
+          "line": 366,
           "decl": "matchesUpTo_of_clear_pos"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Norms.lean",
-          "line": 297,
+          "line": 332,
           "decl": "u0_cube_sub_X_u1_cube"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Norms.lean",
-          "line": 399,
+          "line": 343,
           "decl": "v0_cube_sub_X2_v2_cube"
         },
         {
@@ -7046,87 +7046,87 @@
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 136,
+          "line": 144,
           "decl": "sturm_Nxi"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 165,
+          "line": 160,
           "decl": "sturm_T1_P"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 195,
+          "line": 181,
           "decl": "sturm_T1_D"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 237,
+          "line": 214,
           "decl": "sturm_NPt"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 261,
+          "line": 230,
           "decl": "sturm_NQt"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 291,
+          "line": 253,
           "decl": "sturm_F2_a"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 329,
+          "line": 279,
           "decl": "sturm_F2_b"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 371,
+          "line": 309,
           "decl": "sturm_FE_a"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 399,
+          "line": 329,
           "decl": "sturm_FE_b"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 553,
+          "line": 468,
           "decl": "sturm_FA_QA"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Identities/Theta34Sturm.lean",
-          "line": 579,
+          "line": 488,
           "decl": "sturm_FA_PA"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Master10.lean",
-          "line": 578,
+          "line": 554,
           "decl": "master_H0_poleFree_eq"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/Master10.lean",
-          "line": 1139,
+          "line": 848,
           "decl": "master_H0_eq"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/QuadSeries.lean",
-          "line": 72,
+          "line": 78,
           "decl": "jTheta_neg_mul_appellM_neg_one"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/QuadSeries.lean",
-          "line": 135,
+          "line": 122,
           "decl": "jTheta_neg_one_mul_sSum_neg_one"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/QuadSeries.lean",
-          "line": 876,
+          "line": 684,
           "decl": "theta_deg3_evalX_eq_basis"
         },
         {
           "file": "LostNotebook/MockTheta/TenthOrder/QuadSeries.lean",
-          "line": 1167,
+          "line": 887,
           "decl": "theta_deg3_evalX_eq_zero"
         },
         {
@@ -7581,17 +7581,17 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 77,
+          "line": 48,
           "decl": "tauGenFun_pow_seven_sub_mod13"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 149,
+          "line": 121,
           "decl": "uOp_tauGenFun_pow_seven_mod13"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod13And121.lean",
-          "line": 1185,
+          "line": 838,
           "decl": "uOp_uOp_tauGenFun_pow_five_mod121"
         },
         {
@@ -7601,22 +7601,22 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 166,
+          "line": 108,
           "decl": "level7_eq8_1_cleared_int"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 406,
+          "line": 301,
           "decl": "map_ramanujanLambdaGen"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 410,
+          "line": 305,
           "decl": "coeff_ramanujanLambdaGen_eq_intCast"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/Mod49Tau.lean",
-          "line": 474,
+          "line": 332,
           "decl": "ramanujanLambdaGen_eq_tauGenFun_mul_zmod49"
         },
         {
@@ -7626,107 +7626,107 @@
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 65,
+          "line": 61,
           "decl": "map_lambertMod7Type1"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 74,
+          "line": 66,
           "decl": "map_lambertMod7Type2"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 84,
+          "line": 72,
           "decl": "constantCoeff_eulerProd'"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 91,
+          "line": 78,
           "decl": "constantCoeff_eulerProdPow'"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 97,
+          "line": 84,
           "decl": "coeff_lambertMod3Weight3_eq_sum_sq_mul_legendre3"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 142,
+          "line": 118,
           "decl": "summable_and_hasSum_divisor_series"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 207,
+          "line": 171,
           "decl": "qExpansion_eq_of_hasSum"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 240,
+          "line": 204,
           "decl": "summable_norm_E3Type1"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 247,
+          "line": 210,
           "decl": "summable_norm_E3Type2"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 263,
+          "line": 253,
           "decl": "E3Type1_eq_L3_mul_sum"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 322,
+          "line": 271,
           "decl": "E3Type2_eq_L3_mul_sum"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 439,
+          "line": 328,
           "decl": "mdiff_finset_sum'"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 448,
+          "line": 337,
           "decl": "isBoundedAtImInfty_finset_sum'"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 457,
+          "line": 346,
           "decl": "slash_finset_sum_SL'"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 466,
+          "line": 361,
           "decl": "E3Type1_mdiff"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 480,
+          "line": 370,
           "decl": "E3Type1_bdd_at_cusps"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 496,
+          "line": 381,
           "decl": "E3Type1_slash_gamma0"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 539,
+          "line": 417,
           "decl": "E3Type1_hasSum_qExpansion"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 636,
+          "line": 495,
           "decl": "eight_pi_cube_I_ne_zero"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 673,
+          "line": 528,
           "decl": "E3Norm_sq_modularForm_coe"
         },
         {
           "file": "LostNotebook/PartitionTau/SturmClosure/WeightThreeEisenstein.lean",
-          "line": 679,
+          "line": 550,
           "decl": "E3Norm_qExpansion"
         },
         {
@@ -8251,12 +8251,12 @@
         "LostNotebook.Wave3.UchimuraLambert.LambertP47",
         "LostNotebook.Wave3.UchimuraLambert.Uchimura"
       ],
-      "public_theorems_audited": 3232,
-      "total_constants_checked": 22825,
+      "public_theorems_audited": 3229,
+      "total_constants_checked": 22438,
       "axioms_histogram": {
-        "Classical.choice": 3001,
-        "Quot.sound": 3045,
-        "propext": 3089
+        "Classical.choice": 2998,
+        "Quot.sound": 3042,
+        "propext": 3086
       },
       "violation_count": 0,
       "violations": [],
@@ -11599,6 +11599,15 @@
         },
         {
           "module": "LostNotebook.Core.HickersonG.AppellChangeZ",
+          "decl": "LostNotebook.Core.HickersonG.cHRow.congr_simp",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "module": "LostNotebook.Core.HickersonG.AppellChangeZ",
           "decl": "LostNotebook.Core.HickersonG.jTheta_mul_appellM_eq_basis",
           "axioms": [
             "propext",
@@ -14387,15 +14396,6 @@
         },
         {
           "module": "LostNotebook.Core.ModularSturm.LambertModular",
-          "decl": "LostNotebook.Core.ModularSturm.eisenstein2SubScale.congr_simp",
-          "axioms": [
-            "propext",
-            "Classical.choice",
-            "Quot.sound"
-          ]
-        },
-        {
-          "module": "LostNotebook.Core.ModularSturm.LambertModular",
           "decl": "LostNotebook.Core.ModularSturm.eisenstein2SubScale_apply",
           "axioms": [
             "propext",
@@ -15009,15 +15009,6 @@
         {
           "module": "LostNotebook.Core.ModularSturm.SturmBound",
           "decl": "LostNotebook.Core.ModularSturm.scaleMatGL_smul",
-          "axioms": [
-            "propext",
-            "Classical.choice",
-            "Quot.sound"
-          ]
-        },
-        {
-          "module": "LostNotebook.Core.ModularSturm.SturmBound",
-          "decl": "ZMod.chineseRemainder.congr_simp",
           "axioms": [
             "propext",
             "Classical.choice",
@@ -18697,6 +18688,24 @@
         },
         {
           "module": "LostNotebook.FortyIdentities.SturmP236.Bridge",
+          "decl": "LostNotebook.FortyIdentities.SturmP236.formalU.congr_simp",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "module": "LostNotebook.FortyIdentities.SturmP236.Bridge",
+          "decl": "LostNotebook.FortyIdentities.SturmP236.formalV.congr_simp",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "module": "LostNotebook.FortyIdentities.SturmP236.Bridge",
           "decl": "LostNotebook.FortyIdentities.SturmP236.map_formalU",
           "axioms": [
             "propext",
@@ -19425,24 +19434,6 @@
         {
           "module": "LostNotebook.FortyIdentities.SturmP236.QExpBridge",
           "decl": "LostNotebook.FortyIdentities.SturmP236.dedekindPsi_thirtyNine",
-          "axioms": [
-            "propext",
-            "Classical.choice",
-            "Quot.sound"
-          ]
-        },
-        {
-          "module": "LostNotebook.FortyIdentities.SturmP236.QExpBridge",
-          "decl": "LostNotebook.FortyIdentities.SturmP236.formalU.congr_simp",
-          "axioms": [
-            "propext",
-            "Classical.choice",
-            "Quot.sound"
-          ]
-        },
-        {
-          "module": "LostNotebook.FortyIdentities.SturmP236.QExpBridge",
-          "decl": "LostNotebook.FortyIdentities.SturmP236.formalV.congr_simp",
           "axioms": [
             "propext",
             "Classical.choice",
@@ -20597,15 +20588,6 @@
         },
         {
           "module": "LostNotebook.FortyIdentities.SturmP237.RRForms",
-          "decl": "LostNotebook.FortyIdentities.SturmP237.rrA.congr_simp",
-          "axioms": [
-            "propext",
-            "Classical.choice",
-            "Quot.sound"
-          ]
-        },
-        {
-          "module": "LostNotebook.FortyIdentities.SturmP237.RRForms",
           "decl": "LostNotebook.FortyIdentities.SturmP237.rrA07Tilde_slash_gamma0",
           "axioms": [
             "propext",
@@ -20652,15 +20634,6 @@
         {
           "module": "LostNotebook.FortyIdentities.SturmP237.RRForms",
           "decl": "LostNotebook.FortyIdentities.SturmP237.rrA_mdiff",
-          "axioms": [
-            "propext",
-            "Classical.choice",
-            "Quot.sound"
-          ]
-        },
-        {
-          "module": "LostNotebook.FortyIdentities.SturmP237.RRForms",
-          "decl": "LostNotebook.FortyIdentities.SturmP237.rrB.congr_simp",
           "axioms": [
             "propext",
             "Classical.choice",
@@ -24004,15 +23977,6 @@
         {
           "module": "LostNotebook.MockTheta.SixthOrder.Gamma6P017",
           "decl": "LostNotebook.MockTheta.SixthOrder.lsSum_six_u_plus_one_eq",
-          "axioms": [
-            "propext",
-            "Classical.choice",
-            "Quot.sound"
-          ]
-        },
-        {
-          "module": "LostNotebook.MockTheta.SixthOrder.Gamma6P017Eval",
-          "decl": "LostNotebook.Core.HickersonG.cHRow.congr_simp",
           "axioms": [
             "propext",
             "Classical.choice",
@@ -35376,6 +35340,15 @@
         {
           "module": "LostNotebook.Wave3.SlaterP33",
           "decl": "LostNotebook.Wave3.SlaterP33.ramanujanPsi_mul_p33Series3",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "module": "LostNotebook.Wave3.SturmLambert",
+          "decl": "LostNotebook.Core.ModularSturm.eisenstein2SubScale.congr_simp",
           "axioms": [
             "propext",
             "Classical.choice",

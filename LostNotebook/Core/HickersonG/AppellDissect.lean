@@ -41,12 +41,8 @@ theorem appellM_shift_x {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ)
     (hnd : ¬ (sx * sz = 1 ∧ Q ∣ (ax + az))) :
     appellM hsx (ax + Q) Q hsz az hQ =
       jTheta sz az Q hQ - zC sx * qPow ax * appellM hsx ax Q hsz az hQ := by
-  have hsxz : (sx * sz) ^ 2 = 1 := by
-    calc (sx * sz) ^ 2 = sx ^ 2 * sz ^ 2 := by ring
-      _ = 1 := by rw [hsx, hsz, mul_one]
-  have hnsz : (-sz) ^ 2 = 1 := by
-    calc (-sz) ^ 2 = sz ^ 2 := by ring
-      _ = 1 := hsz
+  have hsxz : (sx * sz) ^ 2 = 1 := by rw [mul_pow, hsx, hsz, mul_one]
+  have hnsz : (-sz) ^ 2 = 1 := by rw [neg_sq, hsz]
   have hterm_eq : ∀ r : ℤ,
       zSignPow (-sz) r * qPow (jExp Q az r) * invOneSub (sx * sz) (ax + Q + az + Q * (r - 1)) =
       zSignPow (-sz) r * qPow (jExp Q az r) -
@@ -54,40 +50,24 @@ theorem appellM_shift_x {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ)
           (zSignPow (-sz) (r + 1) * qPow (jExp Q az (r + 1)) *
             invOneSub (sx * sz) (ax + az + Q * ((r + 1) - 1))) := by
     intro r
-    have harg : ax + Q + az + Q * (r - 1) = ax + az + Q * r := by ring
-    have harg' : ax + az + Q * ((r + 1) - 1) = ax + az + Q * r := by ring
-    rw [harg, harg']
-    have hne : ¬ (sx * sz = 1 ∧ ax + az + Q * r = 0) := by
-      intro ⟨hs, he⟩
-      exact hnd ⟨hs, ⟨-r, by linarith⟩⟩
+    rw [show ax + Q + az + Q * (r - 1) = ax + az + Q * r by ring,
+      show ax + az + Q * ((r + 1) - 1) = ax + az + Q * r by ring]
     have hinv : invOneSub (sx * sz) (ax + az + Q * r) =
         1 + zC (sx * sz) * qPow (ax + az + Q * r) * invOneSub (sx * sz) (ax + az + Q * r) := by
-      have hm := mul_invOneSub hsxz (ax + az + Q * r) hne
+      have hm := mul_invOneSub hsxz (ax + az + Q * r) fun ⟨hs, he⟩ ↦ hnd ⟨hs, ⟨-r, by linarith⟩⟩
       linear_combination hm
     have hexp : jExp Q az r + (ax + az + Q * r) = ax + jExp Q az (r + 1) := by
       unfold jExp
-      have h1 := two_mul_div_two_mul_pred r
-      have h2 := two_mul_div_two_mul_pred (r + 1)
       have hmul : 2 * (Q * (r * (r - 1) / 2) + az * r + (ax + az + Q * r)) =
           2 * (ax + (Q * ((r + 1) * ((r + 1) - 1) / 2) + az * (r + 1))) := by
-        linear_combination Q * h1 - Q * h2
+        linear_combination Q * two_mul_div_two_mul_pred r - Q * two_mul_div_two_mul_pred (r + 1)
       omega
-    have hsign : zSignPow (-sz) (r + 1) = -zC sz * zSignPow (-sz) r := by
-      rw [zSignPow_add hnsz, zSignPow_one, zC_neg]; ring
     have hq : qPow (jExp Q az r) * qPow (ax + az + Q * r) = qPow ax * qPow (jExp Q az (r + 1)) := by
       rw [qPow_mul_qPow, hexp, ← qPow_mul_qPow]
-    rw [hsign]
-    calc zSignPow (-sz) r * qPow (jExp Q az r) * invOneSub (sx * sz) (ax + az + Q * r)
-        = zSignPow (-sz) r * qPow (jExp Q az r) *
-            (1 + zC (sx * sz) * qPow (ax + az + Q * r) * invOneSub (sx * sz) (ax + az + Q * r)) := by
-            conv_lhs => rw [hinv]
-      _ = zSignPow (-sz) r * qPow (jExp Q az r) +
-          zC sx * zC sz * zSignPow (-sz) r * (qPow (jExp Q az r) * qPow (ax + az + Q * r)) *
-            invOneSub (sx * sz) (ax + az + Q * r) := by rw [zC_mul]; ring
-      _ = zSignPow (-sz) r * qPow (jExp Q az r) +
-          zC sx * zC sz * zSignPow (-sz) r * (qPow ax * qPow (jExp Q az (r + 1))) *
-            invOneSub (sx * sz) (ax + az + Q * r) := by rw [hq]
-      _ = _ := by ring
+    rw [zSignPow_add hnsz, zSignPow_one, zC_neg]
+    linear_combination (zSignPow (-sz) r * qPow (jExp Q az r)) * hinv +
+      (zSignPow (-sz) r * zC (sx * sz) * invOneSub (sx * sz) (ax + az + Q * r)) * hq +
+      (zSignPow (-sz) r * qPow ax * qPow (jExp Q az (r + 1)) * invOneSub (sx * sz) (ax + az + Q * r)) * zC_mul sx sz
   unfold appellM jTheta
   have h1 := isSummableLS_appellM hsx (ax + Q) hsz az hQ
   have h2 := isSummableLS_jTheta sz az hQ
@@ -103,20 +83,13 @@ lemma appellM_shift_x_neg {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ)
     (hnd : ¬ (sx * sz = 1 ∧ Q ∣ (ax + az))) :
     appellM hsx (ax - Q) Q hsz az hQ =
       zC sx * qPow (Q - ax) * (jTheta sz az Q hQ - appellM hsx ax Q hsz az hQ) := by
-  have hnd' : ¬ (sx * sz = 1 ∧ Q ∣ ((ax - Q) + az)) := by
-    intro ⟨hs, k, hk⟩
-    exact hnd ⟨hs, k + 1, by linarith⟩
-  have h := appellM_shift_x hsx (ax - Q) hsz az hQ hnd'
+  have h := appellM_shift_x hsx (ax - Q) hsz az hQ fun ⟨hs, k, hk⟩ ↦ hnd ⟨hs, k + 1, by linarith⟩
   rw [show (ax - Q) + Q = ax by ring] at h
   have hsx2 : zC sx * zC sx = 1 := by rw [← zC_mul, ← sq, hsx, zC_one]
   have hq : qPow (Q - ax) * qPow (ax - Q) = 1 := by
     rw [qPow_mul_qPow, show Q - ax + (ax - Q) = 0 by ring, qPow_zero]
-  calc appellM hsx (ax - Q) Q hsz az hQ
-      = (zC sx * zC sx) * (qPow (Q - ax) * qPow (ax - Q)) * appellM hsx (ax - Q) Q hsz az hQ := by
-          rw [hsx2, hq]; ring
-    _ = zC sx * qPow (Q - ax) * (zC sx * qPow (ax - Q) * appellM hsx (ax - Q) Q hsz az hQ) := by ring
-    _ = zC sx * qPow (Q - ax) * (jTheta sz az Q hQ - appellM hsx ax Q hsz az hQ) := by
-          congr 1; linear_combination h
+  linear_combination -(appellM hsx (ax - Q) Q hsz az hQ) * hsx2 -
+    (zC sx ^ 2 * appellM hsx (ax - Q) Q hsz az hQ) * hq + zC sx * qPow (Q - ax) * h
 
 /-! ### Section 2: Root-of-Unity-Free General `n`-Dissection of `appellM` -/
 
@@ -183,32 +156,12 @@ lemma invOneSub_dissect_n {n : ℕ} (hn : 0 < n) {s : ℤ} (hs : s ^ 2 = 1) (a :
 
 private lemma zSignPow_pow_eq {s : ℤ} (hs : s ^ 2 = 1) (n : ℕ) (k : ℤ) :
     zSignPow (s ^ n) k = zSignPow s ((n : ℤ) * k) := by
-  have hpow : ∀ m : ℕ, s ^ m = if (m : ℤ) % 2 = 0 then 1 else s := by
-    intro m
-    rcases Nat.even_or_odd m with ⟨t, rfl⟩ | ⟨t, rfl⟩
-    · rw [ite_eq_left (by omega), show t + t = 2 * t by ring, pow_mul, hs, one_pow]
-    · rw [ite_eq_right (by omega), pow_succ, pow_mul, hs, one_pow, one_mul]
-  rw [hpow n]
-  unfold zSignPow
-  by_cases hn2 : (n : ℤ) % 2 = 0
-  · rw [ite_eq_left hn2]
-    have hnk : ((n : ℤ) * k) % 2 = 0 := by
-      obtain ⟨t, ht⟩ : ∃ t : ℤ, (n : ℤ) = 2 * t := Int.dvd_of_emod_eq_zero hn2
-      rw [ht, show 2 * t * k = 2 * (t * k) by ring]; omega
-    rw [ite_eq_left hnk]
-    split_ifs <;> simp
-  · rw [ite_eq_right hn2]
-    have hn1 : (n : ℤ) % 2 = 1 := by omega
-    have hiff : ((n : ℤ) * k) % 2 = 0 ↔ k % 2 = 0 := by
-      constructor <;> intro h
-      · by_contra hk
-        have hk1 : k % 2 = 1 := by omega
-        have : ((n : ℤ) * k) % 2 = 1 := by rw [Int.mul_emod, hn1, hk1]; decide
-        omega
-      · rw [Int.mul_emod, hn1, h]; decide
-    by_cases hk : k % 2 = 0
-    · rw [ite_eq_left hk, ite_eq_left (hiff.mpr hk)]
-    · rw [ite_eq_right hk, ite_eq_right (fun hc ↦ hk (hiff.mp hc))]
+  rcases Nat.even_or_odd n with ⟨t, rfl⟩ | ⟨t, rfl⟩
+  · rw [show t + t = 2 * t by ring, pow_mul, hs, one_pow, zSignPow_one_base,
+      show ((2 * t : ℕ) : ℤ) * k = 2 * ((t : ℤ) * k) by push_cast; ring, zSignPow_two_mul]
+  · rw [pow_succ, pow_mul, hs, one_pow, one_mul,
+      show ((2 * t + 1 : ℕ) : ℤ) * k = 2 * ((t : ℤ) * k) + k by push_cast; ring,
+      zSignPow_add hs, zSignPow_two_mul, one_mul]
 
 /-- **Root-of-Unity-Free General `n`-Dissection of `appellM`**:
 for every `n > 0`, `sx² = sz² = 1`, `Q > 0`, excluding only the even-`n` pole
@@ -368,12 +321,7 @@ theorem appellM_raw_dissect {n : ℕ} (hn : 0 < n)
         simp only [Finset.mem_Icc] at hr hnot
         have : L ≤ n * L := Nat.le_mul_of_pos_left L hn
         exact (hBC r).2 d (by omega)))
-  have hcoeff_sum : ∀ (S : Finset ℕ) (f : ℕ → LSQ), (∑ i ∈ S, f i).coeff d = ∑ i ∈ S, (f i).coeff d := by
-    intro S f
-    induction S using Finset.cons_induction with
-    | empty => simp
-    | cons x S hx ih => rw [Finset.sum_cons, Finset.sum_cons, HahnSeries.coeff_add, ih]
-  rw [hLHS, hcoeff_sum]
+  rw [hLHS, HahnSeries.coeff_sum]
   have hRHS_each : ∀ t ∈ Finset.range n,
       (∑ j ∈ Finset.range n,
         zSignPow (-sz) (t : ℤ) * zSignPow (sx * sz) (j : ℤ) *
@@ -387,7 +335,7 @@ theorem appellM_raw_dissect {n : ℕ} (hn : 0 < n)
           invOneSub (sx * sz) (ax + az + Q * ((n : ℤ) * k + (t : ℤ) - 1))).coeff d := by
     intro t ht
     have ht_lt : t < n := Finset.mem_range.mp ht
-    rw [hcoeff_sum]
+    rw [HahnSeries.coeff_sum]
     have hinner : ∀ j ∈ Finset.range n,
         (zSignPow (-sz) (t : ℤ) * zSignPow (sx * sz) (j : ℤ) *
           qPow (Q * ((t : ℤ) * ((t : ℤ) - 1) / 2) + az * (t : ℤ) + (ax + az + Q * ((t : ℤ) - 1)) * (j : ℤ)) *
@@ -402,19 +350,16 @@ theorem appellM_raw_dissect {n : ℕ} (hn : 0 < n)
       intro j hj
       have hj_lt : j < n := Finset.mem_range.mp hj
       unfold appellM
-      rw [← lsSum_mul_left]
-      rw [coeff_lsSum_eq_Icc (isSummableLS_mul_left _ (isSummableLS_appellM hsx' _ hsz' _ hn2Q)) (M := L) fun k hk ↦ by
-        rw [hterm_eq t j k]
-        exact hvan_R t j k (hM1 t j ht_lt hj_lt k (by omega))]
-      refine Finset.sum_congr rfl fun k _ ↦ by rw [hterm_eq t j k]
+      rw [← lsSum_mul_left,
+        coeff_lsSum_eq_Icc (isSummableLS_mul_left _ (isSummableLS_appellM hsx' _ hsz' _ hn2Q)) (M := L) fun k hk ↦ by
+          rw [hterm_eq t j k]; exact hvan_R t j k (hM1 t j ht_lt hj_lt k (by omega))]
+      exact Finset.sum_congr rfl fun k _ ↦ by rw [hterm_eq t j k]
     rw [Finset.sum_congr rfl hinner, Finset.sum_comm]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [← hcoeff_sum, ← Finset.mul_sum]
-    congr 2
-    symm
-    refine invOneSub_dissect_n hn hsxz (ax + az + Q * ((n : ℤ) * k + (t : ℤ) - 1)) ?_
-    intro hev ⟨hs, ha0⟩
-    exact hnd hev ⟨hs, ⟨-(((n : ℤ) * k + (t : ℤ) - 1)), by linarith⟩⟩
+    rw [← HahnSeries.coeff_sum, ← Finset.mul_sum]
+    congr 2; symm
+    exact invOneSub_dissect_n hn hsxz (ax + az + Q * ((n : ℤ) * k + (t : ℤ) - 1))
+      fun hev ⟨hs, ha0⟩ ↦ hnd hev ⟨hs, ⟨-(((n : ℤ) * k + (t : ℤ) - 1)), by linarith⟩⟩
   rw [Finset.sum_congr rfl hRHS_each, ← Finset.sum_product']
   symm
   refine Finset.sum_nbij' (fun p : ℕ × ℤ ↦ (n : ℤ) * p.2 + (p.1 : ℤ))
@@ -459,8 +404,7 @@ private lemma jTheta_eq_shift_back {s : ℤ} (hs : s ^ 2 = 1) (a : ℤ) {Q : ℤ
   have hs2 : zC s * zC s = 1 := by rw [← zC_mul, ← sq, hs, zC_one]
   have hq : qPow a * qPow (-a) = 1 := by rw [qPow_mul_qPow, add_neg_cancel, qPow_zero]
   rw [jTheta_shift hs a hQ]
-  calc jTheta s a Q hQ = (zC s * zC s) * (qPow a * qPow (-a)) * jTheta s a Q hQ := by rw [hs2, hq]; ring
-    _ = _ := by ring
+  linear_combination -(jTheta s a Q hQ) * hs2 - (zC s ^ 2 * jTheta s a Q hQ) * hq
 
 private lemma jTheta_base_congr {s a Q₁ Q₂ : ℤ} (hQ₁ : 0 < Q₁) (hQ₂ : 0 < Q₂) (h : Q₁ = Q₂) :
     jTheta s a Q₁ hQ₁ = jTheta s a Q₂ hQ₂ := by subst h; rfl
@@ -663,26 +607,17 @@ theorem appellM_dissect2 {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (hQ 
     rw [hs]
     have hq : qPow (ax + 3 * az) * qPow (-Q - 2 * az) = qPow (ax + az - Q) := by
       rw [qPow_mul_qPow]; congr 1; ring
-    calc jX1Z * jTheta (-1) (Q - 2 * az) (4 * Q) h4Q +
-          zC (sx * sz) * qPow (ax + az - Q) * jX0Z * jTheta (-1) (3 * Q - 2 * az) (4 * Q) h4Q
-        = jX1Z * jTheta (-1) (Q - 2 * az) (4 * Q) h4Q +
-          zC (sx * sz) * (qPow (ax + 3 * az) * qPow (-Q - 2 * az)) * jX0Z *
-            jTheta (-1) (3 * Q - 2 * az) (4 * Q) h4Q := by rw [hq]
-      _ = _ := by ring
+    linear_combination -(zC (sx * sz) * jX0Z * jTheta (-1) (3 * Q - 2 * az) (4 * Q) h4Q) * hq
   have hPB : -zC sz * qPow az * jX1Z * jTheta (-1) (3 * Q - 2 * az) (4 * Q) h4Q -
       zC sx * qPow (ax + 2 * az) * jX0Z * jTheta (-1) (5 * Q - 2 * az) (4 * Q) h4Q =
       -zC sz * qPow az *
         (jTheta (-sx * sz) (ax + az) (2 * Q) h2Q * jTheta (-sx * sz) (-Q + ax + 3 * az) (2 * Q) h2Q) := by
     have hs := schroeter_identity hnsxz hnsxz (ax + az) (-Q + ax + 3 * az) h2Q
-    have hsign1 : -((-sx * sz) * (-sx * sz)) = -1 := by
-      calc -((-sx * sz) * (-sx * sz)) = -(sx ^ 2 * sz ^ 2) := by ring
-        _ = -1 := by rw [hsx, hsz, mul_one]
     have hsh : jTheta (-1) (5 * Q - 2 * az) (4 * Q) h4Q =
         qPow (-(Q - 2 * az)) * jTheta (-1) (Q - 2 * az) (4 * Q) h4Q := by
       have h := jTheta_shift hm1 (Q - 2 * az) h4Q
-      rw [show Q - 2 * az + 4 * Q = 5 * Q - 2 * az by ring, zC_neg, zC_one, neg_neg, one_mul] at h
-      exact h
-    rw [hsign1,
+      rw [show Q - 2 * az + 4 * Q = 5 * Q - 2 * az by ring, zC_neg, zC_one, neg_neg, one_mul] at h; exact h
+    rw [show -((-sx * sz) * (-sx * sz)) = -1 by linear_combination -sz ^ 2 * hsx - hsz,
       show (ax + az) + (-Q + ax + 3 * az) = -Q + 2 * ax + 4 * az by ring,
       show 2 * Q + (ax + az) - (-Q + ax + 3 * az) = 3 * Q - 2 * az by ring,
       show 2 * Q + (ax + az) + (-Q + ax + 3 * az) = Q + 2 * ax + 4 * az by ring,
@@ -695,15 +630,9 @@ theorem appellM_dissect2 {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (hQ 
     rw [hs, hsh, zC_mul]
     have hq1 : qPow (ax + 2 * az) * qPow (-(Q - 2 * az)) = qPow az * qPow (-Q + ax + 3 * az) := by
       rw [qPow_mul_qPow, qPow_mul_qPow]; congr 1; ring
-    calc -zC sz * qPow az * jX1Z * jTheta (-1) (3 * Q - 2 * az) (4 * Q) h4Q -
-          zC sx * qPow (ax + 2 * az) * jX0Z * (qPow (-(Q - 2 * az)) * jTheta (-1) (Q - 2 * az) (4 * Q) h4Q)
-        = -zC sz * qPow az * jX1Z * jTheta (-1) (3 * Q - 2 * az) (4 * Q) h4Q -
-          zC sx * (zC sz * zC sz) * (qPow (ax + 2 * az) * qPow (-(Q - 2 * az))) *
-            jX0Z * jTheta (-1) (Q - 2 * az) (4 * Q) h4Q := by rw [hsz2]; ring
-      _ = -zC sz * qPow az * jX1Z * jTheta (-1) (3 * Q - 2 * az) (4 * Q) h4Q -
-          zC sx * (zC sz * zC sz) * (qPow az * qPow (-Q + ax + 3 * az)) *
-            jX0Z * jTheta (-1) (Q - 2 * az) (4 * Q) h4Q := by rw [hq1]
-      _ = _ := by ring
+    linear_combination (zC sx * qPow (ax + 2 * az) * qPow (-(Q - 2 * az)) * jX0Z *
+        jTheta (-1) (Q - 2 * az) (4 * Q) h4Q) * hsz2 -
+      (zC sx * zC sz ^ 2 * jX0Z * jTheta (-1) (Q - 2 * az) (4 * Q) h4Q) * hq1
   set J1 := toLSQ (eulerProdPow ℤ Q.toNat)
   set J2 := toLSQ (eulerProdPow ℤ (2 * Q).toNat)
   have hJ2_ne : J2 ≠ 0 := toLSQ_eulerProdPow_toNat_ne_zero h2Q
@@ -737,55 +666,42 @@ theorem appellM_dissect2 {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (hQ 
               (J2 * jTheta (sx * sz) (ax + az) Q hQ * jTheta (-sx * sz) (ax + az) Q hQ) := by rw [← hnm]
         _ = _ := by ring
     exact mul_left_cancel₀ hJ2_ne hmul
+  have hnm4 : ∀ c : ℤ, J2 ^ 2 * jTheta 1 (2 * c) (4 * Q) h4Q = J4 *
+      jTheta (sx * sz) c (2 * Q) h2Q * jTheta (-sx * sz) c (2 * Q) h2Q := fun c ↦ by
+    have h := jTheta_neg_mul hsxz c h2Q
+    rw [h22Q, hneg_s, jTheta_base_congr _ h4Q (by ring : 2 * (2 * Q) = 4 * Q)] at h
+    exact h.symm
   have hnmB : J2 ^ 2 * jB = -qPow (-(2 * ax + 2 * az)) * J4 *
       jTheta (sx * sz) (ax + az) (2 * Q) h2Q * jTheta (-sx * sz) (ax + az) (2 * Q) h2Q := by
-    have h := jTheta_neg_mul hsxz (ax + az) h2Q
-    rw [h22Q, show 2 * (ax + az) = 2 * ax + 2 * az by ring, hneg_s,
-      jTheta_base_congr _ h4Q (by ring : 2 * (2 * Q) = 4 * Q)] at h
-    rw [hjB_shift]; linear_combination -qPow (-(2 * ax + 2 * az)) * h.symm
+    rw [hjB_shift]; have h := hnm4 (ax + az); rw [show 2 * (ax + az) = 2 * ax + 2 * az by ring] at h
+    linear_combination -qPow (-(2 * ax + 2 * az)) * h
   have hnmA : J2 ^ 2 * jA = J4 *
       jTheta (sx * sz) (Q + ax + az) (2 * Q) h2Q * jTheta (-sx * sz) (Q + ax + az) (2 * Q) h2Q := by
-    have h := jTheta_neg_mul hsxz (Q + ax + az) h2Q
-    rw [h22Q, show 2 * (Q + ax + az) = 2 * Q + 2 * ax + 2 * az by ring, hneg_s,
-      jTheta_base_congr _ h4Q (by ring : 2 * (2 * Q) = 4 * Q)] at h
-    exact h.symm
+    simpa only [show 2 * (Q + ax + az) = 2 * Q + 2 * ax + 2 * az by ring] using hnm4 (Q + ax + az)
   have hnmC1 : J2 ^ 2 * jTheta 1 (2 * Q + 2 * ax + 6 * az) (4 * Q) h4Q = J4 *
       jTheta (sx * sz) (Q + ax + 3 * az) (2 * Q) h2Q * jTheta (-sx * sz) (Q + ax + 3 * az) (2 * Q) h2Q := by
-    have h := jTheta_neg_mul hsxz (Q + ax + 3 * az) h2Q
-    rw [h22Q, show 2 * (Q + ax + 3 * az) = 2 * Q + 2 * ax + 6 * az by ring, hneg_s,
-      jTheta_base_congr _ h4Q (by ring : 2 * (2 * Q) = 4 * Q)] at h
-    exact h.symm
+    simpa only [show 2 * (Q + ax + 3 * az) = 2 * Q + 2 * ax + 6 * az by ring] using hnm4 (Q + ax + 3 * az)
   have hnmC2 : J2 ^ 2 * jTheta 1 (4 * Q + 2 * ax + 6 * az) (4 * Q) h4Q =
       -qPow (-(2 * ax + 6 * az)) * J4 *
         jTheta (sx * sz) (ax + 3 * az) (2 * Q) h2Q * jTheta (-sx * sz) (ax + 3 * az) (2 * Q) h2Q := by
     have hsh := jTheta_shift h1 (2 * ax + 6 * az) h4Q
     rw [show 2 * ax + 6 * az + 4 * Q = 4 * Q + 2 * ax + 6 * az by ring, zC_one] at hsh
-    have h := jTheta_neg_mul hsxz (ax + 3 * az) h2Q
-    rw [h22Q, show 2 * (ax + 3 * az) = 2 * ax + 6 * az by ring, hneg_s,
-      jTheta_base_congr _ h4Q (by ring : 2 * (2 * Q) = 4 * Q)] at h
-    rw [hsh]; linear_combination -qPow (-(2 * ax + 6 * az)) * h.symm
-  have hzc_neg_sxz : -zC (-sx * sz) = zC (sx * sz) := by
-    rw [show -sx * sz = -(sx * sz) by ring, zC_neg, neg_neg]
-  have hsh_m1 : jTheta (-sx * sz) (-Q + ax + az) (2 * Q) h2Q =
-      zC (sx * sz) * qPow (-Q + ax + az) * jTheta (-sx * sz) (Q + ax + az) (2 * Q) h2Q := by
-    have h := jTheta_eq_shift_back hnsxz (-Q + ax + az) h2Q
-    rw [show -Q + ax + az + 2 * Q = Q + ax + az by ring, hzc_neg_sxz] at h
-    exact h
-  have hsh_m2 : jTheta (-sx * sz) (-Q + ax + 3 * az) (2 * Q) h2Q =
-      zC (sx * sz) * qPow (-Q + ax + 3 * az) * jTheta (-sx * sz) (Q + ax + 3 * az) (2 * Q) h2Q := by
-    have h := jTheta_eq_shift_back hnsxz (-Q + ax + 3 * az) h2Q
-    rw [show -Q + ax + 3 * az + 2 * Q = Q + ax + 3 * az by ring, hzc_neg_sxz] at h
-    exact h
-  have hsp_m1 : J1 * (jTheta (-sx * sz) (ax + az) (2 * Q) h2Q * jTheta (-sx * sz) (Q + ax + az) (2 * Q) h2Q) =
-      J2 ^ 2 * jTheta (-sx * sz) (ax + az) Q hQ := by
-    have h := jTheta_split2 hnsxz (ax + az) hQ
-    rw [show ax + az + Q = Q + ax + az by ring] at h
-    linear_combination -h
-  have hsp_m2 : J1 * (jTheta (-sx * sz) (ax + 3 * az) (2 * Q) h2Q * jTheta (-sx * sz) (Q + ax + 3 * az) (2 * Q) h2Q) =
-      J2 ^ 2 * jTheta (-sx * sz) (ax + 3 * az) Q hQ := by
-    have h := jTheta_split2 hnsxz (ax + 3 * az) hQ
-    rw [show ax + 3 * az + Q = Q + ax + 3 * az by ring] at h
-    linear_combination -h
+    have h := hnm4 (ax + 3 * az); rw [show 2 * (ax + 3 * az) = 2 * ax + 6 * az by ring] at h
+    rw [hsh]; linear_combination -qPow (-(2 * ax + 6 * az)) * h
+  have hsh2Q : ∀ c : ℤ, jTheta (-sx * sz) (-Q + c) (2 * Q) h2Q =
+      zC (sx * sz) * qPow (-Q + c) * jTheta (-sx * sz) (Q + c) (2 * Q) h2Q := fun c ↦ by
+    have h := jTheta_eq_shift_back hnsxz (-Q + c) h2Q
+    rw [show -Q + c + 2 * Q = Q + c by ring, show -zC (-sx * sz) = zC (sx * sz) by
+      rw [show -sx * sz = -(sx * sz) by ring, zC_neg, neg_neg]] at h; exact h
+  have hsp2Q : ∀ c : ℤ, J1 * (jTheta (-sx * sz) c (2 * Q) h2Q * jTheta (-sx * sz) (Q + c) (2 * Q) h2Q) =
+      J2 ^ 2 * jTheta (-sx * sz) c Q hQ := fun c ↦ by
+    have h := jTheta_split2 hnsxz c hQ; rw [show c + Q = Q + c by ring] at h; linear_combination -h
+  have hsh_m1 := hsh2Q (ax + az); have hsh_m2 := hsh2Q (ax + 3 * az)
+  have hsp_m1 := hsp2Q (ax + az); have hsp_m2 := hsp2Q (ax + 3 * az)
+  rw [show -Q + (ax + az) = -Q + ax + az by ring, show Q + (ax + az) = Q + ax + az by ring] at hsh_m1
+  rw [show -Q + (ax + 3 * az) = -Q + ax + 3 * az by ring, show Q + (ax + 3 * az) = Q + ax + 3 * az by ring] at hsh_m2
+  rw [show Q + (ax + az) = Q + ax + az by ring] at hsp_m1
+  rw [show Q + (ax + 3 * az) = Q + ax + 3 * az by ring] at hsp_m2
   have hSch3 : jTheta (sx * sz) (ax + az) (2 * Q) h2Q * jTheta (sx * sz) (Q + ax + 3 * az) (2 * Q) h2Q -
       zC sz * qPow (-az) * jTheta (sx * sz) (Q + ax + az) (2 * Q) h2Q * jTheta (sx * sz) (ax + 3 * az) (2 * Q) h2Q =
       -zC sz * qPow (-az) * jTheta (-sx) (ax + 2 * az) Q hQ * jTheta sz az Q hQ := by

@@ -104,35 +104,21 @@ private lemma etaCuspVal24N_30 (e : E8) :
     (etaCuspVal24N 30 e.toFn 15 = 30*e.a1 + 15*e.a2 + 90*e.a3 + 150*e.a5 + 45*e.a6 + 75*e.a10 + 450*e.a15 + 225*e.a30) ∧
     (etaCuspVal24N 30 e.toFn 30 = 30*(e.a1 + 2*e.a2 + 3*e.a3 + 5*e.a5 + 6*e.a6 + 10*e.a10 + 15*e.a15 + 30*e.a30)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · unfold etaCuspVal24N
-    rw [sum_div30]
+  · unfold etaCuspVal24N; rw [sum_div30]
     simp only [E8.toFn, e30, ↓reduceIte, Nat.reduceEqDiff, Nat.reduceDiv, Nat.reduceGcd]
-    push_cast
-    ring
+    push_cast; ring
 
 private lemma mod2_offset_all (a1 a2 a3 a5 a6 a10 a15 a30 : ℤ)
     (hw : (a1 + a2 + a3 + a5 + a6 + a10 + a15 + a30) % 2 = 0)
     (hp2 : (a2 + a6 + a10 + a30) % 2 = 0)
     (hp3 : (a3 + a6 + a15 + a30) % 2 = 0)
     (hp5 : (a5 + a10 + a15 + a30) % 2 = 0) :
-    let b1 := a5 % 2
-    let b2 := a10 % 2
-    let b3 := (a30 + a10) % 2
-    let b4 := (a6 + a30) % 2
-    (a1 - (b1 - 2 * b3 - b4)) % 2 = 0 ∧
-    (a2 - (b2 + 4 * b3 - b4)) % 2 = 0 ∧
-    (a3 - (b1 - b3 + 3 * b4)) % 2 = 0 ∧
-    (a5 - b1) % 2 = 0 ∧
-    (a6 - (b2 + b3 + 3 * b4)) % 2 = 0 ∧
-    (a10 - b2) % 2 = 0 ∧
-    (a15 - (b1 + 3 * b3)) % 2 = 0 ∧
-    (a30 - (b2 - b3)) % 2 = 0 := by
-  intro b1 b2 b3 b4
-  have h1 : b1 = a5 % 2 := rfl
-  have h2 : b2 = a10 % 2 := rfl
-  have h3 : b3 = (a30 + a10) % 2 := rfl
-  have h4 : b4 = (a6 + a30) % 2 := rfl
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+    let b1 := a5 % 2; let b2 := a10 % 2; let b3 := (a30 + a10) % 2; let b4 := (a6 + a30) % 2
+    (a1 - (b1 - 2 * b3 - b4)) % 2 = 0 ∧ (a2 - (b2 + 4 * b3 - b4)) % 2 = 0 ∧
+    (a3 - (b1 - b3 + 3 * b4)) % 2 = 0 ∧ (a5 - b1) % 2 = 0 ∧
+    (a6 - (b2 + b3 + 3 * b4)) % 2 = 0 ∧ (a10 - b2) % 2 = 0 ∧
+    (a15 - (b1 + 3 * b3)) % 2 = 0 ∧ (a30 - (b2 - b3)) % 2 = 0 := by
+  dsimp only; refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
 
 lemma Term8.valid_of_validB (k : ℕ) (t : Term8) (hk : Even k) (h : t.validB k = true) :
     t.toFull.Valid k := by
@@ -140,140 +126,69 @@ lemma Term8.valid_of_validB (k : ℕ) (t : Term8) (hk : Even k) (h : t.validB k 
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   rcases h with ⟨⟨⟨⟨⟨⟨hs1, hs2⟩, hw⟩, hp2⟩, hp3⟩, hp5⟩,
     ⟨⟨⟨⟨⟨⟨⟨hc1, hc2⟩, hc3⟩, hc5⟩, hc6⟩, hc10⟩, hc15⟩, hc30⟩⟩
+  unfold EtaTerm30Full.Valid Term8.toFull; dsimp only
   set e := t.exp
   have hcusp_eq := etaCuspVal24N_30 e
-  have hfn : ∀ d, e.toFn d = e30 e.a1 e.a2 e.a3 e.a5 e.a6 e.a10 e.a15 e.a30 d := fun _ ↦ rfl
-  unfold EtaTerm30Full.Valid Term8.toFull
-  dsimp only
-  have hsum1 : ∑ δ ∈ (30 : ℕ).divisors, (δ : ℤ) * e.toFn δ = 24 * (t.shift : ℤ) := by
-    rw [sum_div30]
-    simp only [hfn, e30, ↓reduceIte, Nat.reduceEqDiff, Nat.cast_one, Nat.cast_ofNat]
-    linarith
-  have hcusps : ∀ c ∈ (30 : ℕ).divisors, 0 ≤ etaCuspVal24N 30 e.toFn c := by
-    intro c hc
-    rw [show (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} by decide] at hc
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.1]
-    rcases Finset.mem_insert.mp hc with rfl | hc; · linarith [hcusp_eq.2.2.2.2.2.2.1]
-    rcases Finset.mem_singleton.mp hc with rfl; · linarith [hcusp_eq.2.2.2.2.2.2.2]
+  have hdiv30 : (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} := by decide
   have hval_eval : e.toFn 1 = e.a1 ∧ e.toFn 2 = e.a2 ∧ e.toFn 3 = e.a3 ∧ e.toFn 5 = e.a5 ∧
       e.toFn 6 = e.a6 ∧ e.toFn 10 = e.a10 ∧ e.toFn 15 = e.a15 ∧ e.toFn 30 = e.a30 := by
-    simp [hfn, e30]
-  have hflag : ∀ (x : ℤ), (if x % 2 ≠ 0 then (1 : ℤ) else 0) = x % 2 := fun x ↦ by
+    simp [E8.toFn, e30]
+  have hsum1 : ∑ δ ∈ (30 : ℕ).divisors, (δ : ℤ) * e.toFn δ = 24 * (t.shift : ℤ) := by
+    rw [sum_div30]; simp only [E8.toFn, e30, ↓reduceIte, Nat.reduceEqDiff, Nat.cast_one, Nat.cast_ofNat]
+    linarith
+  have hcusps : ∀ c ∈ (30 : ℕ).divisors, 0 ≤ etaCuspVal24N 30 e.toFn c := by
+    intro c hc; rw [hdiv30] at hc
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> linarith [hcusp_eq]
+  have hflag : ∀ (P : Prop) [Decidable P] (v : ℤ) (x : ℤ), (P ↔ x % 2 ≠ 0) →
+      (if P then v else 0) = (x % 2) * v := fun P _ v x hP ↦ by
     by_cases hx : x % 2 = 0
-    · simp [hx]
+    · have : ¬ P := fun hp ↦ hP.mp hp hx; simp [this, hx]
     · have hx1 : x % 2 = 1 := by omega
-      simp [hx1]
-  have hif_mul : ∀ (P : Prop) [Decidable P] (v : ℤ),
-      (if P then v else 0) = (if P then (1 : ℤ) else 0) * v := fun P _ v ↦ by
-    by_cases hP : P <;> simp [hP]
-  let b1 : ℤ := e.a5 % 2
-  let b2 : ℤ := e.a10 % 2
-  let b3 : ℤ := (e.a30 + e.a10) % 2
-  let b4 : ℤ := (e.a6 + e.a30) % 2
+      have : P := hP.mpr hx; simp [this, hx1]
+  let b1 : ℤ := e.a5 % 2; let b2 : ℤ := e.a10 % 2
+  let b3 : ℤ := (e.a30 + e.a10) % 2; let b4 : ℤ := (e.a6 + e.a30) % 2
   have hoff_gen : ∀ δ, fullOffset30 e.toFn δ =
       b1 * r15_30 δ + b2 * r30_30 δ + b3 * r36_gen δ + b4 * r6_30 δ := fun δ ↦ by
     unfold fullOffset30
     rw [hval_eval.2.2.2.1, hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2,
-      hif_mul _ (r15_30 δ), hif_mul _ (r30_30 δ), hif_mul _ (r36_gen δ), hif_mul _ (r6_30 δ),
-      hflag, hflag, hflag, hflag]
+      hflag _ _ e.a5 Iff.rfl, hflag _ _ e.a10 Iff.rfl,
+      hflag _ _ (e.a30 + e.a10) Iff.rfl, hflag _ _ (e.a6 + e.a30) Iff.rfl]
   have hoff :
-      fullOffset30 e.toFn 1 = b1 - 2 * b3 - b4 ∧
-      fullOffset30 e.toFn 2 = b2 + 4 * b3 - b4 ∧
-      fullOffset30 e.toFn 3 = b1 - b3 + 3 * b4 ∧
-      fullOffset30 e.toFn 5 = b1 ∧
-      fullOffset30 e.toFn 6 = b2 + b3 + 3 * b4 ∧
-      fullOffset30 e.toFn 10 = b2 ∧
-      fullOffset30 e.toFn 15 = b1 + 3 * b3 ∧
-      fullOffset30 e.toFn 30 = b2 - b3 := by
+      fullOffset30 e.toFn 1 = b1 - 2 * b3 - b4 ∧ fullOffset30 e.toFn 2 = b2 + 4 * b3 - b4 ∧
+      fullOffset30 e.toFn 3 = b1 - b3 + 3 * b4 ∧ fullOffset30 e.toFn 5 = b1 ∧
+      fullOffset30 e.toFn 6 = b2 + b3 + 3 * b4 ∧ fullOffset30 e.toFn 10 = b2 ∧
+      fullOffset30 e.toFn 15 = b1 + 3 * b3 ∧ fullOffset30 e.toFn 30 = b2 - b3 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · rw [hoff_gen]
-      simp only [r15_30, r30_30, r36_gen, r6_30, e30, ↓reduceIte, Nat.reduceEqDiff]
-      ring
+    · rw [hoff_gen]; simp only [r15_30, r30_30, r36_gen, r6_30, e30, ↓reduceIte, Nat.reduceEqDiff]; ring
   have hfw : fullWeight30 e.toFn = 2 * b1 + 2 * b2 + 2 * b3 + 2 * b4 := by
     unfold fullWeight30
     rw [hval_eval.2.2.2.1, hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2,
-      hif_mul _ 2, hif_mul _ 2, hif_mul _ 2, hif_mul _ 2, hflag, hflag, hflag, hflag]
-    ring
-  clear hcusp_eq hc1 hc2 hc3 hc5 hc6 hc10 hc15 hc30 hoff_gen hflag hif_mul
-  have hev_all :
-      (e.a1 - fullOffset30 e.toFn 1) % 2 = 0 ∧
-      (e.a2 - fullOffset30 e.toFn 2) % 2 = 0 ∧
-      (e.a3 - fullOffset30 e.toFn 3) % 2 = 0 ∧
-      (e.a5 - fullOffset30 e.toFn 5) % 2 = 0 ∧
-      (e.a6 - fullOffset30 e.toFn 6) % 2 = 0 ∧
-      (e.a10 - fullOffset30 e.toFn 10) % 2 = 0 ∧
-      (e.a15 - fullOffset30 e.toFn 15) % 2 = 0 ∧
-      (e.a30 - fullOffset30 e.toFn 30) % 2 = 0 := by
-    rw [hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1, hoff.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2]
-    exact mod2_offset_all e.a1 e.a2 e.a3 e.a5 e.a6 e.a10 e.a15 e.a30
-      (by rw [hw]; omega) hp2 hp3 hp5
-  have hdiv2 : ∀ x : ℤ, x % 2 = 0 → x = 2 * (x / 2) := fun x hx ↦
-    (Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hx)).symm
+      hflag _ _ e.a5 Iff.rfl, hflag _ _ e.a10 Iff.rfl,
+      hflag _ _ (e.a30 + e.a10) Iff.rfl, hflag _ _ (e.a6 + e.a30) Iff.rfl]; ring
+  clear hcusp_eq hc1 hc2 hc3 hc5 hc6 hc10 hc15 hc30 hoff_gen hflag
+  have hev_all := mod2_offset_all e.a1 e.a2 e.a3 e.a5 e.a6 e.a10 e.a15 e.a30
+    (by rw [hw]; omega) hp2 hp3 hp5
   have h12 : ∀ x : ℤ, x % 2 = 0 → 2 * (x / 2) = x := fun x hx ↦
     Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hx)
+  have ha1 := h12 _ hev_all.1; have ha2 := h12 _ hev_all.2.1
+  have ha3 := h12 _ hev_all.2.2.1; have ha5 := h12 _ hev_all.2.2.2.1
+  have ha6 := h12 _ hev_all.2.2.2.2.1; have ha10 := h12 _ hev_all.2.2.2.2.2.1
+  have ha15 := h12 _ hev_all.2.2.2.2.2.2.1; have ha30 := h12 _ hev_all.2.2.2.2.2.2.2
   obtain ⟨k2, rfl⟩ := hk
   refine ⟨hsum1, hcusps, ?_, ?_, ?_, ?_, ?_⟩
-  · intro δ hδ
-    rw [show (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} by decide] at hδ
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.1]; exact hdiv2 _ hev_all.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.1]; exact hdiv2 _ hev_all.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.1]; exact hdiv2 _ hev_all.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.1
-    rcases Finset.mem_insert.mp hδ with rfl | hδ; · rw [hval_eval.2.2.2.2.2.2.1]; exact hdiv2 _ hev_all.2.2.2.2.2.2.1
-    rcases Finset.mem_singleton.mp hδ with rfl; · rw [hval_eval.2.2.2.2.2.2.2]; exact hdiv2 _ hev_all.2.2.2.2.2.2.2
-  · rw [sum_div30, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
-      hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2,
-      hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1, hoff.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2, hfw]
-    have ha1 := h12 _ (hoff.1 ▸ hev_all.1)
-    have ha2 := h12 _ (hoff.2.1 ▸ hev_all.2.1)
-    have ha3 := h12 _ (hoff.2.2.1 ▸ hev_all.2.2.1)
-    have ha5 := h12 _ (hoff.2.2.2.1 ▸ hev_all.2.2.2.1)
-    have ha6 := h12 _ (hoff.2.2.2.2.1 ▸ hev_all.2.2.2.2.1)
-    have ha10 := h12 _ (hoff.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.1)
-    have ha15 := h12 _ (hoff.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.1)
-    have ha30 := h12 _ (hoff.2.2.2.2.2.2.2 ▸ hev_all.2.2.2.2.2.2.2)
-    push_cast at hw ⊢
-    linarith
-  · rw [hfw]; refine ⟨(k2 : ℤ) - b1 - b2 - b3 - b4, ?_⟩; push_cast; ring
-  · rw [sum_div30, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
-      hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2,
-      hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1, hoff.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2]
-    have ha1 := h12 _ (hoff.1 ▸ hev_all.1)
-    have ha2 := h12 _ (hoff.2.1 ▸ hev_all.2.1)
-    have ha3 := h12 _ (hoff.2.2.1 ▸ hev_all.2.2.1)
-    have ha5 := h12 _ (hoff.2.2.2.1 ▸ hev_all.2.2.2.1)
-    have ha6 := h12 _ (hoff.2.2.2.2.1 ▸ hev_all.2.2.2.2.1)
-    have ha10 := h12 _ (hoff.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.1)
-    have ha15 := h12 _ (hoff.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.1)
-    have ha30 := h12 _ (hoff.2.2.2.2.2.2.2 ▸ hev_all.2.2.2.2.2.2.2)
-    refine ⟨(t.shift : ℤ) - b1 - 2 * b2 - b3 - b4, ?_⟩
-    norm_num; linarith
-  · rw [sum_div30, hval_eval.1, hval_eval.2.1, hval_eval.2.2.1, hval_eval.2.2.2.1,
-      hval_eval.2.2.2.2.1, hval_eval.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.1, hval_eval.2.2.2.2.2.2.2,
-      hoff.1, hoff.2.1, hoff.2.2.1, hoff.2.2.2.1, hoff.2.2.2.2.1, hoff.2.2.2.2.2.1,
-      hoff.2.2.2.2.2.2.1, hoff.2.2.2.2.2.2.2]
+  · intro δ hδ; rw [hdiv30] at hδ
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hδ
+    rcases hδ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp only [hval_eval, hoff] <;> linarith
+  · rw [sum_div30]; simp only [hval_eval, hoff, hfw]; push_cast at hw ⊢; linarith
+  · rw [hfw]; exact ⟨(k2 : ℤ) - b1 - b2 - b3 - b4, by push_cast; ring⟩
+  · rw [sum_div30]; simp only [hval_eval, hoff]
+    refine ⟨(t.shift : ℤ) - b1 - 2 * b2 - b3 - b4, ?_⟩; norm_num; linarith
+  · rw [sum_div30]; simp only [hval_eval, hoff]
     obtain ⟨m2, hm2⟩ : ∃ m2 : ℤ, 30 * e.a1 + 15 * e.a2 + 10 * e.a3 + 6 * e.a5 + 5 * e.a6 +
         3 * e.a10 + 2 * e.a15 + e.a30 = 24 * m2 := Int.dvd_of_emod_eq_zero hs2
-    have ha1 := h12 _ (hoff.1 ▸ hev_all.1)
-    have ha2 := h12 _ (hoff.2.1 ▸ hev_all.2.1)
-    have ha3 := h12 _ (hoff.2.2.1 ▸ hev_all.2.2.1)
-    have ha5 := h12 _ (hoff.2.2.2.1 ▸ hev_all.2.2.2.1)
-    have ha6 := h12 _ (hoff.2.2.2.2.1 ▸ hev_all.2.2.2.2.1)
-    have ha10 := h12 _ (hoff.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.1)
-    have ha15 := h12 _ (hoff.2.2.2.2.2.2.1 ▸ hev_all.2.2.2.2.2.2.1)
-    have ha30 := h12 _ (hoff.2.2.2.2.2.2.2 ▸ hev_all.2.2.2.2.2.2.2)
-    refine ⟨m2 - 2 * b1 - b2, ?_⟩
-    norm_num; linarith
+    refine ⟨m2 - 2 * b1 - b2, ?_⟩; norm_num; linarith
 
 /-! ### `Poly8` Operations and Evaluation Homomorphisms -/
 
@@ -312,22 +227,18 @@ lemma evalPoly8_p8Add (l1 l2 : Poly8) :
 
 lemma evalPoly8_p8Scale (c : ℤ) (l : Poly8) :
     evalPoly8 (p8Scale c l) = (c : ℤ⟦X⟧) * evalPoly8 l := by
-  unfold p8Scale
-  split_ifs with hc
+  unfold p8Scale; split_ifs with hc
   · subst hc; simp [evalPoly8]
   · induction l with
     | nil => simp [evalPoly8]
     | cons t ts ih =>
       simp only [evalPoly8, List.map_cons, List.sum_cons] at ih ⊢
-      rw [ih, mul_add]
-      congr 1
-      simp only [evalTerm8, Int.cast_mul]; ring
+      rw [ih, mul_add]; congr 1; simp only [evalTerm8, Int.cast_mul]; ring
 
 private lemma evalTerm8_mul (t u : Term8) :
     evalTerm8 ⟨t.coeff * u.coeff, t.exp.add u.exp, t.shift + u.shift⟩ =
       evalTerm8 t * evalTerm8 u := by
-  simp only [evalTerm8, E8.add, Int.cast_mul, pow_add, ← E30_mul]
-  ring
+  simp only [evalTerm8, E8.add, Int.cast_mul, pow_add, ← E30_mul]; ring
 
 lemma evalPoly8_p8MulTerm (t : Term8) (l : Poly8) :
     evalPoly8 (p8MulTerm t l) = evalTerm8 t * evalPoly8 l := by
@@ -351,44 +262,28 @@ lemma evalPoly8_p8Mul (l1 l2 : Poly8) :
 private lemma evalPoly8_p8Insert (t : Term8) (l : Poly8) :
     evalPoly8 (p8Insert t l) = evalTerm8 t + evalPoly8 l := by
   induction l with
-  | nil =>
-    unfold p8Insert
-    split_ifs with hc
-    · simp [evalPoly8, evalTerm8, hc]
-    · simp [evalPoly8]
+  | nil => unfold p8Insert; split_ifs with hc <;> simp [evalPoly8, evalTerm8, hc]
   | cons u us ih =>
     unfold p8Insert
-    by_cases hmatch : (t.exp == u.exp && t.shift == u.shift) = true
-    · rw [ite_eq_left hmatch]
-      simp only [Bool.and_eq_true, beq_iff_eq] at hmatch
-      rcases hmatch with ⟨he, hs⟩
-      by_cases hzero : t.coeff + u.coeff = 0
-      · rw [ite_eq_left hzero]
-        have htu : evalTerm8 t + evalTerm8 u = 0 := by
+    split_ifs with hmatch
+    · rcases Bool.and_eq_true _ _ |>.mp hmatch with ⟨he, hs⟩
+      simp only [beq_iff_eq] at he hs
+      dsimp only
+      split_ifs with hzero
+      · have htu : evalTerm8 t + evalTerm8 u = 0 := by
           simp only [evalTerm8, he, hs]
-          set M : ℤ⟦X⟧ := (X : ℤ⟦X⟧) ^ u.shift * E30 u.exp.a1 u.exp.a2 u.exp.a3 u.exp.a5
-            u.exp.a6 u.exp.a10 u.exp.a15 u.exp.a30
-          calc (t.coeff : ℤ⟦X⟧) * M + (u.coeff : ℤ⟦X⟧) * M
-              = ((t.coeff + u.coeff : ℤ) : ℤ⟦X⟧) * M := by push_cast; ring
-            _ = 0 := by rw [hzero]; simp
-        simp only [evalPoly8, List.map_cons, List.sum_cons]
-        linear_combination -htu
-      · rw [ite_eq_right hzero]
-        simp only [evalPoly8, List.map_cons, List.sum_cons, evalTerm8, he, hs, Int.cast_add]
-        ring
-    · rw [ite_eq_right hmatch]
-      simp only [evalPoly8, List.map_cons, List.sum_cons] at ih ⊢
-      rw [ih]; ring
+          rw [← add_mul, ← Int.cast_add, hzero, Int.cast_zero, zero_mul]
+        simp only [evalPoly8, List.map_cons, List.sum_cons]; linear_combination -htu
+      · simp only [evalPoly8, List.map_cons, List.sum_cons, evalTerm8, he, hs, Int.cast_add]; ring
+    · simp only [evalPoly8, List.map_cons, List.sum_cons] at ih ⊢; rw [ih]; ring
 
 lemma evalPoly8_p8Collect (l : Poly8) : evalPoly8 (p8Collect l) = evalPoly8 l := by
   have hgen : ∀ (xs acc : Poly8), evalPoly8 (xs.foldl (fun a t ↦ p8Insert t a) acc) =
-      evalPoly8 acc + evalPoly8 xs := by
-    intro xs
+      evalPoly8 acc + evalPoly8 xs := fun xs ↦ by
     induction xs with
     | nil => intro acc; simp [evalPoly8]
     | cons t ts ih =>
-      intro acc
-      rw [List.foldl_cons, ih, evalPoly8_p8Insert]
+      intro acc; rw [List.foldl_cons, ih, evalPoly8_p8Insert]
       simp only [evalPoly8, List.map_cons, List.sum_cons]; ring
   simpa [p8Collect, evalPoly8] using hgen l []
 
@@ -417,15 +312,11 @@ theorem poly8_eq_zero_of_pAllZero (k : ℕ) (hk_even : Even k) (l : Poly8) (p : 
     evalPoly8 l = 0 := by
   let ts := l.map Term8.toFull
   have heq : (ts.map fun t ↦ (t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 30 t.exp)).sum =
-      evalPoly8 l := by
-    simp only [ts, List.map_map, Function.comp_def]; rfl
+      evalPoly8 l := by simp only [ts, List.map_map, Function.comp_def]; rfl
   rw [← heq]
   refine etaSum30Full_of_coeff_zero k ts ?_ ?_
-  · intro t ht
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
+  · intro t ht; obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
     exact u.valid_of_validB k hk_even (List.all_eq_true.mp hval u hu)
-  · intro i hi
-    rw [heq, hp i hi]
-    exact ztCoeff_eq_zero_of_pAllZero hz i hi
+  · intro i hi; rw [heq, hp i hi]; exact ztCoeff_eq_zero_of_pAllZero hz i hi
 
 end LostNotebook.MockTheta.TenthOrder

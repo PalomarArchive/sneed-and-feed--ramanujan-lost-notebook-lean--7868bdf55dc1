@@ -35,12 +35,8 @@ namespace LostNotebook.MockTheta.TenthOrder
 
 lemma toLSQ_E30_ne_zero (a1 a2 a3 a5 a6 a10 a15 a30 : ℤ) :
     toLSQ (E30 a1 a2 a3 a5 a6 a10 a15 a30) ≠ 0 := by
-  rw [toLSQ_E30_eq]
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-    (zpow_ne_zero _ (lJ_ne 1 (by decide))) (zpow_ne_zero _ (lJ_ne 2 (by decide))))
-    (zpow_ne_zero _ (lJ_ne 3 (by decide)))) (zpow_ne_zero _ (lJ_ne 5 (by decide))))
-    (zpow_ne_zero _ (lJ_ne 6 (by decide)))) (zpow_ne_zero _ (lJ_ne 10 (by decide))))
-    (zpow_ne_zero _ (lJ_ne 15 (by decide)))) (zpow_ne_zero _ (lJ_ne 30 (by decide)))
+  rw [toLSQ_E30_eq]; repeat apply mul_ne_zero
+  all_goals exact zpow_ne_zero _ (lJ_ne _ (by decide))
 
 lemma toLSQ_E60_eq (a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60 : ℤ) :
     toLSQ (E60 a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60) =
@@ -52,54 +48,40 @@ lemma toLSQ_E60_eq (a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60 : ℤ) :
         lJ 1 ^ (n1 : ℤ) * lJ 2 ^ (n2 : ℤ) * lJ 3 ^ (n3 : ℤ) * lJ 4 ^ (n4 : ℤ) *
         lJ 5 ^ (n5 : ℤ) * lJ 6 ^ (n6 : ℤ) * lJ 10 ^ (n10 : ℤ) * lJ 12 ^ (n12 : ℤ) *
         lJ 15 ^ (n15 : ℤ) * lJ 20 ^ (n20 : ℤ) * lJ 30 ^ (n30 : ℤ) * lJ 60 ^ (n60 : ℤ) := by
-    intro n1 n2 n3 n4 n5 n6 n10 n12 n15 n20 n30 n60
-    rw [E60_eq_eulerProdPow_nonneg]
-    simp only [map_mul, map_pow, zpow_natCast, lJ]
-  have hmul : E60 a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60 *
+    intros; rw [E60_eq_eulerProdPow_nonneg]; simp only [map_mul, map_pow, zpow_natCast, lJ]
+  have hm := congrArg toLSQ (show E60 a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60 *
       E60 ((-a1).toNat : ℤ) ((-a2).toNat : ℤ) ((-a3).toNat : ℤ) ((-a4).toNat : ℤ)
           ((-a5).toNat : ℤ) ((-a6).toNat : ℤ) ((-a10).toNat : ℤ) ((-a12).toNat : ℤ)
           ((-a15).toNat : ℤ) ((-a20).toNat : ℤ) ((-a30).toNat : ℤ) ((-a60).toNat : ℤ) =
       E60 (a1.toNat : ℤ) (a2.toNat : ℤ) (a3.toNat : ℤ) (a4.toNat : ℤ)
           (a5.toNat : ℤ) (a6.toNat : ℤ) (a10.toNat : ℤ) (a12.toNat : ℤ)
-          (a15.toNat : ℤ) (a20.toNat : ℤ) (a30.toNat : ℤ) (a60.toNat : ℤ) := by
-    rw [E60_mul, hsplit a1, hsplit a2, hsplit a3, hsplit a4, hsplit a5, hsplit a6,
-      hsplit a10, hsplit a12, hsplit a15, hsplit a20, hsplit a30, hsplit a60]
-  have hm := congrArg toLSQ hmul
+          (a15.toNat : ℤ) (a20.toNat : ℤ) (a30.toNat : ℤ) (a60.toNat : ℤ) by
+    rw [E60_mul, hsplit, hsplit, hsplit, hsplit, hsplit, hsplit,
+      hsplit, hsplit, hsplit, hsplit, hsplit, hsplit])
   rw [map_mul, hnn, hnn] at hm
   have hpow : ∀ (d : ℕ) (hd : d ≠ 0) (z : ℤ),
       lJ d ^ z * lJ d ^ ((-z).toNat : ℤ) = lJ d ^ (z.toNat : ℤ) := fun d hd z ↦ by
     rw [← zpow_add₀ (lJ_ne d hd), hsplit z]
-  have hden_ne :
-      lJ 1 ^ ((-a1).toNat : ℤ) * lJ 2 ^ ((-a2).toNat : ℤ) * lJ 3 ^ ((-a3).toNat : ℤ) *
-      lJ 4 ^ ((-a4).toNat : ℤ) * lJ 5 ^ ((-a5).toNat : ℤ) * lJ 6 ^ ((-a6).toNat : ℤ) *
-      lJ 10 ^ ((-a10).toNat : ℤ) * lJ 12 ^ ((-a12).toNat : ℤ) * lJ 15 ^ ((-a15).toNat : ℤ) *
-      lJ 20 ^ ((-a20).toNat : ℤ) * lJ 30 ^ ((-a30).toNat : ℤ) * lJ 60 ^ ((-a60).toNat : ℤ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-      (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-        (zpow_ne_zero _ (lJ_ne 1 (by decide))) (zpow_ne_zero _ (lJ_ne 2 (by decide))))
-        (zpow_ne_zero _ (lJ_ne 3 (by decide)))) (zpow_ne_zero _ (lJ_ne 4 (by decide))))
-        (zpow_ne_zero _ (lJ_ne 5 (by decide)))) (zpow_ne_zero _ (lJ_ne 6 (by decide))))
-        (zpow_ne_zero _ (lJ_ne 10 (by decide)))) (zpow_ne_zero _ (lJ_ne 12 (by decide))))
-        (zpow_ne_zero _ (lJ_ne 15 (by decide)))) (zpow_ne_zero _ (lJ_ne 20 (by decide))))
-        (zpow_ne_zero _ (lJ_ne 30 (by decide)))) (zpow_ne_zero _ (lJ_ne 60 (by decide)))
-  apply mul_right_cancel₀ hden_ne
+  have hz : ∀ (d : ℕ) (hd : d ≠ 0) (z : ℤ), lJ d ^ z ≠ 0 := fun d hd z ↦ zpow_ne_zero z (lJ_ne d hd)
+  refine mul_right_cancel₀
+    (b := lJ 1 ^ ((-a1).toNat : ℤ) * lJ 2 ^ ((-a2).toNat : ℤ) * lJ 3 ^ ((-a3).toNat : ℤ) *
+          lJ 4 ^ ((-a4).toNat : ℤ) * lJ 5 ^ ((-a5).toNat : ℤ) * lJ 6 ^ ((-a6).toNat : ℤ) *
+          lJ 10 ^ ((-a10).toNat : ℤ) * lJ 12 ^ ((-a12).toNat : ℤ) * lJ 15 ^ ((-a15).toNat : ℤ) *
+          lJ 20 ^ ((-a20).toNat : ℤ) * lJ 30 ^ ((-a30).toNat : ℤ) * lJ 60 ^ ((-a60).toNat : ℤ))
+    (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (hz 1 (by decide) _) (hz 2 (by decide) _))
+      (hz 3 (by decide) _)) (hz 4 (by decide) _)) (hz 5 (by decide) _)) (hz 6 (by decide) _))
+      (hz 10 (by decide) _)) (hz 12 (by decide) _)) (hz 15 (by decide) _)) (hz 20 (by decide) _))
+      (hz 30 (by decide) _)) (hz 60 (by decide) _)) ?_
   rw [hm, ← hpow 1 (by decide) a1, ← hpow 2 (by decide) a2, ← hpow 3 (by decide) a3,
     ← hpow 4 (by decide) a4, ← hpow 5 (by decide) a5, ← hpow 6 (by decide) a6,
     ← hpow 10 (by decide) a10, ← hpow 12 (by decide) a12, ← hpow 15 (by decide) a15,
-    ← hpow 20 (by decide) a20, ← hpow 30 (by decide) a30, ← hpow 60 (by decide) a60]
-  ring
+    ← hpow 20 (by decide) a20, ← hpow 30 (by decide) a30, ← hpow 60 (by decide) a60]; ring
 
 lemma toLSQ_E60_ne_zero (a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60 : ℤ) :
     toLSQ (E60 a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60) ≠ 0 := by
-  rw [toLSQ_E60_eq]
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-    (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-      (zpow_ne_zero _ (lJ_ne 1 (by decide))) (zpow_ne_zero _ (lJ_ne 2 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 3 (by decide)))) (zpow_ne_zero _ (lJ_ne 4 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 5 (by decide)))) (zpow_ne_zero _ (lJ_ne 6 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 10 (by decide)))) (zpow_ne_zero _ (lJ_ne 12 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 15 (by decide)))) (zpow_ne_zero _ (lJ_ne 20 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 30 (by decide)))) (zpow_ne_zero _ (lJ_ne 60 (by decide)))
+  rw [toLSQ_E60_eq]; repeat apply mul_ne_zero
+  all_goals exact zpow_ne_zero _ (lJ_ne _ (by decide))
 
 noncomputable def lP12 (p : Poly12) : LSQ := toLSQ (evalPoly12 p)
 
@@ -114,25 +96,18 @@ lemma toLSQ_evalPoly12_cons (t : Term12) (ts : Poly12) :
 
 lemma toLSQ_evalPoly12_nil : toLSQ (evalPoly12 []) = 0 := by simp [evalPoly12]
 
+private lemma intCast_LSQ_ne {c : ℤ} (hc : c ≠ 0) : (c : LSQ) ≠ 0 := fun h ↦
+  hc (by simpa using congrArg PowerSeries.constantCoeff (toLSQ_injective (show toLSQ (c : ℤ⟦X⟧) = toLSQ 0 by simpa [toLSQ_of_intCast] using h)))
+
 lemma lP_singleton_ne (p : Poly8) {c : ℤ} {e : E8} {sh : ℕ}
     (hp : p = [⟨c, e, sh⟩]) (hc : c ≠ 0) : lP p ≠ 0 := by
   rw [hp, lP, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero]
-  have hcLSQ : (c : LSQ) ≠ 0 := by
-    intro h
-    have hZ : (c : ℤ⟦X⟧) = 0 := toLSQ_injective (by simpa [toLSQ_of_intCast] using h)
-    have := congrArg PowerSeries.constantCoeff hZ
-    simp at this; exact hc this
-  exact mul_ne_zero hcLSQ (mul_ne_zero (qPow_ne_zero _) (toLSQ_E30_ne_zero _ _ _ _ _ _ _ _))
+  exact mul_ne_zero (intCast_LSQ_ne hc) (mul_ne_zero (qPow_ne_zero _) (toLSQ_E30_ne_zero _ _ _ _ _ _ _ _))
 
 lemma lP12_singleton_ne (p : Poly12) {c : ℤ} {e : E12} {sh : ℕ}
     (hp : p = [⟨c, e, sh⟩]) (hc : c ≠ 0) : lP12 p ≠ 0 := by
   rw [hp, lP12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, add_zero]
-  have hcLSQ : (c : LSQ) ≠ 0 := by
-    intro h
-    have hZ : (c : ℤ⟦X⟧) = 0 := toLSQ_injective (by simpa [toLSQ_of_intCast] using h)
-    have := congrArg PowerSeries.constantCoeff hZ
-    simp at this; exact hc this
-  exact mul_ne_zero hcLSQ (mul_ne_zero (qPow_ne_zero _) (toLSQ_E60_ne_zero _ _ _ _ _ _ _ _ _ _ _ _))
+  exact mul_ne_zero (intCast_LSQ_ne hc) (mul_ne_zero (qPow_ne_zero _) (toLSQ_E60_ne_zero _ _ _ _ _ _ _ _ _ _ _ _))
 
 def liftE8 (e : E8) : E12 :=
   ⟨e.a1, e.a2, e.a3, 0, e.a5, e.a6, e.a10, 0, e.a15, 0, e.a30, 0⟩
@@ -152,23 +127,18 @@ lemma evalPoly12_liftPoly8 (p : Poly8) : evalPoly12 (liftPoly8 p) = evalPoly8 p 
 lemma evalPoly12_append (p q : Poly12) : evalPoly12 (p ++ q) = evalPoly12 p + evalPoly12 q := by
   simp [evalPoly12]
 
-private lemma lP_X_eq : lP p8_X = qPow 1 := by
-  simp [lP, p8_X, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, toLSQ_E30_eq]
-
-private lemma lP_X2_eq : lP p8_X2 = qPow 2 := by
-  simp [lP, p8_X2, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, toLSQ_E30_eq]
-
-private lemma lP_X4_eq : lP p8_X4 = qPow 4 := by
-  simp [lP, p8_X4, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, toLSQ_E30_eq]
-
-private lemma lP12_X_eq : lP12 p12_X = qPow 1 := by
-  simp [lP12, p12_X, mkT12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, toLSQ_E60_eq]
-
-private lemma lP12_X2_eq : lP12 p12_X2 = qPow 2 := by
-  simp [lP12, p12_X2, mkT12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, toLSQ_E60_eq]
-
-private lemma lP12_X6_eq : lP12 p12_X6 = qPow 6 := by
-  simp [lP12, p12_X6, mkT12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, toLSQ_E60_eq]
+private lemma lP_X_eq : toLSQ (evalPoly8 p8_X) = qPow 1 := by
+  simp [p8_X, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, toLSQ_E30_eq]
+private lemma lP_X2_eq : toLSQ (evalPoly8 p8_X2) = qPow 2 := by
+  simp [p8_X2, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, toLSQ_E30_eq]
+private lemma lP_X4_eq : toLSQ (evalPoly8 p8_X4) = qPow 4 := by
+  simp [p8_X4, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, toLSQ_E30_eq]
+private lemma lP12_X_eq : toLSQ (evalPoly12 p12_X) = qPow 1 := by
+  simp [p12_X, mkT12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, toLSQ_E60_eq]
+private lemma lP12_X2_eq : toLSQ (evalPoly12 p12_X2) = qPow 2 := by
+  simp [p12_X2, mkT12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, toLSQ_E60_eq]
+private lemma lP12_X6_eq : toLSQ (evalPoly12 p12_X6) = qPow 6 := by
+  simp [p12_X6, mkT12, toLSQ_evalPoly12_cons, toLSQ_evalPoly12_nil, toLSQ_E60_eq]
 
 private lemma toLSQ_e8_cancel {c : P8Leaf} {e : P8Expr} {coeff : ℤ} {ex : E8} {sh : ℕ}
     (hp : c.poly = [⟨coeff, ex, sh⟩]) (hc : coeff ≠ 0)
@@ -176,6 +146,13 @@ private lemma toLSQ_e8_cancel {c : P8Leaf} {e : P8Expr} {coeff : ℤ} {ex : E8} 
   have h1 := congrArg toLSQ h
   simp only [e8Mul, P8Expr.eval, map_mul, map_zero] at h1
   exact (mul_eq_zero.mp h1).resolve_left (lP_singleton_ne c.poly hp hc)
+
+private lemma toLSQ_e8_cancel2 {c1 c2 : P8Leaf} {e : P8Expr} {k1 k2 : ℤ} {ex1 ex2 : E8} {s1 s2 : ℕ}
+    (hp1 : c1.poly = [⟨k1, ex1, s1⟩]) (hk1 : k1 ≠ 0) (hp2 : c2.poly = [⟨k2, ex2, s2⟩]) (hk2 : k2 ≠ 0)
+    (h : (e8Mul (.leaf c1) (e8Mul (.leaf c2) e)).eval = 0) : toLSQ e.eval = 0 := by
+  have h1 := toLSQ_e8_cancel hp1 hk1 h
+  simp only [e8Mul, P8Expr.eval, map_mul] at h1
+  exact (mul_eq_zero.mp h1).resolve_left (lP_singleton_ne c2.poly hp2 hk2)
 
 private lemma toLSQ_e12_cancel {c : P12Leaf} {e : P12Expr} {coeff : ℤ} {ex : E12} {sh : ℕ}
     (hp : c.poly = [⟨coeff, ex, sh⟩]) (hc : coeff ≠ 0)
@@ -198,12 +175,9 @@ noncomputable def lB10 : LSQ := lJ 60 ^ 2 / lJ 30
 lemma psi_cubic_norm :
     (lJ 2 * lJ 3 ^ 2 / (lJ 1 * lJ 6)) ^ 3 + qPow 1 * (lJ 6 ^ 2 / lJ 3) ^ 3 =
       lJ 2 ^ 8 * lJ 3 / (lJ 1 ^ 4 * lJ 6 ^ 2) := by
-  have h0 : toLSQ (e8Sub (e8Add (e8Mul (.leaf lf12_A_psi) (e8Mul (.leaf lf12_A_psi) (.leaf lf12_A_psi)))
-      (e8Sh1 (e8Mul (.leaf lf12_B_psi) (e8Mul (.leaf lf12_B_psi) (.leaf lf12_B_psi)))))
-      (.leaf lf12_N_psi)).eval = 0 :=
-    toLSQ_e8_cancel rfl one_ne_zero sturm_psi_cubic
+  have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_psi_cubic
   simp only [e8Sub, e8Add, e8Mul, e8Sh1, P8Expr.sub, P8Expr.eval, lf_X, lf12_A_psi, lf12_B_psi,
-    lf12_N_psi, map_add, map_mul, toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq] at h0
+    lf12_N_psi, map_add, map_mul, toLSQ_of_intCast, lP_X_eq] at h0
   have hA : toLSQ (evalPoly8 p8t_A_psi) = lJ 2 * lJ 3 ^ 2 / (lJ 1 * lJ 6) := by
     simp only [p8t_A_psi, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero, toLSQ_E30_eq,
       toLSQ_eulerProdPow_eq_lJ, qPow_nat0, Int.cast_one, one_mul, zpow_neg, zpow_ofNat, pow_zero,
@@ -245,12 +219,9 @@ lemma lb1_sub_qa1_eq : lb1 - qPow 1 * la1 = lP p8t_diff_ab := by
   have hu := lu0_ne; have hv := lv2t_ne; field_simp
 
 lemma lb1_add_qa1_eq : lb1 + qPow 1 * la1 = lP p8t_sum_ab := by
-  have h0 : toLSQ (e8Sub (e8Mul (.leaf lf12_sum_ab) (.leaf lf_xi1_s))
-      (e8Sc 5 (e8Sh1 (e8Mul (.leaf lf12_diff_ab) (.leaf lf_Qs1))))).eval = 0 :=
-    toLSQ_e8_cancel rfl one_ne_zero sturm_sum_ab
+  have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_sum_ab
   simp only [e8Sub, e8Mul, e8Sc, e8Sh1, P8Expr.sub, P8Expr.eval, lf12_sum_ab, lf_xi1_s, lf_X,
-    lf12_diff_ab, lf_Qs1, map_add, map_mul, toLSQ_of_intCast,
-    show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq, ← lxi1_eq_p8] at h0
+    lf12_diff_ab, lf_Qs1, map_add, map_mul, toLSQ_of_intCast, lP_X_eq, ← lxi1_eq_p8] at h0
   push_cast at h0
   have hR : (lb1 + qPow 1 * la1) * lxi1 = lP p8t_diff_ab * lP p8_Qs1 := by
     have hp : lP p8t_diff_ab = lJ 1 ^ 2 / (lJ 3 * lJ 15) := by
@@ -335,29 +306,20 @@ lemma f3_as_and_d_eq :
     field_simp
 
 lemma q_S15_plus_eq : 5 * qPow 1 * (ls1⁻¹ + ls1) = lP p8t_S15_p5 := by
-  have h0 : toLSQ (e8Sub (e8Mul (.leaf lf12_S15_p5) (.leaf lf12_S15_p5))
-      (e8Sc 25 (e8Add (e8Mul (.leaf lf_S15_s) (.leaf lf_S15_s)) (e8Sc 4 (.leaf lf_X2))))).eval = 0 :=
-    toLSQ_e8_cancel rfl one_ne_zero sturm_S15_p5
+  have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_S15_p5
   simp only [e8Sub, e8Mul, e8Sc, e8Add, P8Expr.sub, P8Expr.eval, lf12_S15_p5, lf_S15_s, lf_X2,
-    map_add, map_mul, toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-    ← q_S15_eq] at h0
+    map_add, map_mul, toLSQ_of_intCast, lP_X2_eq, ← q_S15_eq] at h0
   push_cast at h0
   have hs0 : ls1 ≠ 0 := mul_ne_zero (mul_ne_zero (qPow_ne_zero 1) (pow_ne_zero 2 lc1_ne)) lc3_ne
   have hsq : (5 * qPow 1 * (ls1⁻¹ + ls1)) ^ 2 = lP p8t_S15_p5 ^ 2 := by
-    have hq2 : qPow 1 ^ 2 = qPow 2 := qPow1_sq
     have hid : (ls1⁻¹ + ls1) ^ 2 = (ls1⁻¹ - ls1) ^ 2 + 4 := by field_simp; ring
     have h1 : (5 * qPow 1 * (ls1⁻¹ + ls1)) ^ 2 = 25 * ((qPow 1 * (ls1⁻¹ - ls1)) ^ 2 + 4 * qPow 2) := by
-      rw [← hq2]; linear_combination 25 * qPow 1 ^ 2 * hid
+      rw [← qPow1_sq]; linear_combination 25 * qPow 1 ^ 2 * hid
     rw [h1]; dsimp only [lP]; linear_combination -h0
-  -- Compare constant coefficients after multiplying by `J₁ J₃ J₅² J₁₅² c₁² c₃` (constantCoeff = 1)!
   set D : ℤ⟦X⟧ := eulerProdPow ℤ 1 * eulerProdPow ℤ 3 * eulerProdPow ℤ 5 ^ 2 *
       eulerProdPow ℤ 15 ^ 2 * rogersCF ℤ ^ 2 * (rogersCF ℤ).expand 3 (by decide)
   have hD_cc : D.constantCoeff = 1 := by
-    have he : ∀ d : ℕ, 0 < d → (eulerProdPow ℤ d).constantCoeff = 1 := fun d hd ↦ by
-      unfold eulerProdPow
-      exact constantCoeff_qPochhammerInf_eq_one (by simp [zero_pow (Nat.ne_of_gt hd)])
-    simp only [D, map_mul, map_pow, PowerSeries.constantCoeff_expand, cc_rogersCF,
-      he 1 (by decide), he 3 (by decide), he 5 (by decide), he 15 (by decide), one_pow, mul_one]
+    simp [D, PowerSeries.constantCoeff_expand, constantCoeff_eulerProdPow]
   set A : ℤ⟦X⟧ := 5 * (1 + X ^ 2 * rogersCF ℤ ^ 4 * ((rogersCF ℤ).expand 3 (by decide)) ^ 2) *
       (eulerProdPow ℤ 1 * eulerProdPow ℤ 3 * eulerProdPow ℤ 5 ^ 2 * eulerProdPow ℤ 15 ^ 2)
   set B : ℤ⟦X⟧ := (6 * eulerProdPow ℤ 3 ^ 5 * eulerProdPow ℤ 5 -
@@ -367,41 +329,26 @@ lemma q_S15_plus_eq : 5 * qPow 1 * (ls1⁻¹ + ls1) = lP p8t_S15_p5 := by
       show toLSQ (5 : ℤ⟦X⟧) = 5 from map_ofNat toLSQ 5]
     change lJ 1 * lJ 3 * lJ 5 ^ 2 * lJ 15 ^ 2 * lc1 ^ 2 * lc3 * (5 * qPow 1 * (ls1⁻¹ + ls1)) =
       5 * (1 + qPow 2 * lc1 ^ 4 * lc3 ^ 2) * (lJ 1 * lJ 3 * lJ 5 ^ 2 * lJ 15 ^ 2)
-    rw [ls1, ← qPow1_sq]; have hq1 := qPow_ne_zero 1; have hc1 := lc1_ne; have hc3 := lc3_ne
-    field_simp
+    rw [ls1, ← qPow1_sq]; have := qPow_ne_zero 1; have := lc1_ne; have := lc3_ne; field_simp
   have hDB : toLSQ D * lP p8t_S15_p5 = toLSQ B := by
-    have hp : lP p8t_S15_p5 =
-        (6 * lJ 3 ^ 5 * lJ 5 - lJ 1 ^ 5 * lJ 15) / (lJ 1 * lJ 3 * lJ 5 ^ 2 * lJ 15 ^ 2) := by
+    have hp : lP p8t_S15_p5 = (6 * lJ 3 ^ 5 * lJ 5 - lJ 1 ^ 5 * lJ 15) / (lJ 1 * lJ 3 * lJ 5 ^ 2 * lJ 15 ^ 2) := by
       simp only [lP, p8t_S15_p5, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero,
         toLSQ_E30_eq, toLSQ_eulerProdPow_eq_lJ, qPow_nat0, Int.cast_one, Int.cast_neg, Int.cast_ofNat,
         one_mul, zpow_neg, zpow_ofNat, pow_zero, pow_one, mul_one]
-      have h1 := lJ_ne 1 (by decide); have h3 := lJ_ne 3 (by decide)
-      have h5 := lJ_ne 5 (by decide); have h15 := lJ_ne 15 (by decide); field_simp; ring
-    rw [hp]
-    simp only [D, B, map_mul, map_sub, map_pow, show toLSQ (6 : ℤ⟦X⟧) = 6 from map_ofNat toLSQ 6]
+      have := lJ_ne 1 (by decide); have := lJ_ne 3 (by decide)
+      have := lJ_ne 5 (by decide); have := lJ_ne 15 (by decide); field_simp; ring
+    rw [hp]; simp only [D, B, map_mul, map_sub, map_pow, show toLSQ (6 : ℤ⟦X⟧) = 6 from map_ofNat toLSQ 6]
     change lJ 1 * lJ 3 * lJ 5 ^ 2 * lJ 15 ^ 2 * lc1 ^ 2 * lc3 *
       ((6 * lJ 3 ^ 5 * lJ 5 - lJ 1 ^ 5 * lJ 15) / (lJ 1 * lJ 3 * lJ 5 ^ 2 * lJ 15 ^ 2)) =
       (6 * lJ 3 ^ 5 * lJ 5 - lJ 1 ^ 5 * lJ 15) * (lc1 ^ 2 * lc3)
-    have h1 := lJ_ne 1 (by decide); have h3 := lJ_ne 3 (by decide)
-    have h5 := lJ_ne 5 (by decide); have h15 := lJ_ne 15 (by decide); field_simp
-  have hAB_sq : A ^ 2 = B ^ 2 := toLSQ_injective (by
-    simp only [map_pow, ← hDA, ← hDB, mul_pow, hsq])
-  have he : ∀ d : ℕ, 0 < d → (eulerProdPow ℤ d).constantCoeff = 1 := fun d hd ↦ by
-    unfold eulerProdPow
-    exact constantCoeff_qPochhammerInf_eq_one (by simp [zero_pow (Nat.ne_of_gt hd)])
-  have hA0 : A.coeff 0 = 5 := by
-    rw [PowerSeries.coeff_zero_eq_constantCoeff]
-    simp only [A, map_mul, map_add, map_one, map_pow, PowerSeries.constantCoeff_X,
-      map_ofNat, he 1 (by decide), he 3 (by decide), he 5 (by decide), he 15 (by decide)]
-    norm_num
-  have hB0 : B.coeff 0 = 5 := by
-    rw [PowerSeries.coeff_zero_eq_constantCoeff]
-    simp only [B, map_mul, map_sub, map_pow, PowerSeries.constantCoeff_expand, cc_rogersCF,
-      map_ofNat, he 1 (by decide), he 3 (by decide), he 5 (by decide), he 15 (by decide)]
-    norm_num
-  have hAB : A = B := eq_of_sq_eq_of_coeff_ne_neg hAB_sq (n := 0) (by rw [hA0, hB0]; decide)
-  apply mul_left_cancel₀ (toLSQ_ne_zero_of_cc_one hD_cc)
-  rw [hDA, hDB, hAB]
+    have := lJ_ne 1 (by decide); have := lJ_ne 3 (by decide)
+    have := lJ_ne 5 (by decide); have := lJ_ne 15 (by decide); field_simp
+  have hAB : A = B := eq_of_sq_eq_of_coeff_ne_neg
+    (toLSQ_injective (by simp only [map_pow, ← hDA, ← hDB, mul_pow, hsq])) (n := 0)
+    (by simp only [PowerSeries.coeff_zero_eq_constantCoeff, A, B, map_mul, map_add, map_sub, map_one,
+          map_pow, map_ofNat, PowerSeries.constantCoeff_X, PowerSeries.constantCoeff_expand,
+          cc_rogersCF]; norm_num)
+  apply mul_left_cancel₀ (toLSQ_ne_zero_of_cc_one hD_cc); rw [hDA, hDB, hAB]
 
 lemma q2_S30_plus_eq : 5 * qPow 2 * (ls2⁻¹ + ls2) = lP p8t_S30_p5 := by
   have h := congrArg (lsExpand 2 (by decide)) q_S15_plus_eq
@@ -423,29 +370,18 @@ lemma sm1_and_sp1_eq :
   have hsp_alg : 2 * ((ls1 - lv1 / ls1) / (1 + lv1)) = -(ls1⁻¹ - ls1) + (ls1⁻¹ + ls1) * lxi1 := by
     rw [lxi1]; field_simp; ring
   constructor
-  · have h0 : toLSQ (e8Sub (e8Sc 2 (e8Sh1 (.leaf lf12_sm1_5)))
-        (e8Sub (e8Sh1 (.leaf lf12_S15_p5)) (e8Mul (.leaf lf_S15_s) (.leaf lf_xi1_s)))).eval = 0 :=
-      toLSQ_e8_cancel rfl one_ne_zero sturm_sm1
+  · have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_sm1
     simp only [e8Sub, e8Sc, e8Sh1, e8Mul, P8Expr.sub, P8Expr.eval, lf12_sm1_5, lf12_S15_p5,
-      lf_S15_s, lf_xi1_s, lf_X, map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq, ← q_S15_eq, ← lxi1_eq_p8] at h0
-    have hS15p : toLSQ (evalPoly8 p8t_S15_p5) = 5 * qPow 1 * (ls1⁻¹ + ls1) := q_S15_plus_eq.symm
-    rw [hS15p] at h0; push_cast at h0
+      lf_S15_s, lf_xi1_s, lf_X, map_add, map_mul, toLSQ_of_intCast, lP_X_eq, ← q_S15_eq, ← lxi1_eq_p8] at h0
+    rw [show toLSQ (evalPoly8 p8t_S15_p5) = 5 * qPow 1 * (ls1⁻¹ + ls1) from q_S15_plus_eq.symm] at h0; push_cast at h0
     apply mul_left_cancel₀ (mul_ne_zero (lsq_nat_ne 2 (by decide)) (qPow_ne_zero 1))
     dsimp only [lP]; linear_combination 5 * qPow 1 ^ 2 * hsm_alg - h0
-  · have h0 : toLSQ (e8Add (e8Sc 150 (e8Sh2 (.leaf lf_invE15)))
-        (e8Add (e8Sc (-25) (e8Sh1 (.leaf lf_S15_s))) (e8Mul (.leaf lf12_S15_p5) (.leaf lf_xi1_s)))).eval = 0 :=
-      toLSQ_e8_cancel rfl one_ne_zero sturm_sp1
+  · have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_sp1
     simp only [e8Add, e8Sc, e8Sh2, e8Sh1, e8Mul, P8Expr.eval, lf_invE15, lf_S15_s, lf12_S15_p5,
-      lf_xi1_s, lf_X, lf_X2, map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      ← q_S15_eq, ← lxi1_eq_p8] at h0
-    have hS15p : toLSQ (evalPoly8 p8t_S15_p5) = 5 * qPow 1 * (ls1⁻¹ + ls1) := q_S15_plus_eq.symm
-    rw [hS15p] at h0; push_cast at h0
+      lf_xi1_s, lf_X, lf_X2, map_add, map_mul, toLSQ_of_intCast, lP_X_eq, lP_X2_eq, ← q_S15_eq, ← lxi1_eq_p8] at h0
+    rw [show toLSQ (evalPoly8 p8t_S15_p5) = 5 * qPow 1 * (ls1⁻¹ + ls1) from q_S15_plus_eq.symm] at h0; push_cast at h0
     apply mul_left_cancel₀ (mul_ne_zero (lsq_nat_ne 50 (by decide)) (qPow_ne_zero 2))
-    rw [← qPow1_sq] at h0 ⊢
-    dsimp only [lP]; linear_combination 25 * qPow 1 ^ 2 * hsp_alg + h0
+    rw [← qPow1_sq] at h0 ⊢; dsimp only [lP]; linear_combination 25 * qPow 1 ^ 2 * hsp_alg + h0
 
 noncomputable def lc4 : LSQ := toLSQ ((rogersCF ℤ).expand 4 (by decide))
 noncomputable def lc12 : LSQ := toLSQ ((rogersCF ℤ).expand 12 (by decide))
@@ -596,19 +532,15 @@ lemma two_q_lu_both :
     simp only [map_mul, map_sub, map_inv₀, lsExpand_qPow, hex_k1, hp,
       Nat.cast_ofNat, show (2 : ℤ) * 1 = 2 by norm_num] at h
     exact h
-  have htriv : lP12 p12_W_s * lP12 p12_W_2q - 2 * qPow 2 * lP12 p12_Ek1m =
-      lP12 p12_Ek2m * lP12 p12_E_up2 := by
+  have htriv : lP12 p12_W_s * lP12 p12_W_2q - 2 * qPow 2 * lP12 p12_Ek1m = lP12 p12_Ek2m * lP12 p12_E_up2 := by
     have h0 := toLSQ_e12_cancel rfl one_ne_zero sturm60_u_triv
     simp only [e12Sub, e12Mul, e12Sc, e12Sh2, P12Expr.sub, P12Expr.eval, lf60_W_s, lf60_W_2q,
-      lf60_Ek1m, lf60_Ek2m, lf60_E_up2, lf60_X2, map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly12 p12_X2) = qPow 2 from lP12_X2_eq] at h0
+      lf60_Ek1m, lf60_Ek2m, lf60_E_up2, lf60_X2, map_add, map_mul, toLSQ_of_intCast, lP12_X2_eq] at h0
     push_cast at h0; dsimp only [lP12]; linear_combination h0
-  have hchi5 : lP12 p12_Ek1m * lP12 p12_W_2q - 2 * qPow 2 * lP12 p12_W_s =
-      lP12 p12_Ek2m * lP12 p12_E_um := by
+  have hchi5 : lP12 p12_Ek1m * lP12 p12_W_2q - 2 * qPow 2 * lP12 p12_W_s = lP12 p12_Ek2m * lP12 p12_E_um := by
     have h0 := toLSQ_e12_cancel rfl one_ne_zero sturm60_u_chi5
     simp only [e12Add, e12Sub, e12Mul, e12Sc, e12Sh2, P12Expr.sub, P12Expr.eval, lf60_W_s, lf60_W_2q,
-      lf60_Ek1m, lf60_Ek2m, lf60_E_um, lf60_X2, map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly12 p12_X2) = qPow 2 from lP12_X2_eq] at h0
+      lf60_Ek1m, lf60_Ek2m, lf60_E_um, lf60_X2, map_add, map_mul, toLSQ_of_intCast, lP12_X2_eq] at h0
     push_cast at h0; dsimp only [lP12]; linear_combination -h0
   have hEk2_ne : lP12 p12_Ek2m ≠ 0 := lP12_singleton_ne p12_Ek2m rfl one_ne_zero
   have hsum : qPow 1 * (lu⁻¹ + lu) = lP12 p12_E_up2 := by
@@ -636,90 +568,64 @@ lemma lr_psi_and_phi_eq : lr_psi = lr0 + lr1 ∧ lr_phi = -lr0 + lr1 := by
   have hEk1_ne : lP p8t_Ek1m ≠ 0 := lP_singleton_ne p8t_Ek1m rfl one_ne_zero
   have hMr0_ne : lP p8t_M_r0 ≠ 0 := lP_singleton_ne p8t_M_r0 rfl one_ne_zero
   have hMr1_ne : lP p8t_M_r1 ≠ 0 := lP_singleton_ne p8t_M_r1 rfl one_ne_zero
-  have hr0p : 12 * lP p8t_M_r0 * toLSQ e8_R_psi.1.eval =
-      200 * qPow 4 * lP p8t_Ek1m * lP p8t_r0_num := by
+  have hr0p : 12 * lP p8t_M_r0 * toLSQ e8_R_psi.1.eval = 200 * qPow 4 * lP p8t_Ek1m * lP p8t_r0_num := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_r0_psi
     simp only [e8Sub, e8Sc, e8Mul, e8Sh4, P8Expr.sub, P8Expr.eval, lf12_M_r0, lf12_Ek1m,
-      lf12_r0_num, lf_X4, map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
+      lf12_r0_num, lf_X4, map_add, map_mul, toLSQ_of_intCast, lP_X4_eq] at h0
     push_cast at h0; dsimp only [lP]; linear_combination h0
-  have hr1p : 10 * lP p8t_M_r1 * toLSQ e8_R_psi.2.eval =
-      200 * qPow 3 * lP p8t_Ek1m * lP p8t_r1_num := by
+  have hr1p : 10 * lP p8t_M_r1 * toLSQ e8_R_psi.2.eval = 200 * qPow 3 * lP p8t_Ek1m * lP p8t_r1_num := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_r1_psi
     simp only [e8Sub, e8Sc, e8Mul, e8Sh3, P8Expr.sub, P8Expr.eval, lf12_M_r1, lf12_Ek1m,
-      lf12_r1_num, lf_X2, lf_X, map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq] at h0
-    have hq3 : qPow 2 * qPow 1 = qPow 3 := by rw [qPow_mul_qPow]; norm_num
-    rw [← mul_assoc (qPow 2), hq3] at h0; push_cast at h0; dsimp only [lP]; linear_combination h0
-  have hr0f : 12 * lP p8t_M_r0 * toLSQ e8_R_phi.1.eval =
-      -200 * qPow 4 * lP p8t_Ek1m * lP p8t_r0_num := by
+      lf12_r1_num, lf_X2, lf_X, map_add, map_mul, toLSQ_of_intCast, lP_X2_eq, lP_X_eq] at h0
+    rw [← mul_assoc (qPow 2), show qPow 2 * qPow 1 = qPow 3 by rw [qPow_mul_qPow]; norm_num] at h0
+    push_cast at h0; dsimp only [lP]; linear_combination h0
+  have hr0f : 12 * lP p8t_M_r0 * toLSQ e8_R_phi.1.eval = -200 * qPow 4 * lP p8t_Ek1m * lP p8t_r0_num := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_r0_phi
     simp only [e8Add, e8Sc, e8Mul, e8Sh4, P8Expr.eval, lf12_M_r0, lf12_Ek1m, lf12_r0_num, lf_X4,
-      map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
+      map_add, map_mul, toLSQ_of_intCast, lP_X4_eq] at h0
     push_cast at h0; dsimp only [lP]; linear_combination h0
-  have hr1f : 10 * lP p8t_M_r1 * toLSQ e8_R_phi.2.eval =
-      200 * qPow 3 * lP p8t_Ek1m * lP p8t_r1_num := by
+  have hr1f : 10 * lP p8t_M_r1 * toLSQ e8_R_phi.2.eval = 200 * qPow 3 * lP p8t_Ek1m * lP p8t_r1_num := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_r1_phi
     simp only [e8Sub, e8Sc, e8Mul, e8Sh3, P8Expr.sub, P8Expr.eval, lf12_M_r1, lf12_Ek1m,
-      lf12_r1_num, lf_X2, lf_X, map_add, map_mul, toLSQ_of_intCast,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq] at h0
-    have hq3 : qPow 2 * qPow 1 = qPow 3 := by rw [qPow_mul_qPow]; norm_num
-    rw [← mul_assoc (qPow 2), hq3] at h0; push_cast at h0; dsimp only [lP]; linear_combination h0
-  have hRpsi_sum : toLSQ e8_R_psi.1.eval + toLSQ e8_R_psi.2.eval =
-      200 * qPow 5 * lP p8t_Ek1m * lr_psi := by
+      lf12_r1_num, lf_X2, lf_X, map_add, map_mul, toLSQ_of_intCast, lP_X2_eq, lP_X_eq] at h0
+    rw [← mul_assoc (qPow 2), show qPow 2 * qPow 1 = qPow 3 by rw [qPow_mul_qPow]; norm_num] at h0
+    push_cast at h0; dsimp only [lP]; linear_combination h0
+  have hq5 : qPow 1 * qPow 1 * qPow 1 * qPow 2 = qPow 5 := by rw [qPow_mul_qPow, qPow_mul_qPow, qPow_mul_qPow]; norm_num
+  have h2 : (2 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 2 (by decide)
+  have hs2 : ls2 ≠ 0 := mul_ne_zero (mul_ne_zero (qPow_ne_zero 2) (pow_ne_zero 2 lc2_ne)) lc6_ne
+  have hq1 := qPow_ne_zero 1; have hq2 := qPow_ne_zero 2; have hk1 := lk1_ne
+  have hRpsi_sum : toLSQ e8_R_psi.1.eval + toLSQ e8_R_psi.2.eval = 200 * qPow 5 * lP p8t_Ek1m * lr_psi := by
     have hsum : toLSQ e8_R_psi.1.eval + toLSQ e8_R_psi.2.eval =
-        (lP p8t_S30_p5 - 5 * lP p8_S30_s) *
-          ((lP p8_W_s + lP p8t_Ek1m) * (lP p8_W_s - 2 * qPow 1)) * (5 * qPow 1 + lP p8_xi1_s) := by
+        (lP p8t_S30_p5 - 5 * lP p8_S30_s) * ((lP p8_W_s + lP p8t_Ek1m) * (lP p8_W_s - 2 * qPow 1)) * (5 * qPow 1 + lP p8_xi1_s) := by
       simp only [e8_R_psi, e8_F2_0, e8_F2_1, e8PairMul, e8Add, e8Sub, e8Mul, e8Sc, e8Sh1,
         P8Expr.sub, P8Expr.eval, lf_S30_s, lf12_S30_p5, lf_W_s, lf12_Ek1m, lf_X, lf_xi1_s,
-        map_add, map_mul, toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq]
-      push_cast; dsimp only [lP]; ring
-    rw [hsum, ← q2_S30_plus_eq, lP, ← q2_S30_eq, lP, ← q_W_eq, ← hEk1, lP, ← lxi1_eq_p8,
-      lW, lr_psi]
-    have hq5 : qPow 1 * qPow 1 * qPow 1 * qPow 2 = qPow 5 := by
-      rw [qPow_mul_qPow, qPow_mul_qPow, qPow_mul_qPow]; norm_num
-    have hq1 := qPow_ne_zero 1; have hk1 := lk1_ne; have hkp := one_add_lk1_ne
-    have h2 : (2 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 2 (by decide)
-    have hs2 : ls2 ≠ 0 := mul_ne_zero (mul_ne_zero (qPow_ne_zero 2) (pow_ne_zero 2 lc2_ne)) lc6_ne
-    rw [← hq5]; field_simp; ring
-  have hRphi_sum : toLSQ e8_R_phi.1.eval + toLSQ e8_R_phi.2.eval =
-      200 * qPow 5 * lP p8t_Ek1m * lr_phi := by
+        map_add, map_mul, toLSQ_of_intCast, lP_X_eq]; push_cast; dsimp only [lP]; ring
+    rw [hsum, ← q2_S30_plus_eq, lP, ← q2_S30_eq, lP, ← q_W_eq, ← hEk1, lP, ← lxi1_eq_p8, lW, lr_psi, ← hq5]
+    have := one_add_lk1_ne; field_simp; ring
+  have hRphi_sum : toLSQ e8_R_phi.1.eval + toLSQ e8_R_phi.2.eval = 200 * qPow 5 * lP p8t_Ek1m * lr_phi := by
     have hsum : toLSQ e8_R_phi.1.eval + toLSQ e8_R_phi.2.eval =
-        (lP p8t_S30_p5 + 5 * lP p8_S30_s) *
-          ((lP p8_W_s - lP p8t_Ek1m) * (lP p8_W_s + 2 * qPow 1)) * (5 * qPow 1 - lP p8_xi1_s) := by
+        (lP p8t_S30_p5 + 5 * lP p8_S30_s) * ((lP p8_W_s - lP p8t_Ek1m) * (lP p8_W_s + 2 * qPow 1)) * (5 * qPow 1 - lP p8_xi1_s) := by
       simp only [e8_R_phi, e8_F2_0, e8_F2_1, e8PairMul, e8Add, e8Sub, e8Mul, e8Sc, e8Sh1,
         P8Expr.sub, P8Expr.eval, lf_S30_s, lf12_S30_p5, lf_W_s, lf12_Ek1m, lf_X, lf_xi1_s,
-        map_add, map_mul, toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq]
-      push_cast; dsimp only [lP]; ring
-    rw [hsum, ← q2_S30_plus_eq, lP, ← q2_S30_eq, lP, ← q_W_eq, ← hEk1, lP, ← lxi1_eq_p8,
-      lW, lr_phi]
-    have hq5 : qPow 1 * qPow 1 * qPow 1 * qPow 2 = qPow 5 := by
-      rw [qPow_mul_qPow, qPow_mul_qPow, qPow_mul_qPow]; norm_num
-    have hq1 := qPow_ne_zero 1; have hk1 := lk1_ne; have hkm := one_sub_lk1_ne
-    have h2 : (2 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 2 (by decide)
-    have hs2 : ls2 ≠ 0 := mul_ne_zero (mul_ne_zero (qPow_ne_zero 2) (pow_ne_zero 2 lc2_ne)) lc6_ne
-    rw [← hq5]; field_simp; ring
+        map_add, map_mul, toLSQ_of_intCast, lP_X_eq]; push_cast; dsimp only [lP]; ring
+    rw [hsum, ← q2_S30_plus_eq, lP, ← q2_S30_eq, lP, ← q_W_eq, ← hEk1, lP, ← lxi1_eq_p8, lW, lr_phi, ← hq5]
+    have := one_sub_lk1_ne; field_simp; ring
   have hne : (200 : LSQ) * qPow 5 * lP p8t_Ek1m ≠ 0 :=
     mul_ne_zero (mul_ne_zero (lsq_nat_ne 200 (by decide)) (qPow_ne_zero 5)) hEk1_ne
   have hq41 : qPow 4 * qPow 1 = qPow 5 := by rw [qPow_mul_qPow]; norm_num
   have hq32 : qPow 3 * qPow 2 = qPow 5 := by rw [qPow_mul_qPow]; norm_num
   have h12 : (12 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 12 (by decide)
   have h10 : (10 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 10 (by decide)
-  have hq1 := qPow_ne_zero 1; have hq2 := qPow_ne_zero 2
   have h1 : toLSQ e8_R_psi.1.eval = 200 * qPow 5 * lP p8t_Ek1m * lr0 := by
     rw [lr0]; field_simp; rw [← hq41]; linear_combination qPow 1 * hr0p
-  have h2 : toLSQ e8_R_psi.2.eval = 200 * qPow 5 * lP p8t_Ek1m * lr1 := by
+  have h2' : toLSQ e8_R_psi.2.eval = 200 * qPow 5 * lP p8t_Ek1m * lr1 := by
     rw [lr1]; field_simp; rw [← hq32]; linear_combination qPow 2 * hr1p
   have h3 : toLSQ e8_R_phi.1.eval = -(200 * qPow 5 * lP p8t_Ek1m * lr0) := by
     rw [lr0]; field_simp; rw [← hq41]; linear_combination qPow 1 * hr0f
   have h4 : toLSQ e8_R_phi.2.eval = 200 * qPow 5 * lP p8t_Ek1m * lr1 := by
     rw [lr1]; field_simp; rw [← hq32]; linear_combination qPow 2 * hr1f
-  constructor
-  · apply mul_left_cancel₀ hne; linear_combination -hRpsi_sum + h1 + h2
-  · apply mul_left_cancel₀ hne; linear_combination -hRphi_sum + h3 + h4
+  exact ⟨mul_left_cancel₀ hne (by linear_combination -hRpsi_sum + h1 + h2'),
+         mul_left_cancel₀ hne (by linear_combination -hRphi_sum + h3 + h4)⟩
 
 /-- 3-dissection triple multiplication in `LSQ`. -/
 noncomputable def lD3Mul (x y : LSQ × LSQ × LSQ) : LSQ × LSQ × LSQ :=
@@ -750,8 +656,7 @@ private lemma e8D3Mul_sum (x y : (P8Expr × P8Expr) × (P8Expr × P8Expr) × (P8
      toLSQ ez.2.2.1.eval + toLSQ ez.2.2.2.eval) = lD3Mul ex ey := by
   dsimp only [e8D3Mul, e8PairAdd, e8PairSh1, e8PairMul, e8Add, e8Mul, e8Sh1, lD3Mul]
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;>
-  · simp only [P8Expr.eval, lf_X, map_add, map_mul, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq]
-    ring
+  · simp only [P8Expr.eval, lf_X, map_add, map_mul, lP_X_eq]; ring
 
 private lemma lF_psi_32_eq :
     (toLSQ e8_F_psi_32.1.1.eval + toLSQ e8_F_psi_32.1.2.eval,
@@ -766,8 +671,7 @@ private lemma lF_psi_32_eq :
   have h2b2 : lP p8t_sum_ab2 + lP p8t_diff_ab2 = 2 * lqb := by linear_combination -hs2 - hd2
   simp only [e8_s1sq_d1sq, e8_2s1d1, e8_s2sq_d2sq, e8_2s2d2, e8Add, e8Mul, e8Sc, e8Sh1, P8Expr.eval,
     lf_X, lf_X2, lf12_sum_ab, lf12_diff_ab, lf12_sum_ab2, lf12_diff_ab2, map_zero, map_add, map_mul,
-    toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-    show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq]
+    toLSQ_of_intCast, lP_X_eq, lP_X2_eq]
   push_cast
   have hA1 : (-1 : LSQ) * lP p8t_sum_ab2 + lP p8t_diff_ab2 = -(2 * qPow 2 * lal) := by
     linear_combination -h2q2a2
@@ -802,10 +706,7 @@ private lemma lF_phi_32_eq :
   have h2b2 : lP p8t_sum_ab2 + lP p8t_diff_ab2 = 2 * lqb := by linear_combination -hs2 - hd2
   simp only [e8_s1sq_d1sq, e8_2s1d1, e8_s2sq_d2sq, e8_2s2d2, e8Add, e8Mul, e8Sc, e8Sh1, e8Sh2,
     P8Expr.eval, lf_X, lf_X2, lf_X4, lf12_sum_ab, lf12_diff_ab, lf12_sum_ab2, lf12_diff_ab2,
-    map_zero, map_add, map_mul, toLSQ_of_intCast,
-    show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-    show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-    show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq]
+    map_zero, map_add, map_mul, toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq]
   push_cast
   have hB1 : lP p8t_sum_ab2 + lP p8t_diff_ab2 = 2 * lqb := h2b2
   have hB2 : lP p8t_sum_ab * lP p8t_sum_ab + lP p8t_diff_ab * lP p8t_diff_ab +
@@ -876,117 +777,79 @@ lemma g_psi_and_phi_eq :
   have hFpsi := lF_psi_32_eq
   have hFphi := lF_phi_32_eq
   have hr := lr_psi_and_phi_eq
-  -- Unpack all 12 Sturm equations into `r0 * X + r1 * Y = ±32 q^4 * P/Q`!
+  -- Unpack all 12 Sturm equations into `±lr0 * X + lr1 * Y = ±32 q^4 * P/Q`!
   have hg0pP : lr0 * toLSQ e8_F_psi_32.1.1.eval + lr1 * toLSQ e8_F_psi_32.1.2.eval = 32 * qPow 4 * lPg0 := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_psi_0_P
     simp only [e8Sub, e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Pg0, lf12_r0_num, lf12_r1_num, lf12_Pg0_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lPg0]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 120 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lPg0]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 120 * qPow 1 * h0
   have hg0pQ : lr0 * toLSQ e8_F_psi_32.1.2.eval + lr1 * toLSQ e8_F_psi_32.1.1.eval = 32 * qPow 4 * lQg0 := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_psi_0_Q
     simp only [e8Sub, e8Add, e8Sh1, e8Sh4, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Qg0, lf12_r0_num, lf12_r1_num, lf12_Qg0_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lQg0]; field_simp
-    dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 40 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lQg0]; field_simp; dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 40 * qPow 1 * h0
   have hg0fP : -lr0 * toLSQ e8_F_phi_32.1.1.eval + lr1 * toLSQ e8_F_phi_32.1.2.eval = 32 * qPow 4 * lPg0 := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_phi_0_P
     simp only [e8Sub, e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Pg0, lf12_r0_num, lf12_r1_num, lf12_Pg0_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lPg0]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 120 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lPg0]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 120 * qPow 1 * h0
   have hg0fQ : -lr0 * toLSQ e8_F_phi_32.1.2.eval + lr1 * toLSQ e8_F_phi_32.1.1.eval = -(32 * qPow 4 * lQg0) := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_phi_0_Q
     simp only [e8Add, e8Sh1, e8Sh4, e8Sc, e8Mul, P8Expr.eval, lf_X, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Qg0, lf12_r0_num, lf12_r1_num, lf12_Qg0_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lQg0]; field_simp
-    dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 40 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lQg0]; field_simp; dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 40 * qPow 1 * h0
   have hg1pP : lr0 * toLSQ e8_F_psi_32.2.1.1.eval + lr1 * toLSQ e8_F_psi_32.2.1.2.eval = 32 * qPow 4 * lPg1 := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_psi_1_P
     simp only [e8Sub, e8Add, e8Sh1, e8Sh4, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Pg1, lf12_r0_num, lf12_r1_num, lf12_Pg1_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lPg1]; field_simp
-    dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 1920 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lPg1]; field_simp; dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 1920 * qPow 1 * h0
   have hg1pQ : lr0 * toLSQ e8_F_psi_32.2.1.2.eval + lr1 * toLSQ e8_F_psi_32.2.1.1.eval = 32 * qPow 4 * lQg1 := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_psi_1_Q
     simp only [e8Sub, e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Qg1, lf12_r0_num, lf12_r1_num, lf12_Qg1_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lQg1]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lQg1]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
   have hg1fP : -lr0 * toLSQ e8_F_phi_32.2.1.1.eval + lr1 * toLSQ e8_F_phi_32.2.1.2.eval = 32 * qPow 4 * lPg1 := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_phi_1_P
     simp only [e8Sub, e8Add, e8Sh1, e8Sh4, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Pg1, lf12_r0_num, lf12_r1_num, lf12_Pg1_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lPg1]; field_simp
-    dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 1920 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lPg1]; field_simp; dsimp only [lP] at h0 ⊢; simp only [hq1_2, hq1_4] at h0 ⊢; linear_combination 1920 * qPow 1 * h0
   have hg1fQ : -lr0 * toLSQ e8_F_phi_32.2.1.2.eval + lr1 * toLSQ e8_F_phi_32.2.1.1.eval = -(32 * qPow 4 * lQg1) := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_phi_1_Q
     simp only [e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Qg1, lf12_r0_num, lf12_r1_num, lf12_Qg1_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lQg1]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lQg1]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
   have hg2pP : lr0 * toLSQ e8_F_psi_32.2.2.1.eval + lr1 * toLSQ e8_F_psi_32.2.2.2.eval = 32 * qPow 4 * lPg2 := by
-    have h0' := toLSQ_e8_cancel rfl one_ne_zero sturm_g_psi_2_P
-    have h0 : toLSQ (e8Sub (e8Add (e8Sh1 (e8Sc 25 (e8Mul (e8Mul (.leaf lf12_M_r1) (.leaf lf12_M_Pg2)) (e8Mul (.leaf lf12_r0_num) e8_F_psi_32.2.2.1)))) (e8Sc 30 (e8Mul (e8Mul (.leaf lf12_M_r0) (.leaf lf12_M_Pg2)) (e8Mul (.leaf lf12_r1_num) e8_F_psi_32.2.2.2)))) (e8Sc 8 (e8Sh6 (e8Mul (e8Mul (.leaf lf12_M_r0) (.leaf lf12_M_r1)) (.leaf lf12_Pg2_num))))).eval = 0 := by
-      simp only [e8Mul, P8Expr.eval, map_mul] at h0'
-      exact (mul_eq_zero.mp h0').resolve_left (lP_singleton_ne p8t_C_g_psi_2_P rfl one_ne_zero)
+    have h0 := toLSQ_e8_cancel2 rfl one_ne_zero rfl one_ne_zero sturm_g_psi_2_P
     simp only [e8Sub, e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Pg2, lf12_r0_num, lf12_r1_num, lf12_Pg2_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lPg2]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lPg2]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
   have hg2pQ : lr0 * toLSQ e8_F_psi_32.2.2.2.eval + lr1 * toLSQ e8_F_psi_32.2.2.1.eval = 32 * qPow 4 * lQg2 := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_psi_2_Q
     simp only [e8Sub, e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Qg2, lf12_r0_num, lf12_r1_num, lf12_Qg2_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lQg2]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 8 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lQg2]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 8 * qPow 1 * h0
   have hg2fP : -lr0 * toLSQ e8_F_phi_32.2.2.1.eval + lr1 * toLSQ e8_F_phi_32.2.2.2.eval = 32 * qPow 4 * lPg2 := by
-    have h0' := toLSQ_e8_cancel rfl one_ne_zero sturm_g_phi_2_P
-    have h0 : toLSQ (e8Sub (e8Add (e8Sh1 (e8Sc (-25) (e8Mul (e8Mul (.leaf lf12_M_r1) (.leaf lf12_M_Pg2)) (e8Mul (.leaf lf12_r0_num) e8_F_phi_32.2.2.1)))) (e8Sc 30 (e8Mul (e8Mul (.leaf lf12_M_r0) (.leaf lf12_M_Pg2)) (e8Mul (.leaf lf12_r1_num) e8_F_phi_32.2.2.2)))) (e8Sc 8 (e8Sh6 (e8Mul (e8Mul (.leaf lf12_M_r0) (.leaf lf12_M_r1)) (.leaf lf12_Pg2_num))))).eval = 0 := by
-      simp only [e8Mul, P8Expr.eval, map_mul] at h0'
-      exact (mul_eq_zero.mp h0').resolve_left (lP_singleton_ne p8t_C_g_phi_2_P rfl one_ne_zero)
+    have h0 := toLSQ_e8_cancel2 rfl one_ne_zero rfl one_ne_zero sturm_g_phi_2_P
     simp only [e8Sub, e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.sub, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Pg2, lf12_r0_num, lf12_r1_num, lf12_Pg2_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lPg2]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lPg2]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 480 * qPow 1 * h0
   have hg2fQ : -lr0 * toLSQ e8_F_phi_32.2.2.2.eval + lr1 * toLSQ e8_F_phi_32.2.2.1.eval = -(32 * qPow 4 * lQg2) := by
     have h0 := toLSQ_e8_cancel rfl one_ne_zero sturm_g_phi_2_Q
     simp only [e8Add, e8Sh1, e8Sh6, e8Sc, e8Mul, P8Expr.eval, lf_X, lf_X2, lf_X4,
       lf12_M_r0, lf12_M_r1, lf12_M_Qg2, lf12_r0_num, lf12_r1_num, lf12_Qg2_num, map_add, map_mul,
-      toLSQ_of_intCast, show toLSQ (evalPoly8 p8_X) = qPow 1 from lP_X_eq,
-      show toLSQ (evalPoly8 p8_X2) = qPow 2 from lP_X2_eq,
-      show toLSQ (evalPoly8 p8_X4) = qPow 4 from lP_X4_eq] at h0
-    push_cast at h0; rw [lr0, lr1, lQg2]; field_simp
-    dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 8 * qPow 1 * h0
+      toLSQ_of_intCast, lP_X_eq, lP_X2_eq, lP_X4_eq] at h0
+    push_cast at h0; rw [lr0, lr1, lQg2]; field_simp; dsimp only [lP] at h0 ⊢; rw [hq1_2, hq1_4] at h0 ⊢; linear_combination 8 * qPow 1 * h0
   rw [hr.1, hr.2]
   exact ⟨⟨combine_g_pair (congrArg Prod.fst hFpsi) hg0pP hg0pQ,
           combine_g_pair (congrArg (fun p ↦ p.2.1) hFpsi) hg1pP hg1pQ,
@@ -1013,54 +876,37 @@ noncomputable def lFE_phi : LSQ :=
     (qPow 6 * lB10 + lb4 * lA10)
 
 theorem master_FA_FE_psi_and_phi : lFA_psi + lFE_psi = 1 ∧ lFA_phi + lFE_phi = 1 := by
-  -- Bridge all 12 Level-30 Pg/Qg leaves to Level-60 via `evalPoly12_liftPoly8`!
+  have hlift1 : ∀ (p12 : Poly12) (p8 : Poly8), p12 = liftPoly8 p8 → lP12 p12 = lP p8 := fun p12 p8 h ↦ by
+    rw [lP12, h, evalPoly12_liftPoly8]; rfl
   have hPg0 : toLSQ e12_Pg0_num.eval = lP p8t_Pg0_num := by
-    have h : p12_Pg0_num_a ++ p12_Pg0_num_b = liftPoly8 p8t_Pg0_num := rfl
-    simp only [e12_Pg0_num, e12Add, P12Expr.eval, lf60_Pg0_num_a, lf60_Pg0_num_b,
-      ← evalPoly12_append, h, evalPoly12_liftPoly8]; rfl
-  have hMPg0 : lP12 p12_M_Pg0 = lP p8t_M_Pg0 := by
-    have h : p12_M_Pg0 = liftPoly8 p8t_M_Pg0 := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
+    simp only [e12_Pg0_num, e12Add, P12Expr.eval, lf60_Pg0_num_a, lf60_Pg0_num_b, ← evalPoly12_append,
+      show p12_Pg0_num_a ++ p12_Pg0_num_b = liftPoly8 p8t_Pg0_num from rfl, evalPoly12_liftPoly8]; rfl
   have hPg1 : toLSQ e12_Pg1_num.eval = lP p8t_Pg1_num := by
-    have h : p12_Pg1_num_a1 ++ p12_Pg1_num_a2 ++ p12_Pg1_num_b ++ p12_Pg1_num_c =
-        liftPoly8 p8t_Pg1_num := rfl
     simp only [e12_Pg1_num, e12Add, P12Expr.eval, lf60_Pg1_num_a1, lf60_Pg1_num_a2, lf60_Pg1_num_b,
-      lf60_Pg1_num_c, ← evalPoly12_append, h, evalPoly12_liftPoly8]; rfl
-  have hMPg1 : lP12 p12_M_Pg1 = lP p8t_M_Pg1 := by
-    have h : p12_M_Pg1 = liftPoly8 p8t_M_Pg1 := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
+      lf60_Pg1_num_c, ← evalPoly12_append, show p12_Pg1_num_a1 ++ p12_Pg1_num_a2 ++ p12_Pg1_num_b ++ p12_Pg1_num_c =
+        liftPoly8 p8t_Pg1_num from rfl, evalPoly12_liftPoly8]; rfl
   have hPg2 : toLSQ e12_Pg2_num.eval = lP p8t_Pg2_num := by
-    have h : p12_Pg2_num_a ++ p12_Pg2_num_b = liftPoly8 p8t_Pg2_num := rfl
-    simp only [e12_Pg2_num, e12Add, P12Expr.eval, lf60_Pg2_num_a, lf60_Pg2_num_b,
-      ← evalPoly12_append, h, evalPoly12_liftPoly8]; rfl
-  have hMPg2 : lP12 p12_M_Pg2 = lP p8t_M_Pg2 := by
-    have h : p12_M_Pg2 = liftPoly8 p8t_M_Pg2 := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
-  have hQg0 : lP12 p12_Qg0_num = lP p8t_Qg0_num := by
-    have h : p12_Qg0_num = liftPoly8 p8t_Qg0_num := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
-  have hMQg0 : lP12 p12_M_Qg0 = lP p8t_M_Qg0 := by
-    have h : p12_M_Qg0 = liftPoly8 p8t_M_Qg0 := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
+    simp only [e12_Pg2_num, e12Add, P12Expr.eval, lf60_Pg2_num_a, lf60_Pg2_num_b, ← evalPoly12_append,
+      show p12_Pg2_num_a ++ p12_Pg2_num_b = liftPoly8 p8t_Pg2_num from rfl, evalPoly12_liftPoly8]; rfl
   have hQg1 : toLSQ e12_Qg1_num.eval = lP p8t_Qg1_num := by
-    have h : p12_Qg1_num_a ++ p12_Qg1_num_b = liftPoly8 p8t_Qg1_num := rfl
-    simp only [e12_Qg1_num, e12Add, P12Expr.eval, lf60_Qg1_num_a, lf60_Qg1_num_b,
-      ← evalPoly12_append, h, evalPoly12_liftPoly8]; rfl
-  have hMQg1 : lP12 p12_M_Qg1 = lP p8t_M_Qg1 := by
-    have h : p12_M_Qg1 = liftPoly8 p8t_M_Qg1 := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
-  have hQg2 : lP12 p12_Qg2_num = lP p8t_Qg2_num := by
-    have h : p12_Qg2_num = liftPoly8 p8t_Qg2_num := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
-  have hMQg2 : lP12 p12_M_Qg2 = lP p8t_M_Qg2 := by
-    have h : p12_M_Qg2 = liftPoly8 p8t_M_Qg2 := rfl
-    rw [lP12, h, evalPoly12_liftPoly8]; rfl
-  -- Express `e12_P_FE_40` and `e12_Q_FE_40` directly in terms of `lFE_psi` and `lFE_phi`!
+    simp only [e12_Qg1_num, e12Add, P12Expr.eval, lf60_Qg1_num_a, lf60_Qg1_num_b, ← evalPoly12_append,
+      show p12_Qg1_num_a ++ p12_Qg1_num_b = liftPoly8 p8t_Qg1_num from rfl, evalPoly12_liftPoly8]; rfl
+  have hMPg0 := hlift1 p12_M_Pg0 p8t_M_Pg0 rfl; have hMPg1 := hlift1 p12_M_Pg1 p8t_M_Pg1 rfl
+  have hMPg2 := hlift1 p12_M_Pg2 p8t_M_Pg2 rfl; have hQg0 := hlift1 p12_Qg0_num p8t_Qg0_num rfl
+  have hMQg0 := hlift1 p12_M_Qg0 p8t_M_Qg0 rfl; have hMQg1 := hlift1 p12_M_Qg1 p8t_M_Qg1 rfl
+  have hQg2 := hlift1 p12_Qg2_num p8t_Qg2_num rfl; have hMQg2 := hlift1 p12_M_Qg2 p8t_M_Qg2 rfl
+  have hN10_ne : lP12 p12_N10 ≠ 0 := lP12_singleton_ne p12_N10 rfl one_ne_zero
+  have h2 : (2 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 2 (by decide)
+  have hu := two_q_lu_both; have hsm := sm4_and_sp4_eq; have hf3 := f3_as_and_d_eq
+  have hEup : lP12 p12_E_up2 = qPow 1 * (lu⁻¹ + lu) := mul_left_cancel₀ h2 (by linear_combination -(hu.1 + hu.2))
+  have hEum : lP12 p12_E_um = qPow 1 * (lu⁻¹ - lu) := mul_left_cancel₀ h2 (by linear_combination -(hu.1 - hu.2))
+  have hsm_e : lP12 p12_sm4_5 = 5 * qPow 4 * (ls4 / (1 + lv4) + (lv4 / ls4) / (1 + lv4)) :=
+    mul_left_cancel₀ h2 (by linear_combination -(hsm.1 + hsm.2))
+  have hsp_e : lP12 p12_sp4_5 = 5 * qPow 4 * (ls4 / (1 + lv4) - (lv4 / ls4) / (1 + lv4)) :=
+    mul_left_cancel₀ h2 (by linear_combination -(hsm.1 - hsm.2))
+  have hq10 : qPow 1 * qPow 4 * qPow 5 = qPow 10 := by rw [qPow_mul_qPow, qPow_mul_qPow]; norm_num
+  have hq5_ne := qPow_ne_zero 5
   have hPFE_40 : toLSQ e12_P_FE_40.eval = 20 * qPow 10 * lP12 p12_N10 * (lFE_psi + lFE_phi) := by
-    have hu := two_q_lu_both; have hsm := sm4_and_sp4_eq; have hf3 := f3_as_and_d_eq
-    have hN10_ne : lP12 p12_N10 ≠ 0 := lP12_singleton_ne p12_N10 rfl one_ne_zero
-    have hq5_ne : qPow 5 ≠ 0 := qPow_ne_zero 5
-    have hq10 : qPow 1 * qPow 4 * qPow 5 = qPow 10 := by rw [qPow_mul_qPow, qPow_mul_qPow]; norm_num
     simp only [e12_P_FE_40, e12_X_diff, e12_X_sum, e12Sub, e12Mul, P12Expr.sub, P12Expr.eval,
       lf60_N10_base_E12, lf60_E_up2, lf60_E_um, lf60_sm4_5, lf60_sp4_5, lf60_f3_as, lf60_f3_d,
       map_add, map_mul, toLSQ_of_intCast]
@@ -1068,22 +914,8 @@ theorem master_FA_FE_psi_and_phi : lFA_psi + lFE_psi = 1 ∧ lFA_phi + lFE_phi =
     change lP12 p12_N10_base_E12 *
       (lP12 p12_E_up2 * (lP12 p12_sm4_5 * lP12 p12_f3_d - lP12 p12_sp4_5 * lP12 p12_f3_as) -
        lP12 p12_E_um * (lP12 p12_sm4_5 * lP12 p12_f3_as - lP12 p12_sp4_5 * lP12 p12_f3_d)) = _
-    have h2 : (2 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 2 (by decide)
-    have hEup : lP12 p12_E_up2 = qPow 1 * (lu⁻¹ + lu) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hu.1 + hu.2)
-    have hEum : lP12 p12_E_um = qPow 1 * (lu⁻¹ - lu) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hu.1 - hu.2)
-    have hsm_e : lP12 p12_sm4_5 = 5 * qPow 4 * (ls4 / (1 + lv4) + (lv4 / ls4) / (1 + lv4)) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hsm.1 + hsm.2)
-    have hsp_e : lP12 p12_sp4_5 = 5 * qPow 4 * (ls4 / (1 + lv4) - (lv4 / ls4) / (1 + lv4)) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hsm.1 - hsm.2)
-    rw [hEup, hEum, hsm_e, hsp_e, hf3.1, hf3.2, ← hq10]
-    field_simp; ring
+    rw [hEup, hEum, hsm_e, hsp_e, hf3.1, hf3.2, ← hq10]; field_simp; ring
   have hQFE_40 : toLSQ e12_Q_FE_40.eval = 20 * qPow 10 * lP12 p12_N10 * (lFE_psi - lFE_phi) := by
-    have hu := two_q_lu_both; have hsm := sm4_and_sp4_eq; have hf3 := f3_as_and_d_eq
-    have hN10_ne : lP12 p12_N10 ≠ 0 := lP12_singleton_ne p12_N10 rfl one_ne_zero
-    have hq5_ne : qPow 5 ≠ 0 := qPow_ne_zero 5
-    have hq10 : qPow 1 * qPow 4 * qPow 5 = qPow 10 := by rw [qPow_mul_qPow, qPow_mul_qPow]; norm_num
     simp only [e12_Q_FE_40, e12_X_diff, e12_X_sum, e12Add, e12Sub, e12Mul, e12Sc, P12Expr.sub,
       P12Expr.eval, lf60_N10_base_E12, lf60_E_up2, lf60_E_um, lf60_sm4_5, lf60_sp4_5, lf60_f3_as,
       lf60_f3_d, map_add, map_mul, toLSQ_of_intCast]
@@ -1091,18 +923,7 @@ theorem master_FA_FE_psi_and_phi : lFA_psi + lFE_psi = 1 ∧ lFA_phi + lFE_phi =
     change lP12 p12_N10_base_E12 *
       (-(lP12 p12_E_up2 * (lP12 p12_sm4_5 * lP12 p12_f3_as - lP12 p12_sp4_5 * lP12 p12_f3_d)) +
        lP12 p12_E_um * (lP12 p12_sm4_5 * lP12 p12_f3_d - lP12 p12_sp4_5 * lP12 p12_f3_as)) = _
-    have h2 : (2 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 2 (by decide)
-    have hEup : lP12 p12_E_up2 = qPow 1 * (lu⁻¹ + lu) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hu.1 + hu.2)
-    have hEum : lP12 p12_E_um = qPow 1 * (lu⁻¹ - lu) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hu.1 - hu.2)
-    have hsm_e : lP12 p12_sm4_5 = 5 * qPow 4 * (ls4 / (1 + lv4) + (lv4 / ls4) / (1 + lv4)) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hsm.1 + hsm.2)
-    have hsp_e : lP12 p12_sp4_5 = 5 * qPow 4 * (ls4 / (1 + lv4) - (lv4 / ls4) / (1 + lv4)) := by
-      apply mul_left_cancel₀ h2; linear_combination -(hsm.1 - hsm.2)
-    rw [hEup, hEum, hsm_e, hsp_e, hf3.1, hf3.2, ← hq10]
-    field_simp; ring
-  have hN10_ne : lP12 p12_N10 ≠ 0 := lP12_singleton_ne p12_N10 rfl one_ne_zero
+    rw [hEup, hEum, hsm_e, hsp_e, hf3.1, hf3.2, ← hq10]; field_simp; ring
   have hMP0_ne : lP p8t_M_Pg0 ≠ 0 := lP_singleton_ne p8t_M_Pg0 rfl one_ne_zero
   have hMP1_ne : lP p8t_M_Pg1 ≠ 0 := lP_singleton_ne p8t_M_Pg1 rfl one_ne_zero
   have hMP2_ne : lP p8t_M_Pg2 ≠ 0 := lP_singleton_ne p8t_M_Pg2 rfl one_ne_zero
@@ -1111,7 +932,6 @@ theorem master_FA_FE_psi_and_phi : lFA_psi + lFE_psi = 1 ∧ lFA_phi + lFE_phi =
   have hMQ2_ne : lP p8t_M_Qg2 ≠ 0 := lP_singleton_ne p8t_M_Qg2 rfl one_ne_zero
   have hq8_2 : qPow 6 * qPow 2 * qPow 2 = qPow 10 := by rw [qPow_mul_qPow, qPow_mul_qPow]; norm_num
   have hq2 := qPow_ne_zero 2; have hq10_ne := qPow_ne_zero 10
-  have h2 : (2 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 2 (by decide)
   have h4 : (4 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 4 (by decide)
   have h20 : (20 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 20 (by decide)
   have h60 : (60 : LSQ) ≠ 0 := by simpa using lsq_nat_ne 60 (by decide)
@@ -1122,11 +942,8 @@ theorem master_FA_FE_psi_and_phi : lFA_psi + lFE_psi = 1 ∧ lFA_phi + lFE_phi =
     have h0 := toLSQ_e12_cancel rfl one_ne_zero sturm60_P12
     simp only [e12Sub, e12Add, e12Mul, e12Sc, e12Sh8, e12Sh10, e12Sh11, e12_M_Pg_all,
       P12Expr.sub, P12Expr.eval, lf60_etaFA_E12, lf60_M_Pg0, lf60_M_Pg1, lf60_M_Pg2,
-      lf60_C0, lf60_C1, lf60_C2, lf60_N10, lf60_X, lf60_X2, lf60_X6,
-      map_add, map_mul, toLSQ_of_intCast, hPFE_40, hPg0, hPg1, hPg2,
-      show toLSQ (evalPoly12 p12_X) = qPow 1 from lP12_X_eq,
-      show toLSQ (evalPoly12 p12_X2) = qPow 2 from lP12_X2_eq,
-      show toLSQ (evalPoly12 p12_X6) = qPow 6 from lP12_X6_eq] at h0
+      lf60_C0, lf60_C1, lf60_C2, lf60_N10, lf60_X, lf60_X2, lf60_X6, map_add, map_mul,
+      toLSQ_of_intCast, hPFE_40, hPg0, hPg1, hPg2, lP12_X_eq, lP12_X2_eq, lP12_X6_eq] at h0
     push_cast at h0
     change lP12 p12_etaFA_E12 *
       (qPow 6 * (qPow 2 * (5 * (lP12 p12_M_Pg0 * lP12 p12_M_Pg2 * (lP12 p12_C0 * lP p8t_Pg1_num)))) +
@@ -1138,23 +955,15 @@ theorem master_FA_FE_psi_and_phi : lFA_psi + lFE_psi = 1 ∧ lFA_phi + lFE_phi =
     have hP1 : lP p8t_Pg1_num = 960 * qPow 2 * lP p8t_M_Pg1 * lPg1 := by rw [lPg1]; field_simp
     have hP2 : lP p8t_Pg2_num = 1200 * lP p8t_M_Pg2 * lPg2 := by rw [lPg2]; field_simp
     rw [hMPg0, hMPg1, hMPg2, hP0, hP1, hP2, ← hq8_2] at h0
-    have hne : 2400 * qPow 10 * lP12 p12_N10 * lP p8t_M_Pg0 * lP p8t_M_Pg1 * lP p8t_M_Pg2 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-        (lsq_nat_ne 2400 (by decide)) hq10_ne) hN10_ne) hMP0_ne) hMP1_ne) hMP2_ne
-    apply mul_left_cancel₀ hne
-    rw [lFA_psi, lFA_phi, ← hq8_2]
-    clear hq2 hMP0_ne hMP1_ne hMP2_ne
-    field_simp
-    linear_combination h0
+    apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
+      (lsq_nat_ne 2400 (by decide)) hq10_ne) hN10_ne) hMP0_ne) hMP1_ne) hMP2_ne)
+    rw [lFA_psi, lFA_phi, ← hq8_2]; clear hq2 hMP0_ne hMP1_ne hMP2_ne; field_simp; linear_combination h0
   have hQ12 : (lFA_psi - lFA_phi) + (lFE_psi - lFE_phi) = 0 := by
     have h0 := toLSQ_e12_cancel rfl one_ne_zero sturm60_Q12
     simp only [e12Add, e12Mul, e12Sc, e12Sh8, e12Sh10, e12Sh11, e12_M_Qg_all,
-      P12Expr.eval, lf60_etaFA_E12, lf60_M_Qg0, lf60_M_Qg1, lf60_M_Qg2,
-      lf60_C0, lf60_C1, lf60_C2, lf60_Qg0_num, lf60_Qg2_num, lf60_X, lf60_X2, lf60_X6,
-      map_add, map_mul, toLSQ_of_intCast, hQFE_40, hQg1,
-      show toLSQ (evalPoly12 p12_X) = qPow 1 from lP12_X_eq,
-      show toLSQ (evalPoly12 p12_X2) = qPow 2 from lP12_X2_eq,
-      show toLSQ (evalPoly12 p12_X6) = qPow 6 from lP12_X6_eq] at h0
+      P12Expr.eval, lf60_etaFA_E12, lf60_M_Qg0, lf60_M_Qg1, lf60_M_Qg2, lf60_C0, lf60_C1, lf60_C2,
+      lf60_Qg0_num, lf60_Qg2_num, lf60_X, lf60_X2, lf60_X6, map_add, map_mul, toLSQ_of_intCast,
+      hQFE_40, hQg1, lP12_X_eq, lP12_X2_eq, lP12_X6_eq] at h0
     push_cast at h0
     change lP12 p12_etaFA_E12 *
       (qPow 6 * (qPow 2 * (qPow 2 * (1 * (lP12 p12_M_Qg0 * lP12 p12_M_Qg2 * (lP12 p12_C0 * lP p8t_Qg1_num))))) +
@@ -1165,15 +974,10 @@ theorem master_FA_FE_psi_and_phi : lFA_psi + lFE_psi = 1 ∧ lFA_phi + lFE_phi =
     have hQ1 : lP p8t_Qg1_num = 240 * lP p8t_M_Qg1 * lQg1 := by rw [lQg1]; field_simp
     have hQ2 : lP p8t_Qg2_num = 4 * lP p8t_M_Qg2 * lQg2 := by rw [lQg2]; field_simp
     rw [hQg0, hQg2, hMQg0, hMQg1, hMQg2, hQ0, hQ1, hQ2, ← hq8_2] at h0
-    have hne : 120 * qPow 10 * lP12 p12_N10 * lP p8t_M_Qg0 * lP p8t_M_Qg1 * lP p8t_M_Qg2 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-        (lsq_nat_ne 120 (by decide)) hq10_ne) hN10_ne) hMQ0_ne) hMQ1_ne) hMQ2_ne
-    apply mul_left_cancel₀ hne
-    rw [lFA_psi, lFA_phi, ← hq8_2]
-    clear hq2 hMQ0_ne hMQ1_ne hMQ2_ne
-    field_simp
-    linear_combination h0
-  exact ⟨by apply mul_left_cancel₀ h2; linear_combination hP12 + hQ12,
-         by apply mul_left_cancel₀ h2; linear_combination hP12 - hQ12⟩
+    apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
+      (lsq_nat_ne 120 (by decide)) hq10_ne) hN10_ne) hMQ0_ne) hMQ1_ne) hMQ2_ne)
+    rw [lFA_psi, lFA_phi, ← hq8_2]; clear hq2 hMQ0_ne hMQ1_ne hMQ2_ne; field_simp; linear_combination h0
+  exact ⟨mul_left_cancel₀ h2 (by linear_combination hP12 + hQ12),
+         mul_left_cancel₀ h2 (by linear_combination hP12 - hQ12)⟩
 
 end LostNotebook.MockTheta.TenthOrder

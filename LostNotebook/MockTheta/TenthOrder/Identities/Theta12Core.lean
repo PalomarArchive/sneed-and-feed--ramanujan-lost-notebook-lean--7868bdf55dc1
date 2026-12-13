@@ -34,29 +34,19 @@ private lemma fTheta_eq_fo' (a b : ℤ⟦X⟧) :
 
 /-! ### Section 1: Basic `jTheta` / `lJ` Evaluations -/
 
-lemma jTheta_1_1_2_mul : jTheta 1 1 2 (by omega) * lJ 2 = lJ 1 ^ 2 := by
-  have hφ : jTheta 1 1 2 (by omega) = toLSQ (negSubst ℤ (ramanujanPhi ℤ)) := by
-    have := jTheta_phi_neg (k := 1) (by decide)
-    simpa only [PowerSeries.expand_one, AlgHom.id_apply, Nat.cast_one, mul_one] using this
-  rw [hφ, lJ, lJ, ← map_mul, negSubst_ramanujanPhi_mul_eulerProdPow_two ℤ, map_pow, ← eulerProdPow_one]
-
-lemma jTheta_1_3_6_mul : jTheta 1 3 6 (by omega) * lJ 6 = lJ 3 ^ 2 := by
-  have hφ : jTheta 1 3 6 (by omega) = toLSQ ((negSubst ℤ (ramanujanPhi ℤ)).expand 3 (by decide)) :=
-    jTheta_phi_neg (k := 3) (by decide)
+private lemma jTheta_1_k_2k_mul (k : ℕ) (hk : 0 < k) :
+    jTheta 1 k (2 * k) (by omega) * lJ (2 * k) = lJ k ^ 2 := by
+  have hk0 : k ≠ 0 := Nat.ne_of_gt hk
+  have hφ : jTheta 1 k (2 * k) (by omega) = toLSQ ((negSubst ℤ (ramanujanPhi ℤ)).expand k hk0) := by
+    simpa [Nat.cast_mul, Nat.cast_ofNat] using jTheta_phi_neg (k := k) hk
   rw [hφ, lJ, lJ, ← map_mul]
-  have h := congrArg (PowerSeries.expand 3 (by decide)) (negSubst_ramanujanPhi_mul_eulerProdPow_two ℤ)
-  rw [map_mul, map_pow, expand_eulerProdPow ℤ (m := 2) (n := 3) (by decide) (by decide),
-    ← eulerProdPow_eq_expand ℤ (k := 3) (by decide)] at h
+  have h := congrArg (PowerSeries.expand k hk0) (negSubst_ramanujanPhi_mul_eulerProdPow_two ℤ)
+  rw [map_mul, map_pow, expand_eulerProdPow ℤ (m := 2) (by decide) hk0, ← eulerProdPow_eq_expand ℤ hk0] at h
   rw [h, map_pow]
 
-lemma jTheta_1_5_10_mul : jTheta 1 5 10 (by omega) * lJ 10 = lJ 5 ^ 2 := by
-  have hφ : jTheta 1 5 10 (by omega) = toLSQ ((negSubst ℤ (ramanujanPhi ℤ)).expand 5 (by decide)) :=
-    jTheta_phi_neg (k := 5) (by decide)
-  rw [hφ, lJ, lJ, ← map_mul]
-  have h := congrArg (PowerSeries.expand 5 (by decide)) (negSubst_ramanujanPhi_mul_eulerProdPow_two ℤ)
-  rw [map_mul, map_pow, expand_eulerProdPow ℤ (m := 2) (n := 5) (by decide) (by decide),
-    ← eulerProdPow_eq_expand ℤ (k := 5) (by decide)] at h
-  rw [h, map_pow]
+lemma jTheta_1_1_2_mul : jTheta 1 1 2 (by omega) * lJ 2 = lJ 1 ^ 2 := jTheta_1_k_2k_mul 1 (by decide)
+lemma jTheta_1_3_6_mul : jTheta 1 3 6 (by omega) * lJ 6 = lJ 3 ^ 2 := jTheta_1_k_2k_mul 3 (by decide)
+lemma jTheta_1_5_10_mul : jTheta 1 5 10 (by omega) * lJ 10 = lJ 5 ^ 2 := jTheta_1_k_2k_mul 5 (by decide)
 
 lemma jTheta_neg_one_0_k_mul (k : ℕ) (hk : 0 < k) :
     jTheta (-1) 0 k (by omega) * lJ k = 2 * lJ (2 * k) ^ 2 := by
@@ -137,47 +127,33 @@ lemma jTheta_1_5_mul_2_5 :
   rw [← eulerProdPow_one]; dsimp only [lJ]
   linear_combination toLSQ (eulerProdPow ℤ 1) * hgh
 
+private lemma lsExpand2_jTheta_one (a Q : ℕ) (ha : 0 < a) (hQ : a < Q) :
+    lsExpand 2 (by decide) (jTheta 1 a Q (by omega)) = jTheta 1 (2 * a) (2 * Q) (by omega) := by
+  have h1 : jTheta 1 a Q (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ a)) (-(X ^ (Q - a)))) := by
+    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := a) (Q := Q) ha hQ
+  have h2 : jTheta 1 (2 * a) (2 * Q) (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ (2 * a))) (-(X ^ (2 * (Q - a))))) := by
+    have := jTheta_one_eq_toLSQ_fTheta (a := 2 * a) (Q := 2 * Q) (by omega) (by omega)
+    simpa [fTheta_eq_fo', show 2 * Q - 2 * a = 2 * (Q - a) by omega, Nat.cast_mul, Nat.cast_ofNat] using this
+  rw [h1, h2, lsExpand_toLSQ]; congr 1
+  simpa [mul_comm 2] using fTheta_expand_eq a (Q - a) 2 ha (by omega) (by decide)
+
 lemma jTheta_1_2_10_mul_4_10 :
     jTheta 1 2 10 (by omega) * jTheta 1 4 10 (by omega) = lJ 2 * lJ 10 := by
   have h := congrArg (lsExpand 2 (by decide)) jTheta_1_5_mul_2_5
-  have hj15 : jTheta 1 1 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 1)) (-(X ^ 4))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 1) (Q := 5) (by decide) (by decide)
-  have hj25 : jTheta 1 2 5 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 3))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 5) (by decide) (by decide)
-  have hj210 : jTheta 1 2 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 8))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 10) (by decide) (by decide)
-  have hj410 : jTheta 1 4 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 6))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 10) (by decide) (by decide)
-  have h210 : lsExpand 2 (by decide) (jTheta 1 1 5 (by omega)) = jTheta 1 2 10 (by omega) := by
-    rw [hj15, hj210, lsExpand_toLSQ]
-    congr 1; exact fTheta_expand_eq 1 4 2 (by decide) (by decide) (by decide)
-  have h410 : lsExpand 2 (by decide) (jTheta 1 2 5 (by omega)) = jTheta 1 4 10 (by omega) := by
-    rw [hj25, hj410, lsExpand_toLSQ]
-    congr 1; exact fTheta_expand_eq 2 3 2 (by decide) (by decide) (by decide)
-  simp only [map_mul, h210, h410, lJ, toLSQ_expand2_euler 1 (by decide),
-    toLSQ_expand2_euler 5 (by decide)] at h
-  exact h
+  have h1 : lsExpand 2 (by decide) (jTheta 1 1 5 (by omega)) = jTheta 1 2 10 (by omega) := by
+    simpa using lsExpand2_jTheta_one 1 5 (by decide) (by decide)
+  have h2 : lsExpand 2 (by decide) (jTheta 1 2 5 (by omega)) = jTheta 1 4 10 (by omega) := by
+    simpa using lsExpand2_jTheta_one 2 5 (by decide) (by decide)
+  simpa only [map_mul, h1, h2, lJ, toLSQ_expand2_euler 1 (by decide), toLSQ_expand2_euler 5 (by decide)] using h
 
 lemma jTheta_1_4_20_mul_8_20 :
     jTheta 1 4 20 (by omega) * jTheta 1 8 20 (by omega) = lJ 4 * lJ 20 := by
   have h := congrArg (lsExpand 2 (by decide)) jTheta_1_2_10_mul_4_10
-  have hj210 : jTheta 1 2 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 2)) (-(X ^ 8))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 2) (Q := 10) (by decide) (by decide)
-  have hj410 : jTheta 1 4 10 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 6))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 10) (by decide) (by decide)
-  have hj420 : jTheta 1 4 20 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 4)) (-(X ^ 16))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 4) (Q := 20) (by decide) (by decide)
-  have hj820 : jTheta 1 8 20 (by omega) = toLSQ (fTheta (-((X : ℤ⟦X⟧) ^ 8)) (-(X ^ 12))) := by
-    simpa [fTheta_eq_fo'] using jTheta_one_eq_toLSQ_fTheta (a := 8) (Q := 20) (by decide) (by decide)
-  have h420 : lsExpand 2 (by decide) (jTheta 1 2 10 (by omega)) = jTheta 1 4 20 (by omega) := by
-    rw [hj210, hj420, lsExpand_toLSQ]
-    congr 1; exact fTheta_expand_eq 2 8 2 (by decide) (by decide) (by decide)
-  have h820 : lsExpand 2 (by decide) (jTheta 1 4 10 (by omega)) = jTheta 1 8 20 (by omega) := by
-    rw [hj410, hj820, lsExpand_toLSQ]
-    congr 1; exact fTheta_expand_eq 4 6 2 (by decide) (by decide) (by decide)
-  simp only [map_mul, h420, h820, lJ, toLSQ_expand2_euler 2 (by decide),
-    toLSQ_expand2_euler 10 (by decide)] at h
-  exact h
+  have h1 : lsExpand 2 (by decide) (jTheta 1 2 10 (by omega)) = jTheta 1 4 20 (by omega) := by
+    simpa using lsExpand2_jTheta_one 2 10 (by decide) (by decide)
+  have h2 : lsExpand 2 (by decide) (jTheta 1 4 10 (by omega)) = jTheta 1 8 20 (by omega) := by
+    simpa using lsExpand2_jTheta_one 4 10 (by decide) (by decide)
+  simpa only [map_mul, h1, h2, lJ, toLSQ_expand2_euler 2 (by decide), toLSQ_expand2_euler 10 (by decide)] using h
 
 /-! ### Section 2: `j(-q; 10)` & `j(-q³; 10)` Product and Ratio Identities -/
 
@@ -513,77 +489,47 @@ lemma q_Ek1m_LSQ :
   dsimp only [lJ] at hkm h1 h10
   field_simp; linear_combination -hkm
 
-lemma psi_dissect3_LSQ :
-    toLSQ (ramanujanPsi ℤ) =
-      lsExpand 3 (by decide) (lJ 2 * lJ 3 ^ 2 / (lJ 1 * lJ 6)) +
-        qPow 1 * lsExpand 3 (by decide) (lJ 6 ^ 2 / lJ 3) := by
-  have h := congrArg toLSQ ramanujanPsi_dissect3
-  simp only [map_add, map_mul, toLSQ_X, ← lsExpand_toLSQ 3 (by decide)] at h
-  have hf12 : toLSQ (fTheta (X : ℤ⟦X⟧) (X ^ 2)) = lJ 2 * lJ 3 ^ 2 / (lJ 1 * lJ 6) := by
-    have hm := congrArg toLSQ fTheta_one_two_mul
-    simp only [map_mul, map_pow] at hm
-    change toLSQ (fTheta (X : ℤ⟦X⟧) (X ^ 2)) * lJ 1 * lJ 6 = lJ 2 * lJ 3 ^ 2 at hm
-    have h1 := lJ_ne 1 (by decide); have h6 := lJ_ne 6 (by decide)
-    field_simp; linear_combination hm
-  have hψ3 : toLSQ ((ramanujanPsi ℤ).expand 3 (by decide)) = lJ 6 ^ 2 / lJ 3 := by
-    have hm := congrArg (PowerSeries.expand 3 (by decide)) (ramanujanPsi_mul_eulerProd ℤ)
-    rw [map_mul, map_pow, expand_eulerProdPow ℤ (m := 2) (n := 3) (by decide) (by decide),
-      ← eulerProdPow_eq_expand ℤ (k := 3) (by decide)] at hm
-    have hm' := congrArg toLSQ hm
-    simp only [map_mul, map_pow] at hm'
-    change lJ 3 * toLSQ ((ramanujanPsi ℤ).expand 3 (by decide)) = lJ 6 ^ 2 at hm'
-    have h3 := lJ_ne 3 (by decide)
-    field_simp; linear_combination hm'
-  have hexp9 : toLSQ ((ramanujanPsi ℤ).expand 9 (by decide)) =
-      lsExpand 3 (by decide) (toLSQ ((ramanujanPsi ℤ).expand 3 (by decide))) := by
-    rw [lsExpand_toLSQ, expand_expand_ls 3 3 (by decide) (by decide)]
-  rw [hexp9, hf12, hψ3] at h
-  exact h
-
 private lemma psi_dissect3_expand (d : ℕ) (hd : 0 < d) :
     toLSQ ((ramanujanPsi ℤ).expand d (Nat.ne_of_gt hd)) =
       lsExpand 3 (by decide) (lJ (2 * d) * lJ (3 * d) ^ 2 / (lJ d * lJ (6 * d))) +
         qPow d * lsExpand 3 (by decide) (lJ (6 * d) ^ 2 / lJ (3 * d)) := by
   have hd0 : d ≠ 0 := Nat.ne_of_gt hd
   have hZ := congrArg (PowerSeries.expand d hd0) ramanujanPsi_dissect3
-  have hexp_eq : ∀ (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : a = b) (f : ℤ⟦X⟧),
-      f.expand a ha = f.expand b hb := fun a b ha hb hab f ↦ by subst hab; rfl
+  have hexp_eq : ∀ {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (_ : a = b) (f : ℤ⟦X⟧),
+      f.expand a ha = f.expand b hb := fun _ _ h _ ↦ by subst h; rfl
   have hexp3 : ((fTheta (X : ℤ⟦X⟧) (X ^ 2)).expand 3 (by decide)).expand d hd0 =
       ((fTheta (X : ℤ⟦X⟧) (X ^ 2)).expand d hd0).expand 3 (by decide) := by
     rw [expand_expand_ls 3 d (by decide) hd0, expand_expand_ls d 3 hd0 (by decide)]
-    exact hexp_eq (3 * d) (d * 3) _ _ (by ring) _
+    exact hexp_eq _ _ (by ring) _
   have hexp9 : ((ramanujanPsi ℤ).expand 9 (by decide)).expand d hd0 =
       ((ramanujanPsi ℤ).expand (3 * d) (by omega)).expand 3 (by decide) := by
     rw [expand_expand_ls 9 d (by decide) hd0, expand_expand_ls (3 * d) 3 (by omega) (by decide)]
-    exact hexp_eq (9 * d) ((3 * d) * 3) _ _ (by ring) _
+    exact hexp_eq _ _ (by ring) _
   rw [map_add, map_mul, PowerSeries.expand_X, hexp3, hexp9] at hZ
   have h := congrArg toLSQ hZ
   simp only [map_add, map_mul, toLSQ_X_pow, ← lsExpand_toLSQ 3 (by decide)] at h
   have hf : toLSQ ((fTheta (X : ℤ⟦X⟧) (X ^ 2)).expand d hd0) =
       lJ (2 * d) * lJ (3 * d) ^ 2 / (lJ d * lJ (6 * d)) := by
-    have hm := congrArg (PowerSeries.expand d hd0) fTheta_one_two_mul
-    simp only [map_mul, map_pow, expand_eulerProdPow ℤ (m := 1) (by decide) hd0,
-      expand_eulerProdPow ℤ (m := 2) (by decide) hd0,
-      expand_eulerProdPow ℤ (m := 3) (by decide) hd0,
+    have hm := congrArg (toLSQ ∘ PowerSeries.expand d hd0) fTheta_one_two_mul
+    simp only [Function.comp_apply, map_mul, map_pow, expand_eulerProdPow ℤ (m := 1) (by decide) hd0,
+      expand_eulerProdPow ℤ (m := 2) (by decide) hd0, expand_eulerProdPow ℤ (m := 3) (by decide) hd0,
       expand_eulerProdPow ℤ (m := 6) (by decide) hd0, one_mul] at hm
-    have hm' := congrArg toLSQ hm
-    simp only [map_mul, map_pow] at hm'
-    change toLSQ ((fTheta (X : ℤ⟦X⟧) (X ^ 2)).expand d hd0) * lJ d * lJ (6 * d) =
-      lJ (2 * d) * lJ (3 * d) ^ 2 at hm'
     have h1 := lJ_ne d hd0; have h6 := lJ_ne (6 * d) (by omega)
-    field_simp; linear_combination hm'
+    dsimp only [lJ] at h1 h6 ⊢; field_simp; linear_combination hm
   have hψ3d : toLSQ ((ramanujanPsi ℤ).expand (3 * d) (by omega)) = lJ (6 * d) ^ 2 / lJ (3 * d) := by
-    have hm := congrArg (PowerSeries.expand (3 * d) (by omega)) (ramanujanPsi_mul_eulerProd ℤ)
-    rw [map_mul, map_pow, expand_eulerProdPow ℤ (m := 2) (n := 3 * d) (by decide) (by omega),
-      show 2 * (3 * d) = 6 * d by ring,
-      ← eulerProdPow_eq_expand ℤ (k := 3 * d) (by omega)] at hm
-    have hm' := congrArg toLSQ hm
-    simp only [map_mul, map_pow] at hm'
-    change lJ (3 * d) * toLSQ ((ramanujanPsi ℤ).expand (3 * d) (by omega)) = lJ (6 * d) ^ 2 at hm'
-    have h3 := lJ_ne (3 * d) (by omega)
-    field_simp; linear_combination hm'
-  rw [hf, hψ3d] at h
-  exact h
+    have hm := congrArg (toLSQ ∘ PowerSeries.expand (3 * d) (by omega)) (ramanujanPsi_mul_eulerProd ℤ)
+    simp only [Function.comp_apply, map_mul, map_pow,
+      expand_eulerProdPow ℤ (m := 2) (n := 3 * d) (by decide) (by omega),
+      show 2 * (3 * d) = 6 * d by ring, ← eulerProdPow_eq_expand ℤ (k := 3 * d) (by omega)] at hm
+    have h3 := lJ_ne (3 * d) (by omega); dsimp only [lJ] at h3 ⊢; field_simp; linear_combination hm
+  rw [hf, hψ3d] at h; exact h
+
+lemma psi_dissect3_LSQ :
+    toLSQ (ramanujanPsi ℤ) =
+      lsExpand 3 (by decide) (lJ 2 * lJ 3 ^ 2 / (lJ 1 * lJ 6)) +
+        qPow 1 * lsExpand 3 (by decide) (lJ 6 ^ 2 / lJ 3) := by
+  simpa only [PowerSeries.expand_one, AlgHom.id_apply, mul_one, Nat.cast_one] using
+    psi_dissect3_expand 1 (by decide)
 
 lemma psi2_dissect3_LSQ :
     toLSQ ((ramanujanPsi ℤ).expand 2 (by decide)) =

@@ -49,9 +49,7 @@ def ztEisensteinP (B : ℕ) : ZTrunc :=
 
 lemma matchesUpTo_eisensteinP (B : ℕ) : MatchesUpTo B (eisensteinP ℤ) (ztEisensteinP B) := fun i hi ↦ by
   rw [ztEisensteinP, ztCoeff_ztOfFn B _ hi]
-  cases i with
-  | zero => simp [eisensteinP, sigmaGen]
-  | succ k => simp [eisensteinP, sigmaGen, ArithmeticFunction.sigma_apply]
+  cases i <;> simp [eisensteinP, sigmaGen, ArithmeticFunction.sigma_apply]
 
 /-- Kernel-computable integer power `(X^δ; X^δ)_∞ ^ e` truncated to degree `B`. -/
 def ztEulerZPow (B δ : ℕ) (e : ℤ) : ZTrunc :=
@@ -60,18 +58,17 @@ def ztEulerZPow (B δ : ℕ) (e : ℤ) : ZTrunc :=
 
 lemma matchesUpTo_eulerProdUnit_zpow (B : ℕ) {δ : ℕ} (hδ : δ ≠ 0) (e : ℤ) :
     MatchesUpTo B ((eulerProdUnit ℤ hδ ^ e : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) (ztEulerZPow B δ e) := by
-  unfold ztEulerZPow
-  split_ifs with h
+  unfold ztEulerZPow; split_ifs with h
   · have he : e = (e.toNat : ℤ) := (Int.toNat_of_nonneg h).symm
     conv_lhs => rw [he, zpow_natCast, Units.val_pow_eq_pow_val, coe_eulerProdUnit]
     exact matchesUpTo_pow (matchesUpTo_eulerProdPow B hδ) e.toNat
   · have hneg : e = -(((-e).toNat : ℤ)) := by omega
-    have hinv_eq : (((eulerProdUnit ℤ hδ)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) =
+    have hinv : (((eulerProdUnit ℤ hδ)⁻¹ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) =
         PowerSeries.invOfUnit (eulerProdPow ℤ δ) 1 := by
       apply (isUnit_eulerProdPow ℤ hδ).mul_right_cancel
       rw [← coe_eulerProdUnit ℤ hδ, ← Units.val_mul, inv_mul_cancel, Units.val_one,
         coe_eulerProdUnit, PowerSeries.invOfUnit_mul _ 1 (constantCoeff_eulerProdPow ℤ hδ)]
-    conv_lhs => rw [hneg, _root_.zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val, hinv_eq]
+    conv_lhs => rw [hneg, _root_.zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val, hinv]
     exact matchesUpTo_pow
       (matchesUpTo_invOfUnit (matchesUpTo_eulerProdPow B hδ) (constantCoeff_eulerProdPow ℤ hδ))
       (-e).toNat
@@ -85,27 +82,20 @@ private lemma matchesUpTo_foldl_prod {B : ℕ} (ds : List ℕ) (hnd : ds.Nodup)
     MatchesUpTo B
       (∏ δ ∈ ds.toFinset, if h : δ = 0 then (1 : ℤ⟦X⟧) else ((eulerProdUnit ℤ h ^ r δ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧))
       (ds.foldl (fun acc δ ↦ ztMul B acc (ztEulerZPow B δ (r δ))) (ztConst B 1)) := by
-  have hgen : ∀ (l : List ℕ) (hnd : l.Nodup) (hpos : ∀ δ ∈ l, δ ≠ 0) (init : ℤ⟦X⟧) (zinit : ZTrunc),
+  have hgen : ∀ (l : List ℕ), l.Nodup → (∀ δ ∈ l, δ ≠ 0) → ∀ (init : ℤ⟦X⟧) (zinit : ZTrunc),
       MatchesUpTo B init zinit →
       MatchesUpTo B
         (init * ∏ δ ∈ l.toFinset, if h : δ = 0 then (1 : ℤ⟦X⟧) else ((eulerProdUnit ℤ h ^ r δ : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧))
-        (l.foldl (fun acc δ ↦ ztMul B acc (ztEulerZPow B δ (r δ))) zinit) := by
-    intro l
+        (l.foldl (fun acc δ ↦ ztMul B acc (ztEulerZPow B δ (r δ))) zinit) := fun l ↦ by
     induction l with
-    | nil =>
-      intro _ _ init zinit hinit
-      simpa using hinit
+    | nil => intro _ _ init zinit hinit; simpa using hinit
     | cons a t ih =>
       intro hnd hpos init zinit hinit
       rw [List.nodup_cons] at hnd
       have ha0 : a ≠ 0 := hpos a (by simp)
-      have ha_not : a ∉ t.toFinset := by simpa using hnd.1
-      rw [List.toFinset_cons, Finset.prod_insert ha_not, List.foldl_cons, dite_eq_right ha0]
-      have hstep : MatchesUpTo B (init * ((eulerProdUnit ℤ ha0 ^ r a : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧))
-          (ztMul B zinit (ztEulerZPow B a (r a))) :=
-        matchesUpTo_mul hinit (matchesUpTo_eulerProdUnit_zpow B ha0 (r a))
-      have hrec := ih hnd.2 (fun δ hδ ↦ hpos δ (by simp [hδ])) _ _ hstep
-      simpa [mul_assoc] using hrec
+      rw [List.toFinset_cons, Finset.prod_insert (by simpa using hnd.1), List.foldl_cons, dite_eq_right ha0]
+      simpa [mul_assoc] using ih hnd.2 (fun δ hδ ↦ hpos δ (by simp [hδ])) _ _
+        (matchesUpTo_mul hinit (matchesUpTo_eulerProdUnit_zpow B ha0 (r a)))
   simpa [one_mul] using hgen ds hnd hpos 1 (ztConst B 1) (matchesUpTo_one (B := B))
 
 lemma matchesUpTo_etaTerm_list {B N : ℕ} (ds : List ℕ) (hnd : ds.Nodup)
@@ -140,19 +130,14 @@ lemma matchesUpTo_etaCombo {B N : ℕ} (ds : List ℕ) (hnd : ds.Nodup)
       MatchesUpTo B init zinit →
       MatchesUpTo B
         (init + (l.map fun t ↦ (t.1 : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.2.2 * etaFormalProd ℤ N t.2.1)).sum)
-        (l.foldl (fun acc t ↦ ztAdd B acc (ztSmul B t.1 (ztEtaTermList B ds t.2.1 t.2.2))) zinit) := by
-    intro l
+        (l.foldl (fun acc t ↦ ztAdd B acc (ztSmul B t.1 (ztEtaTermList B ds t.2.1 t.2.2))) zinit) := fun l ↦ by
     induction l with
     | nil => intro init zinit hinit; simpa using hinit
     | cons a t ih =>
-      intro init zinit hinit
-      rw [List.map_cons, List.sum_cons, List.foldl_cons]
-      have hstep := matchesUpTo_add hinit
-        (matchesUpTo_intCast_mul a.1 (matchesUpTo_etaTerm_list ds hnd hdiv hpos a.2.1 a.2.2))
-      simpa [add_assoc] using ih _ _ hstep
-  have h0 : MatchesUpTo B (0 : ℤ⟦X⟧) (ztConst B 0) := by
-    simpa using matchesUpTo_const (B := B) 0
-  simpa [zero_add, ztEtaCombo] using hgen terms 0 (ztConst B 0) h0
+      intro init zinit hinit; rw [List.map_cons, List.sum_cons, List.foldl_cons]
+      simpa [add_assoc] using ih _ _ (matchesUpTo_add hinit
+        (matchesUpTo_intCast_mul a.1 (matchesUpTo_etaTerm_list ds hnd hdiv hpos a.2.1 a.2.2)))
+  simpa [zero_add, ztEtaCombo] using hgen terms 0 (ztConst B 0) (by simpa using matchesUpTo_const (B := B) 0)
 
 /-- Helper: `qExpansion` of a finite sum of `ModularForm (Gamma0 N) k`. -/
 lemma qExp_list_sum_gamma0 (N : ℕ) [NeZero N] {k : ℤ}
@@ -160,8 +145,7 @@ lemma qExp_list_sum_gamma0 (N : ℕ) [NeZero N] {k : ℤ}
     qExpansion 1 ((fs.sum : ModularForm (CongruenceSubgroup.Gamma0 N) k) : ℍ → ℂ) =
       (fs.map fun (f : ModularForm (CongruenceSubgroup.Gamma0 N) k) ↦ qExpansion 1 (f : ℍ → ℂ)).sum := by
   induction fs with
-  | nil =>
-    rw [List.sum_nil, List.map_nil, List.sum_nil, FunLike.coe_zero, UpperHalfPlane.qExpansion_zero]
+  | nil => rw [List.sum_nil, List.map_nil, List.sum_nil, FunLike.coe_zero, UpperHalfPlane.qExpansion_zero]
   | cons a t ih =>
     rw [List.sum_cons, List.map_cons, List.sum_cons,
       show ((a + t.sum : ModularForm (CongruenceSubgroup.Gamma0 N) k) : ℍ → ℂ) =
@@ -207,17 +191,12 @@ noncomputable def eta15_four_rhsMF : ModularForm (CongruenceSubgroup.Gamma0 15) 
 
 private lemma map_eisensteinP_int_complex :
     PowerSeries.map (Int.castRingHom ℂ) (eisensteinP ℤ) = eisensteinP ℂ := by
-  ext n
-  rw [PowerSeries.coeff_map]
-  cases n with
-  | zero => simp [eisensteinP, sigmaGen]
-  | succ k => simp [eisensteinP, sigmaGen]
+  ext n; rw [PowerSeries.coeff_map]; cases n <;> simp [eisensteinP, sigmaGen]
 
 private lemma map_expand_int_complex (k : ℕ) (hk : k ≠ 0) (f : ℤ⟦X⟧) :
     PowerSeries.map (Int.castRingHom ℂ) (f.expand k hk) =
       (PowerSeries.map (Int.castRingHom ℂ) f).expand k hk := by
-  ext n
-  by_cases hd : k ∣ n
+  ext n; by_cases hd : k ∣ n
   · obtain ⟨m, rfl⟩ := hd; simp [PowerSeries.coeff_map, PowerSeries.coeff_expand_mul]
   · simp [PowerSeries.coeff_expand_of_not_dvd k hk _ hd]
 
@@ -225,8 +204,7 @@ private lemma qExp_eta15_f1MF :
     qExpansion 1 (eta15_f1MF : ℍ → ℂ) =
       PowerSeries.map (Int.castRingHom ℂ) (etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f1 δ)) := by
   rw [show (eta15_f1MF : ℍ → ℂ) = etaQuotient 15 (fun δ ↦ 2 * m15_f1 δ) from rfl,
-    qExpansion_etaQuotient_eq_eulerProd (N := 15) (v := 0) (by decide), pow_zero, one_mul,
-    map_etaFormalProd]
+    qExpansion_etaQuotient_eq_eulerProd (N := 15) (v := 0) (by decide), pow_zero, one_mul, map_etaFormalProd]
 
 private lemma qExp_eta15_f2MF :
     qExpansion 1 (eta15_f2MF : ℍ → ℂ) =
@@ -246,8 +224,8 @@ private lemma qExp_eta15_four_rhsMF :
   set a2 : ModularForm (CongruenceSubgroup.Gamma0 15) 2 := (14 : ℂ) • eta15_f2MF
   set a3 : ModularForm (CongruenceSubgroup.Gamma0 15) 2 := restrictGamma0 (by decide : 3 ∣ 15) (eisenstein2SubScale 3)
   set a4 : ModularForm (CongruenceSubgroup.Gamma0 15) 2 := restrictGamma0 (by decide : 5 ∣ 15) (eisenstein2SubScale 5)
-  have hcoe : (eta15_four_rhsMF : ℍ → ℂ) = (((a1 - a2 - a3 : ModularForm _ 2) : ℍ → ℂ) + (a4 : ℍ → ℂ)) := rfl
-  rw [hcoe, ModularForm.qExpansion_add one_pos (one_mem_strictPeriods_gamma0 15) (a1 - a2 - a3) a4,
+  rw [show (eta15_four_rhsMF : ℍ → ℂ) = ((a1 - a2 - a3 : ModularForm _ 2) : ℍ → ℂ) + (a4 : ℍ → ℂ) from rfl,
+    ModularForm.qExpansion_add one_pos (one_mem_strictPeriods_gamma0 15) (a1 - a2 - a3) a4,
     show ((a1 - a2 - a3 : ModularForm _ 2) : ℍ → ℂ) = ((a1 - a2 : ModularForm _ 2) : ℍ → ℂ) - (a3 : ℍ → ℂ) from rfl,
     ModularForm.qExpansion_sub one_pos (one_mem_strictPeriods_gamma0 15) (a1 - a2) a3,
     show ((a1 - a2 : ModularForm _ 2) : ℍ → ℂ) = (a1 : ℍ → ℂ) - (a2 : ℍ → ℂ) from rfl,
@@ -258,18 +236,39 @@ private lemma qExp_eta15_four_rhsMF :
     ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_gamma0 15) (14 : ℂ) eta15_f2MF,
     show qExpansion 1 (a3 : ℍ → ℂ) = qExpansion 1 (eisenstein2SubScale 3 : ℍ → ℂ) from rfl,
     show qExpansion 1 (a4 : ℍ → ℂ) = qExpansion 1 (eisenstein2SubScale 5 : ℍ → ℂ) from rfl,
-    qExp_eta15_f1MF, qExp_eta15_f2MF,
-    qExpansion_eisenstein2SubScale 3, qExpansion_eisenstein2SubScale 5]
+    qExp_eta15_f1MF, qExp_eta15_f2MF, qExpansion_eisenstein2SubScale 3, qExpansion_eisenstein2SubScale 5]
   simp only [map_add, map_sub, map_mul, map_ofNat, map_eisensteinP_int_complex,
-    map_expand_int_complex, Algebra.smul_def]
-  rfl
+    map_expand_int_complex, Algebra.smul_def]; rfl
+
+private lemma matchesUpTo_eta15_four_rhs (B : ℕ) :
+    MatchesUpTo B
+      (2 * etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f1 δ) -
+       14 * ((X : ℤ⟦X⟧) ^ 2 * etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f2 δ)) -
+       (eisensteinP ℤ - 3 * (eisensteinP ℤ).expand 3 (by decide)) +
+       (eisensteinP ℤ - 5 * (eisensteinP ℤ).expand 5 (by decide)))
+      (let z1 := ztEtaTermList B divs15 (fun δ ↦ 2 * m15_f1 δ) 0
+       let z2 := ztEtaTermList B divs15 (fun δ ↦ 2 * m15_f2 δ) 2
+       let zP := ztEisensteinP B
+       ztAdd B (ztSub B (ztSub B (ztSmul B 2 z1) (ztSmul B 14 z2))
+         (ztSub B zP (ztSmul B 3 (ztScale B 3 zP))))
+         (ztSub B zP (ztSmul B 5 (ztScale B 5 zP)))) := by
+  have hm1 : MatchesUpTo B (etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f1 δ))
+      (ztEtaTermList B divs15 (fun δ ↦ 2 * m15_f1 δ) 0) := by
+    simpa using matchesUpTo_etaTerm15 B (fun δ ↦ 2 * m15_f1 δ) 0
+  have hmP := matchesUpTo_eisensteinP B
+  exact matchesUpTo_add
+    (matchesUpTo_sub
+      (matchesUpTo_sub
+        (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 2 hm1)
+        (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 14 (matchesUpTo_etaTerm15 B (fun δ ↦ 2 * m15_f2 δ) 2)))
+      (matchesUpTo_sub hmP (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 3 (matchesUpTo_expand (by decide) hmP))))
+    (matchesUpTo_sub hmP (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 5 (matchesUpTo_expand (by decide) hmP)))
 
 /-- **Key Weight-4 Level-15 Square Identity** (`Sturm = 8`):
 `16 f₁ f₂ = (2 f₁ - 14 f₂ - E₂,₃ + E₂,₅)²` in `M₄(Γ₀(15))`. -/
 private lemma eta15_sq_eq_rhs_sq :
     (16 : ℂ) • (eta15_f1MF.mul eta15_f2MF) = eta15_four_rhsMF.mul eta15_four_rhsMF := by
-  apply sub_eq_zero.mp
-  apply eq_zero_of_gamma0_sturm (N := 15) (k := 4)
+  apply sub_eq_zero.mp; apply eq_zero_of_gamma0_sturm (N := 15) (k := 4)
   let P1 : ℤ⟦X⟧ := etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f1 δ)
   let P2 : ℤ⟦X⟧ := (X : ℤ⟦X⟧) ^ 2 * etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f2 δ)
   let PR : ℤ⟦X⟧ := 2 * P1 - 14 * P2 - (eisensteinP ℤ - 3 * (eisensteinP ℤ).expand 3 (by decide)) +
@@ -278,54 +277,28 @@ private lemma eta15_sq_eq_rhs_sq :
   have hq : qExpansion 1 (((16 : ℂ) • (eta15_f1MF.mul eta15_f2MF) -
       eta15_four_rhsMF.mul eta15_four_rhsMF : ModularForm (CongruenceSubgroup.Gamma0 15) 4) : ℍ → ℂ) =
       PowerSeries.map (Int.castRingHom ℂ) D := by
-    have hsub : (((16 : ℂ) • (eta15_f1MF.mul eta15_f2MF) -
-        eta15_four_rhsMF.mul eta15_four_rhsMF : ModularForm (CongruenceSubgroup.Gamma0 15) 4) : ℍ → ℂ) =
-        (((16 : ℂ) • (eta15_f1MF.mul eta15_f2MF) : ModularForm _ 4) : ℍ → ℂ) -
-        ((eta15_four_rhsMF.mul eta15_four_rhsMF : ModularForm _ 4) : ℍ → ℂ) := rfl
-    rw [hsub,
+    rw [show (((16 : ℂ) • (eta15_f1MF.mul eta15_f2MF) - eta15_four_rhsMF.mul eta15_four_rhsMF :
+          ModularForm _ 4) : ℍ → ℂ) = (((16 : ℂ) • (eta15_f1MF.mul eta15_f2MF) : ModularForm _ 4) : ℍ → ℂ) -
+          ((eta15_four_rhsMF.mul eta15_four_rhsMF : ModularForm _ 4) : ℍ → ℂ) from rfl,
       ModularForm.qExpansion_sub one_pos (one_mem_strictPeriods_gamma0 15)
         ((16 : ℂ) • (eta15_f1MF.mul eta15_f2MF)) (eta15_four_rhsMF.mul eta15_four_rhsMF),
       show (((16 : ℂ) • (eta15_f1MF.mul eta15_f2MF) : ModularForm _ 4) : ℍ → ℂ) =
         (16 : ℂ) • ((eta15_f1MF.mul eta15_f2MF : ModularForm _ 4) : ℍ → ℂ) from rfl,
-      ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_gamma0 15) (16 : ℂ)
-        (eta15_f1MF.mul eta15_f2MF),
+      ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_gamma0 15) (16 : ℂ) (eta15_f1MF.mul eta15_f2MF),
       ModularForm.qExpansion_mul one_pos (one_mem_strictPeriods_gamma0 15) eta15_f1MF eta15_f2MF,
       ModularForm.qExpansion_mul one_pos (one_mem_strictPeriods_gamma0 15) eta15_four_rhsMF eta15_four_rhsMF,
       qExp_eta15_f1MF, qExp_eta15_f2MF, qExp_eta15_four_rhsMF]
     simp only [D, PR, P1, P2, map_sub, map_mul, map_ofNat, Algebra.smul_def]
-  rw [hq]
-  have hB : (4 * dedekindPsi 15) / 12 = 8 := by rw [dedekindPsi_fifteen]
-  rw [hB]
-  let z1 : ZTrunc := ztEtaTermList 8 divs15 (fun δ ↦ 2 * m15_f1 δ) 0
-  let z2 : ZTrunc := ztEtaTermList 8 divs15 (fun δ ↦ 2 * m15_f2 δ) 2
-  let zP : ZTrunc := ztEisensteinP 8
-  let zE3 : ZTrunc := ztSub 8 zP (ztSmul 8 3 (ztScale 8 3 zP))
-  let zE5 : ZTrunc := ztSub 8 zP (ztSmul 8 5 (ztScale 8 5 zP))
-  let zR : ZTrunc := ztAdd 8 (ztSub 8 (ztSub 8 (ztSmul 8 2 z1) (ztSmul 8 14 z2)) zE3) zE5
-  let zD : ZTrunc := ztSub 8 (ztSmul 8 16 (ztMul 8 z1 z2)) (ztMul 8 zR zR)
-  have hm1 : MatchesUpTo 8 P1 z1 := by
+  rw [hq, show (4 * dedekindPsi 15) / 12 = 8 by rw [dedekindPsi_fifteen]]
+  have hm1 : MatchesUpTo 8 P1 (ztEtaTermList 8 divs15 (fun δ ↦ 2 * m15_f1 δ) 0) := by
     simpa [P1] using matchesUpTo_etaTerm15 8 (fun δ ↦ 2 * m15_f1 δ) 0
-  have hm2 : MatchesUpTo 8 P2 z2 := matchesUpTo_etaTerm15 8 (fun δ ↦ 2 * m15_f2 δ) 2
-  have hmP : MatchesUpTo 8 (eisensteinP ℤ) zP := matchesUpTo_eisensteinP 8
-  have hmE3 : MatchesUpTo 8 (eisensteinP ℤ - 3 * (eisensteinP ℤ).expand 3 (by decide)) zE3 :=
-    matchesUpTo_sub hmP (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 3 (matchesUpTo_expand (by decide) hmP))
-  have hmE5 : MatchesUpTo 8 (eisensteinP ℤ - 5 * (eisensteinP ℤ).expand 5 (by decide)) zE5 :=
-    matchesUpTo_sub hmP (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 5 (matchesUpTo_expand (by decide) hmP))
-  have hmR : MatchesUpTo 8 PR zR :=
-    matchesUpTo_add
-      (matchesUpTo_sub
-        (matchesUpTo_sub
-          (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 2 hm1)
-          (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 14 hm2))
-        hmE3)
-      hmE5
-  have hmD : MatchesUpTo 8 D zD :=
+  have hmR := matchesUpTo_eta15_four_rhs 8
+  have hmD : MatchesUpTo 8 D _ :=
     matchesUpTo_sub
-      (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 16 (matchesUpTo_mul hm1 hm2))
+      (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 16 (matchesUpTo_mul hm1 (matchesUpTo_etaTerm15 8 (fun δ ↦ 2 * m15_f2 δ) 2)))
       (matchesUpTo_mul hmR hmR)
   have hz : ∀ i ≤ 8, D.coeff i = 0 := coeff_eq_zero_of_matchesUpTo hmD (by decide)
-  intro i hi
-  rw [PowerSeries.coeff_map, hz i hi, map_zero]
+  intro i hi; rw [PowerSeries.coeff_map, hz i hi, map_zero]
 
 /-- Pointwise identity on `ℍ`: `4 η(τ)η(3τ)η(5τ)η(15τ) = 2 f₁ - 14 f₂ - E₂,₃ + E₂,₅`! -/
 private lemma four_mul_eta15_eq_rhs :
@@ -337,9 +310,8 @@ private lemma four_mul_eta15_eq_rhs :
         (∏ δ ∈ (15 : ℕ).divisors, ModularForm.eta ((δ : ℂ) * (τ : ℂ)) ^ (2 * m15_f2 δ))
     rw [← Finset.prod_pow, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun δ hδ ↦ ?_
-    have hη : ModularForm.eta ((δ : ℂ) * (τ : ℂ)) ≠ 0 := by
-      have hδpos : (0 : ℝ) < δ := Nat.cast_pos.mpr (Nat.pos_of_mem_divisors hδ)
-      exact ModularForm.eta_ne_zero (by simp [upperHalfPlaneSet, hδpos, τ.im_pos])
+    have hη : ModularForm.eta ((δ : ℂ) * (τ : ℂ)) ≠ 0 :=
+      ModularForm.eta_ne_zero (by simp [upperHalfPlaneSet, Nat.cast_pos.mpr (Nat.pos_of_mem_divisors hδ), τ.im_pos])
     rw [zpow_one, ← zpow_add₀ hη, show (2 : ℤ) * m15_f1 δ + 2 * m15_f2 δ = 2 by
       have hmem : δ ∈ ({1, 3, 5, 15} : Finset ℕ) := by
         simpa [show (15 : ℕ).divisors = {1, 3, 5, 15} by decide] using hδ
@@ -361,86 +333,40 @@ private lemma four_mul_eta15_eq_rhs :
   have hconst : ∀ τ : ℍ, g τ = g UpperHalfPlane.I := by
     have hmem : ∀ τ : ℍ, g τ = 1 ∨ g τ = -1 := fun τ ↦ sq_eq_one_iff.mp (hg_sq τ)
     let S : Set ℍ := {τ | g τ = g UpperHalfPlane.I}
-    have hS_closed : IsClosed S := isClosed_eq hg_cont continuous_const
     have hS_open : IsOpen S := by
       have hcomp : S = g ⁻¹' Metric.ball (g UpperHalfPlane.I) 1 := by
-        ext τ
-        simp only [S, Set.mem_ofPred_eq, Set.mem_preimage, Metric.mem_ball, Complex.dist_eq]
-        constructor
-        · intro h; rw [h, sub_self, norm_zero]; exact zero_lt_one
-        · intro hlt
-          rcases hmem τ with h1 | h1 <;> rcases hmem UpperHalfPlane.I with h2 | h2
-          · rw [h1, h2]
-          · exfalso; rw [h1, h2] at hlt; norm_num at hlt
-          · exfalso; rw [h1, h2] at hlt; norm_num at hlt
-          · rw [h1, h2]
-      rw [hcomp]
-      exact Metric.isOpen_ball.preimage hg_cont
+        ext τ; simp only [S, Set.mem_ofPred_eq, Set.mem_preimage, Metric.mem_ball, Complex.dist_eq]
+        refine ⟨fun h ↦ by rw [h, sub_self, norm_zero]; exact zero_lt_one, fun hlt ↦ ?_⟩
+        rcases hmem τ with h1 | h1 <;> rcases hmem UpperHalfPlane.I with h2 | h2 <;>
+          rw [h1, h2] at hlt ⊢ <;> norm_num at hlt
+      exact hcomp ▸ Metric.isOpen_ball.preimage hg_cont
     have hS_univ : S = Set.univ :=
-      IsClopen.eq_univ ⟨hS_closed, hS_open⟩ ⟨UpperHalfPlane.I, rfl⟩
-    intro τ
-    have hmemS : τ ∈ S := by rw [hS_univ]; trivial
-    exact hmemS
+      IsClopen.eq_univ ⟨isClosed_eq hg_cont continuous_const, hS_open⟩ ⟨UpperHalfPlane.I, rfl⟩
+    exact fun τ ↦ by have : τ ∈ S := hS_univ ▸ trivial; exact this
   rcases sq_eq_one_iff.mp (hg_sq UpperHalfPlane.I) with hpos | hneg
-  · ext τ
-    have h1 := hconst τ; rw [hpos] at h1
+  · ext τ; have h1 := hconst τ; rw [hpos] at h1
     simp only [g, div_eq_iff (hden_ne τ), one_mul] at h1
     simpa [Pi.smul_apply, smul_eq_mul] using h1.symm
   · exfalso
     have hneg_fn : ((-(1 / 4 : ℂ) • eta15_four_rhsMF : ModularForm (CongruenceSubgroup.Gamma0 15) 2) : ℍ → ℂ) =
         etaQuotient 15 (fun _ ↦ 1) := by
-      ext τ
-      have h1 := hconst τ; rw [hneg] at h1
-      simp only [g, div_eq_iff (hden_ne τ)] at h1
+      ext τ; have h1 := hconst τ; rw [hneg] at h1; simp only [g, div_eq_iff (hden_ne τ)] at h1
       change -(1 / 4 : ℂ) * eta15_four_rhsMF τ = etaQuotient 15 (fun _ ↦ 1) τ
       linear_combination -(1 / 4 : ℂ) * h1
-    have hq_eta : qExpansion 1 (etaQuotient 15 (fun _ ↦ 1)) =
-        (X : ℂ⟦X⟧) ^ 1 * etaFormalProd ℂ 15 (fun _ ↦ 1) :=
-      qExpansion_etaQuotient_eq_eulerProd (N := 15) (r := fun _ ↦ 1) (v := 1) (by decide)
     have hq_neg : (-(1 / 4 : ℂ)) • qExpansion 1 (eta15_four_rhsMF : ℍ → ℂ) =
         (X : ℂ⟦X⟧) ^ 1 * etaFormalProd ℂ 15 (fun _ ↦ 1) := by
       rw [← ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_gamma0 15) (-(1 / 4 : ℂ)) eta15_four_rhsMF]
       change qExpansion 1 ((-(1 / 4 : ℂ) • eta15_four_rhsMF : ModularForm _ 2) : ℍ → ℂ) = _
-      rw [hneg_fn, hq_eta]
+      rw [hneg_fn, qExpansion_etaQuotient_eq_eulerProd (N := 15) (r := fun _ ↦ 1) (v := 1) (by decide)]
     have hc1 := congrArg (PowerSeries.coeff 1) hq_neg
-    rw [PowerSeries.coeff_smul, qExp_eta15_four_rhsMF] at hc1
-    have hL : (PowerSeries.map (Int.castRingHom ℂ)
-        (2 * etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f1 δ) -
-         14 * ((X : ℤ⟦X⟧) ^ 2 * etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f2 δ)) -
-         (eisensteinP ℤ - 3 * (eisensteinP ℤ).expand 3 (by decide)) +
-         (eisensteinP ℤ - 5 * (eisensteinP ℤ).expand 5 (by decide)))).coeff 1 = (4 : ℂ) := by
-      rw [PowerSeries.coeff_map]
-      let z1 := ztEtaTermList 1 divs15 (fun δ ↦ 2 * m15_f1 δ) 0
-      let z2 := ztEtaTermList 1 divs15 (fun δ ↦ 2 * m15_f2 δ) 2
-      let zP := ztEisensteinP 1
-      let zR := ztAdd 1 (ztSub 1 (ztSub 1 (ztSmul 1 2 z1) (ztSmul 1 14 z2))
-        (ztSub 1 zP (ztSmul 1 3 (ztScale 1 3 zP))))
-        (ztSub 1 zP (ztSmul 1 5 (ztScale 1 5 zP)))
-      have hm1 : MatchesUpTo 1 (etaFormalProd ℤ 15 (fun δ ↦ 2 * m15_f1 δ)) z1 := by
-        simpa using matchesUpTo_etaTerm15 1 (fun δ ↦ 2 * m15_f1 δ) 0
-      have hm2 := matchesUpTo_etaTerm15 1 (fun δ ↦ 2 * m15_f2 δ) 2
-      have hmP := matchesUpTo_eisensteinP 1
-      have hmR : MatchesUpTo 1 _ zR :=
-        matchesUpTo_add
-          (matchesUpTo_sub
-            (matchesUpTo_sub
-              (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 2 hm1)
-              (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 14 hm2))
-            (matchesUpTo_sub hmP (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 3 (matchesUpTo_expand (by decide) hmP))))
-          (matchesUpTo_sub hmP (by simpa only [Int.cast_ofNat] using matchesUpTo_intCast_mul 5 (matchesUpTo_expand (by decide) hmP)))
-      rw [hmR 1 le_rfl, show ztCoeff zR 1 = 4 by decide]
-      norm_num
-    have hR : ((X : ℂ⟦X⟧) ^ 1 * etaFormalProd ℂ 15 (fun _ ↦ 1)).coeff 1 = (1 : ℂ) := by
-      rw [pow_one, PowerSeries.coeff_succ_X_mul, ← map_etaFormalProd (Int.castRingHom ℂ),
-        PowerSeries.coeff_map]
-      have hcc : (etaFormalProd ℤ 15 (fun _ ↦ 1)).coeff 0 = 1 := by
-        have hm := matchesUpTo_etaTerm15 0 (fun _ ↦ 1) 0
-        have h0 := hm 0 le_rfl
-        simp only [pow_zero, one_mul] at h0
-        rw [h0]; decide
-      rw [hcc]; norm_num
-    rw [hL, hR] at hc1
-    norm_num at hc1
+    rw [PowerSeries.coeff_smul, qExp_eta15_four_rhsMF, PowerSeries.coeff_map,
+      matchesUpTo_eta15_four_rhs 1 1 le_rfl,
+      show ztCoeff _ 1 = 4 by decide, pow_one, PowerSeries.coeff_succ_X_mul,
+      ← map_etaFormalProd (Int.castRingHom ℂ), PowerSeries.coeff_map] at hc1
+    have hcc : (etaFormalProd ℤ 15 (fun _ ↦ 1)).coeff 0 = 1 := by
+      have h0 := matchesUpTo_etaTerm15 0 (fun _ ↦ 1) 0 0 le_rfl
+      simp only [pow_zero, one_mul] at h0; rw [h0]; decide
+    rw [hcc] at hc1; norm_num at hc1
 
 /-- **Weight-2 Trivial-Character Cusp Form `η(τ)η(3τ)η(5τ)η(15τ) ∈ M₂(Γ₀(15))`**! -/
 noncomputable def eta15MF : ModularForm (CongruenceSubgroup.Gamma0 15) 2 :=
@@ -452,8 +378,7 @@ theorem coe_eta15MF : (eta15MF : ℍ → ℂ) = etaQuotient 15 (fun _ ↦ 1) := 
 
 theorem eta15_slash_gamma0 (γ : CongruenceSubgroup.Gamma0 15) :
     etaQuotient 15 (fun _ ↦ 1) ∣[(2 : ℤ)] γ.1 = etaQuotient 15 (fun _ ↦ 1) := by
-  rw [← coe_eta15MF]
-  exact eta15MF.slash_action_eq' _ ⟨γ.1, γ.2, rfl⟩
+  rw [← coe_eta15MF]; exact eta15MF.slash_action_eq' _ ⟨γ.1, γ.2, rfl⟩
 
 /-- `η(2τ)η(6τ)η(10τ)η(30τ) ∈ M₂(Γ₀(30))` with trivial character, obtained via `scaleLevel 2`. -/
 noncomputable def eta15DoubleMF : ModularForm (CongruenceSubgroup.Gamma0 30) 2 :=
@@ -461,46 +386,31 @@ noncomputable def eta15DoubleMF : ModularForm (CongruenceSubgroup.Gamma0 30) 2 :
 
 private lemma etaQuotient_15_eq_30_odd15 :
     etaQuotient 15 (fun _ ↦ 1) = etaQuotient 30 (fun δ ↦ if δ ∣ 15 then 1 else 0) := by
-  ext τ
-  unfold etaQuotient
-  have h15 : (15 : ℕ).divisors = {1, 3, 5, 15} := by decide
-  have h30 : (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} := by decide
-  rw [h15, h30]
-  simp only [Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, Finset.prod_singleton,
-    Nat.reduceEqDiff, or_self, not_false_eq_true, show (1 : ℕ) ∣ 15 by decide,
-    show ¬ ((2 : ℕ) ∣ 15) by decide, show (3 : ℕ) ∣ 15 by decide, show (5 : ℕ) ∣ 15 by decide,
-    show ¬ ((6 : ℕ) ∣ 15) by decide, show ¬ ((10 : ℕ) ∣ 15) by decide,
-    show (15 : ℕ) ∣ 15 by decide, show ¬ ((30 : ℕ) ∣ 15) by decide, ↓reduceIte, zpow_zero,
-    one_mul, mul_one]
+  ext τ; unfold etaQuotient
+  rw [show (15 : ℕ).divisors = {1, 3, 5, 15} by decide,
+    show (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} by decide]
+  simp [Finset.prod_insert]
 
 private lemma coe_eta15DoubleMF :
     (eta15DoubleMF : ℍ → ℂ) = etaQuotient 30 (fun δ ↦ if Even δ then 1 else 0) := by
-  ext τ
-  rw [eta15DoubleMF, scaleLevel_apply, coe_eta15MF]
-  unfold etaQuotient
-  have h15 : (15 : ℕ).divisors = {1, 3, 5, 15} := by decide
-  have h30 : (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} := by decide
-  rw [h15, h30]
+  ext τ; rw [eta15DoubleMF, scaleLevel_apply, coe_eta15MF]; unfold etaQuotient
+  rw [show (15 : ℕ).divisors = {1, 3, 5, 15} by decide,
+    show (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} by decide]
   simp only [Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, Finset.prod_singleton,
     Nat.reduceEqDiff, or_self, not_false_eq_true, zpow_one, zpow_zero,
     show ¬ Even (1 : ℕ) by decide, show Even (2 : ℕ) by decide, show ¬ Even (3 : ℕ) by decide,
     show ¬ Even (5 : ℕ) by decide, show Even (6 : ℕ) by decide, show Even (10 : ℕ) by decide,
-    show ¬ Even (15 : ℕ) by decide, show Even (30 : ℕ) by decide, ↓reduceIte, one_mul]
-  have h1 : (1 : ℂ) * (2 * (τ : ℂ)) = 2 * (τ : ℂ) := by ring
-  have h3 : (3 : ℂ) * (2 * (τ : ℂ)) = 6 * (τ : ℂ) := by ring
-  have h5 : (5 : ℂ) * (2 * (τ : ℂ)) = 10 * (τ : ℂ) := by ring
-  have h15 : (15 : ℂ) * (2 * (τ : ℂ)) = 30 * (τ : ℂ) := by ring
-  simp only [Nat.cast_one, Nat.cast_ofNat, h1, h3, h5, h15]
+    show ¬ Even (15 : ℕ) by decide, show Even (30 : ℕ) by decide, ↓reduceIte, one_mul,
+    Nat.cast_one, Nat.cast_ofNat]
+  simp only [show (3 : ℂ) * (2 * (τ : ℂ)) = 6 * (τ : ℂ) by ring,
+    show (5 : ℂ) * (2 * (τ : ℂ)) = 10 * (τ : ℂ) by ring,
+    show (15 : ℂ) * (2 * (τ : ℂ)) = 30 * (τ : ℂ) by ring]
 
 private lemma etaQuotient_mul (N : ℕ) (r₁ r₂ : ℕ → ℤ) :
     etaQuotient N r₁ * etaQuotient N r₂ = etaQuotient N (fun δ ↦ r₁ δ + r₂ δ) := by
-  ext τ
-  simp only [Pi.mul_apply, etaQuotient, ← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun δ hδ ↦ ?_
-  have hη : ModularForm.eta ((δ : ℂ) * (τ : ℂ)) ≠ 0 := by
-    have hδpos : (0 : ℝ) < δ := Nat.cast_pos.mpr (Nat.pos_of_mem_divisors hδ)
-    exact ModularForm.eta_ne_zero (by simp [upperHalfPlaneSet, hδpos, τ.im_pos])
-  exact (zpow_add₀ hη (r₁ δ) (r₂ δ)).symm
+  ext τ; simp only [Pi.mul_apply, etaQuotient, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun δ hδ ↦ (zpow_add₀ (ModularForm.eta_ne_zero
+    (by simp [upperHalfPlaneSet, Nat.cast_pos.mpr (Nat.pos_of_mem_divisors hδ), τ.im_pos])) _ _).symm
 
 /-- **Bundled `ModularForm (Gamma0 15) k` for All-Odd `η`-Quotients** (`r δ = 2 m δ + 1`). -/
 noncomputable def eta15OddMF (r : ℕ → ℤ) {k : ℤ}
@@ -515,26 +425,18 @@ noncomputable def eta15OddMF (r : ℕ → ℤ) {k : ℤ}
     rintro _ ⟨γ, hγ, rfl⟩
     have hsplit : etaQuotient 15 r =
         etaQuotient 15 (fun _ ↦ 1) * etaQuotient 15 (fun δ ↦ 2 * ((r δ - 1) / 2)) := by
-      rw [etaQuotient_mul]
-      ext τ; unfold etaQuotient
-      refine Finset.prod_congr rfl fun δ hδ ↦ ?_
-      dsimp only
-      rw [show 1 + 2 * ((r δ - 1) / 2) = r δ by linarith [hodd δ hδ]]
+      rw [etaQuotient_mul]; ext τ; unfold etaQuotient
+      exact Finset.prod_congr rfl fun δ hδ ↦ by dsimp only; rw [show 1 + 2 * ((r δ - 1) / 2) = r δ by linarith [hodd δ hδ]]
     change etaQuotient 15 r ∣[k] γ = etaQuotient 15 r
     rw [hsplit, show k = 2 + (k - 2) by ring, ModularForm.mul_slash_SL2,
       eta15_slash_gamma0 ⟨γ, hγ⟩, etaQuotient_even_slash_gamma0 hk hk_even h1 h2 ⟨γ, hγ⟩]
   holo' := etaQuotient_mdifferentiable 15 r
   bdd_at_cusps' := fun {c} hc ↦ by
     rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
-    rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
-    intro γ _
+    rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]; intro γ _
     have hsum : ∑ δ ∈ (15 : ℕ).divisors, r δ = 2 * k := by
-      have h1' : ∑ δ ∈ (15 : ℕ).divisors, r δ =
-          ∑ δ ∈ (15 : ℕ).divisors, (2 * ((r δ - 1) / 2) + 1) :=
-        Finset.sum_congr rfl fun δ hδ ↦ hodd δ hδ
-      rw [h1', Finset.sum_add_distrib, ← Finset.mul_sum, hk,
-        show ∑ _δ ∈ (15 : ℕ).divisors, (1 : ℤ) = 4 by decide]
-      ring
+      rw [Finset.sum_congr rfl hodd, Finset.sum_add_distrib, ← Finset.mul_sum, hk,
+        show ∑ _δ ∈ (15 : ℕ).divisors, (1 : ℤ) = 4 by decide]; ring
     exact etaQuotient_cusp_bdd hsum hcusp γ
 
 /-- The four trivial-character parity classes on `Γ₀(30)`. -/
@@ -565,36 +467,26 @@ private lemma parityBase30_slash (p : EtaParity30) (γ : CongruenceSubgroup.Gamm
     etaQuotient 30 (parityOffset30 p) ∣[parityWeight30 p] γ.1 = etaQuotient 30 (parityOffset30 p) := by
   cases p with
   | even =>
-    have h0 : etaQuotient 30 (parityOffset30 .even) = (1 : ℍ → ℂ) := by
-      ext τ; simp [etaQuotient, parityOffset30]
-    rw [h0]; ext τ; simp [SL_slash_apply, parityWeight30]
+    rw [show etaQuotient 30 (parityOffset30 .even) = (1 : ℍ → ℂ) by ext τ; simp [etaQuotient, parityOffset30]]
+    ext τ; simp [SL_slash_apply, parityWeight30]
   | odd15 =>
-    have h15 : (etaQuotient 30 (parityOffset30 .odd15)) =
-        (restrictGamma0 (by decide : 15 ∣ 30) eta15MF : ℍ → ℂ) := by
-      rw [show (restrictGamma0 (by decide : 15 ∣ 30) eta15MF : ℍ → ℂ) = (eta15MF : ℍ → ℂ) from rfl,
-        coe_eta15MF, etaQuotient_15_eq_30_odd15]; rfl
-    rw [h15]
-    exact (restrictGamma0 (by decide : 15 ∣ 30) eta15MF).slash_action_eq' _ ⟨γ.1, γ.2, rfl⟩
+    have h15 : etaQuotient 30 (parityOffset30 .odd15) = (restrictGamma0 (by decide : 15 ∣ 30) eta15MF : ℍ → ℂ) := by
+      change _ = (eta15MF : ℍ → ℂ); rw [coe_eta15MF, etaQuotient_15_eq_30_odd15]; rfl
+    rw [h15]; exact (restrictGamma0 (by decide : 15 ∣ 30) eta15MF).slash_action_eq' _ ⟨γ.1, γ.2, rfl⟩
   | odd30 =>
-    have h30 : etaQuotient 30 (parityOffset30 .odd30) = (eta15DoubleMF : ℍ → ℂ) :=
-      coe_eta15DoubleMF.symm
-    rw [h30]
+    rw [show etaQuotient 30 (parityOffset30 .odd30) = (eta15DoubleMF : ℍ → ℂ) from coe_eta15DoubleMF.symm]
     exact eta15DoubleMF.slash_action_eq' _ ⟨γ.1, γ.2, rfl⟩
   | allOdd =>
     have hall : etaQuotient 30 (parityOffset30 .allOdd) =
         ((restrictGamma0 (by decide : 15 ∣ 30) eta15MF).mul eta15DoubleMF : ℍ → ℂ) := by
-      change etaQuotient 30 (parityOffset30 .allOdd) =
-        (restrictGamma0 (by decide : 15 ∣ 30) eta15MF : ℍ → ℂ) * (eta15DoubleMF : ℍ → ℂ)
-      rw [show (restrictGamma0 (by decide : 15 ∣ 30) eta15MF : ℍ → ℂ) = (eta15MF : ℍ → ℂ) from rfl,
-        coe_eta15MF, etaQuotient_15_eq_30_odd15, coe_eta15DoubleMF, etaQuotient_mul]
-      ext τ; unfold etaQuotient
-      refine Finset.prod_congr rfl fun δ hδ ↦ ?_
+      change _ = (eta15MF : ℍ → ℂ) * (eta15DoubleMF : ℍ → ℂ)
+      rw [coe_eta15MF, etaQuotient_15_eq_30_odd15, coe_eta15DoubleMF, etaQuotient_mul]
+      ext τ; unfold etaQuotient; refine Finset.prod_congr rfl fun δ hδ ↦ ?_
       have hmem : δ ∈ ({1, 2, 3, 5, 6, 10, 15, 30} : Finset ℕ) := by
         simpa [show (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} by decide] using hδ
       congr 1; fin_cases hmem <;> decide
     rw [hall]
-    exact ((restrictGamma0 (by decide : 15 ∣ 30) eta15MF).mul eta15DoubleMF).slash_action_eq' _
-      ⟨γ.1, γ.2, rfl⟩
+    exact ((restrictGamma0 (by decide : 15 ∣ 30) eta15MF).mul eta15DoubleMF).slash_action_eq' _ ⟨γ.1, γ.2, rfl⟩
 
 /-- **Universal Trivial-Character `ModularForm (Gamma0 30) k` Constructor** covering ALL FOUR
 parity classes `{even, odd15, odd30, allOdd}` with decidable side conditions! -/
@@ -610,29 +502,20 @@ noncomputable def eta30MF (p : EtaParity30) (r : ℕ → ℤ) {k : ℤ}
   slash_action_eq' := by
     rintro _ ⟨γ, hγ, rfl⟩
     have hsplit : etaQuotient 30 r =
-        etaQuotient 30 (parityOffset30 p) *
-          etaQuotient 30 (fun δ ↦ 2 * ((r δ - parityOffset30 p δ) / 2)) := by
-      rw [etaQuotient_mul]
-      ext τ; unfold etaQuotient
-      refine Finset.prod_congr rfl fun δ hδ ↦ ?_
-      dsimp only
-      rw [show parityOffset30 p δ + 2 * ((r δ - parityOffset30 p δ) / 2) = r δ by linarith [hpar δ hδ]]
+        etaQuotient 30 (parityOffset30 p) * etaQuotient 30 (fun δ ↦ 2 * ((r δ - parityOffset30 p δ) / 2)) := by
+      rw [etaQuotient_mul]; ext τ; unfold etaQuotient
+      exact Finset.prod_congr rfl fun δ hδ ↦ by
+        dsimp only; rw [show parityOffset30 p δ + 2 * ((r δ - parityOffset30 p δ) / 2) = r δ by linarith [hpar δ hδ]]
     change etaQuotient 30 r ∣[k] γ = etaQuotient 30 r
     rw [hsplit, show k = parityWeight30 p + (k - parityWeight30 p) by ring, ModularForm.mul_slash_SL2,
       parityBase30_slash p ⟨γ, hγ⟩, etaQuotient_even_slash_gamma0 hk hk_even h1 h2 ⟨γ, hγ⟩]
   holo' := etaQuotient_mdifferentiable 30 r
   bdd_at_cusps' := fun {c} hc ↦ by
     rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
-    rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
-    intro γ _
+    rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]; intro γ _
+    have hp : ∑ δ ∈ (30 : ℕ).divisors, parityOffset30 p δ = 2 * parityWeight30 p := by cases p <;> decide
     have hsum : ∑ δ ∈ (30 : ℕ).divisors, r δ = 2 * k := by
-      have h1' : ∑ δ ∈ (30 : ℕ).divisors, r δ =
-          ∑ δ ∈ (30 : ℕ).divisors, (2 * ((r δ - parityOffset30 p δ) / 2) + parityOffset30 p δ) :=
-        Finset.sum_congr rfl fun δ hδ ↦ hpar δ hδ
-      have hp : ∑ δ ∈ (30 : ℕ).divisors, parityOffset30 p δ = 2 * parityWeight30 p := by
-        cases p <;> decide
-      rw [h1', Finset.sum_add_distrib, ← Finset.mul_sum, hk, hp]
-      ring
+      rw [Finset.sum_congr rfl hpar, Finset.sum_add_distrib, ← Finset.mul_sum, hk, hp]; ring
     exact etaQuotient_cusp_bdd hsum hcusp γ
 
 end Eta15ModularForm
@@ -706,19 +589,17 @@ private noncomputable def EtaTerm15.toMF {k : ℕ} (t : EtaTerm15) (ht : t.Valid
         (by have hv := ht.2.2; simp only [hodd, Bool.false_eq_true, ↓reduceIte] at hv; exact hv.2.2.1)
         (by have hv := ht.2.2; simp only [hodd, Bool.false_eq_true, ↓reduceIte] at hv; exact hv.2.2.2.1)
         (by have hv := ht.2.2; simp only [hodd, Bool.false_eq_true, ↓reduceIte] at hv; exact hv.2.2.2.2)
-        (by
+        (fun c hc ↦ by
           have hv := ht.2.2; simp only [hodd, Bool.false_eq_true, ↓reduceIte] at hv
-          intro c hc
-          have heq : etaCuspVal24N 15 (fun δ ↦ 2 * (t.exp δ / 2)) c = etaCuspVal24N 15 t.exp c := by
-            unfold etaCuspVal24N; exact Finset.sum_congr rfl fun δ hδ ↦ by dsimp only; rw [← hv.1 δ hδ]
+          have heq : etaCuspVal24N 15 (fun δ ↦ 2 * (t.exp δ / 2)) c = etaCuspVal24N 15 t.exp c :=
+            Finset.sum_congr rfl fun δ hδ ↦ by dsimp only; rw [← hv.1 δ hδ]
           rw [heq]; exact ht.2.1 c hc)
 
 private lemma EtaTerm15.qExp_toMF {k : ℕ} (t : EtaTerm15) (ht : t.Valid k) :
     qExpansion 1 (t.toMF ht : ℍ → ℂ) =
       PowerSeries.map (Int.castRingHom ℂ)
         ((t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 15 t.exp)) := by
-  unfold EtaTerm15.toMF
-  split_ifs with hodd
+  unfold EtaTerm15.toMF; split_ifs with hodd
   · rw [show (((t.coeff : ℂ) • eta15OddMF t.exp _ _ _ _ _ _ : ModularForm _ _) : ℍ → ℂ) =
         (t.coeff : ℂ) • (eta15OddMF t.exp _ _ _ _ _ _ : ℍ → ℂ) from rfl,
       ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_gamma0 15),
@@ -731,8 +612,7 @@ private lemma EtaTerm15.qExp_toMF {k : ℕ} (t : EtaTerm15) (ht : t.Valid k) :
     rw [show (((t.coeff : ℂ) • etaQuotientMF (N := 15) (fun δ ↦ t.exp δ / 2) _ _ _ _ _ : ModularForm _ _) : ℍ → ℂ) =
         (t.coeff : ℂ) • (etaQuotientMF (N := 15) (fun δ ↦ t.exp δ / 2) _ _ _ _ _ : ℍ → ℂ) from rfl,
       ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_gamma0 15),
-      show (etaQuotientMF (N := 15) (fun δ ↦ t.exp δ / 2) _ _ _ _ _ : ℍ → ℂ) =
-        etaQuotient 15 t.exp from hfun,
+      show (etaQuotientMF (N := 15) (fun δ ↦ t.exp δ / 2) _ _ _ _ _ : ℍ → ℂ) = etaQuotient 15 t.exp from hfun,
       qExpansion_etaQuotient_eq_eulerProd ht.1, map_mul, map_mul, map_pow, PowerSeries.map_X,
       map_etaFormalProd, map_intCast, Algebra.smul_def, map_intCast]
 
@@ -753,38 +633,48 @@ private lemma EtaTerm30.qExp_toMF {k : ℕ} (t : EtaTerm30) (ht : t.Valid k) :
     qExpansion_etaQuotient_eq_eulerProd ht.1, map_mul, map_mul, map_pow, PowerSeries.map_X,
     map_etaFormalProd, map_intCast, Algebra.smul_def, map_intCast]
 
+private lemma etaSum_eq_zero_core {α : Type*} {N k B : ℕ} [NeZero N]
+    (ds : List ℕ) (hnd : ds.Nodup) (hdiv : ds.toFinset = N.divisors) (hpos : ∀ δ ∈ ds, δ ≠ 0)
+    (hB : (k * dedekindPsi N) / 12 = B)
+    (cOf : α → ℤ) (eOf : α → ℕ → ℤ) (vOf : α → ℕ) (ts : List α)
+    (toMF : {t // t ∈ ts} → ModularForm (CongruenceSubgroup.Gamma0 N) (k : ℤ))
+    (hqExp : ∀ x : {t // t ∈ ts}, qExpansion 1 (toMF x : ℍ → ℂ) =
+      PowerSeries.map (Int.castRingHom ℂ)
+        ((cOf x.1 : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ vOf x.1 * etaFormalProd ℤ N (eOf x.1))))
+    (hzero : ∀ i : Fin (B + 1),
+      ztCoeff (ztEtaCombo B ds (ts.map fun t ↦ (cOf t, eOf t, vOf t))) i.1 = 0) :
+    (ts.map fun t ↦ (cOf t : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ vOf t * etaFormalProd ℤ N (eOf t))).sum = 0 := by
+  let fs : List (ModularForm (CongruenceSubgroup.Gamma0 N) (k : ℤ)) := ts.attach.map toMF
+  have hq : qExpansion 1 (fs.sum : ℍ → ℂ) =
+      PowerSeries.map (Int.castRingHom ℂ)
+        ((ts.map fun t ↦ (cOf t : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ vOf t * etaFormalProd ℤ N (eOf t))).sum) := by
+    rw [qExp_list_sum_gamma0 N fs, map_list_sum]; congr 1
+    simp only [fs, List.map_map]
+    have hstep : List.map ((fun f : ModularForm (CongruenceSubgroup.Gamma0 N) (k : ℤ) ↦ qExpansion 1 (f : ℍ → ℂ)) ∘
+        toMF) ts.attach = List.map (fun x : {t // t ∈ ts} ↦ PowerSeries.map (Int.castRingHom ℂ)
+          ((cOf x.1 : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ vOf x.1 * etaFormalProd ℤ N (eOf x.1)))) ts.attach :=
+      List.map_congr_left fun x _ ↦ hqExp x
+    rw [hstep]
+    exact List.attach_map_val (f := fun t : α ↦ PowerSeries.map (Int.castRingHom ℂ)
+      ((cOf t : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ vOf t * etaFormalProd ℤ N (eOf t))))
+  have hm := matchesUpTo_etaCombo (B := B) (N := N) ds hnd hdiv hpos (ts.map fun t ↦ (cOf t, eOf t, vOf t))
+  simp only [List.map_map, Function.comp_def] at hm
+  have hcz := coeff_eq_zero_of_matchesUpTo hm hzero
+  have hf0 : fs.sum = 0 := eq_zero_of_gamma0_sturm (N := N) (k := k) fun i hi ↦ by
+    rw [hq, PowerSeries.coeff_map, hcz i (hB ▸ hi), map_zero]
+  rw [hf0, FunLike.coe_zero, UpperHalfPlane.qExpansion_zero] at hq
+  exact powerSeries_eq_of_map_intCast_complex (by simpa using hq.symm)
+
 /-- **Master `Γ₀(15)` Sturm Engine**: proves any valid linear combination of `η`-quotient terms
 equals `0` in `ℤ⟦X⟧` from a single `decide` check up to degree `B = 2 * k`! -/
 theorem etaSum15_eq_zero (k : ℕ) (ts : List EtaTerm15)
     (hval : ∀ t ∈ ts, t.Valid k)
     (hzero : ∀ i : Fin (2 * k + 1),
       ztCoeff (ztEtaCombo (2 * k) divs15 (ts.map fun t ↦ (t.coeff, t.exp, t.shift))) i.1 = 0) :
-    (ts.map fun t ↦ (t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 15 t.exp)).sum = 0 := by
-  let fs : List (ModularForm (CongruenceSubgroup.Gamma0 15) (k : ℤ)) :=
-    ts.attach.map fun x ↦ x.1.toMF (hval x.1 x.2)
-  have hq : qExpansion 1 (fs.sum : ℍ → ℂ) =
-      PowerSeries.map (Int.castRingHom ℂ)
-        ((ts.map fun t ↦ (t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 15 t.exp)).sum) := by
-    rw [qExp_list_sum_gamma0 15 fs, map_list_sum]
-    congr 1
-    simp only [fs, List.map_map]
-    have hstep : List.map ((fun f : ModularForm (CongruenceSubgroup.Gamma0 15) (k : ℤ) ↦ qExpansion 1 (f : ℍ → ℂ)) ∘
-        fun x : {t // t ∈ ts} ↦ x.1.toMF (hval x.1 x.2)) ts.attach =
-        List.map (fun x : {t // t ∈ ts} ↦ PowerSeries.map (Int.castRingHom ℂ)
-          ((x.1.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ x.1.shift * etaFormalProd ℤ 15 x.1.exp))) ts.attach :=
-      List.map_congr_left fun x _ ↦ x.1.qExp_toMF (hval x.1 x.2)
-    rw [hstep]
-    exact List.attach_map_val (f := fun t : EtaTerm15 ↦ PowerSeries.map (Int.castRingHom ℂ)
-      ((t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 15 t.exp)))
-  have hB : (k * dedekindPsi 15) / 12 = 2 * k := by rw [dedekindPsi_fifteen]; omega
-  have hm := matchesUpTo_etaCombo (B := 2 * k) (N := 15) divs15 (by decide) (by decide) (by decide)
-    (ts.map fun t ↦ (t.coeff, t.exp, t.shift))
-  simp only [List.map_map, Function.comp_def] at hm
-  have hcz := coeff_eq_zero_of_matchesUpTo hm hzero
-  have hf0 : fs.sum = 0 := eq_zero_of_gamma0_sturm (N := 15) (k := k) fun i hi ↦ by
-    rw [hq, PowerSeries.coeff_map, hcz i (hB ▸ hi), map_zero]
-  rw [hf0, FunLike.coe_zero, UpperHalfPlane.qExpansion_zero] at hq
-  exact powerSeries_eq_of_map_intCast_complex (by simpa using hq.symm)
+    (ts.map fun t ↦ (t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 15 t.exp)).sum = 0 :=
+  etaSum_eq_zero_core divs15 (by decide) (by decide) (by decide)
+    (by rw [dedekindPsi_fifteen]; omega) EtaTerm15.coeff EtaTerm15.exp EtaTerm15.shift ts
+    (fun x ↦ x.1.toMF (hval x.1 x.2)) (fun x ↦ x.1.qExp_toMF (hval x.1 x.2)) hzero
 
 /-- **Master `Γ₀(30)` Sturm Engine**: proves any valid linear combination of `η`-quotient terms
 equals `0` in `ℤ⟦X⟧` from a single `decide` check up to degree `B = 6 * k`! -/
@@ -792,40 +682,17 @@ theorem etaSum30_eq_zero (k : ℕ) (ts : List EtaTerm30)
     (hval : ∀ t ∈ ts, t.Valid k)
     (hzero : ∀ i : Fin (6 * k + 1),
       ztCoeff (ztEtaCombo (6 * k) divs30 (ts.map fun t ↦ (t.coeff, t.exp, t.shift))) i.1 = 0) :
-    (ts.map fun t ↦ (t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 30 t.exp)).sum = 0 := by
-  let fs : List (ModularForm (CongruenceSubgroup.Gamma0 30) (k : ℤ)) :=
-    ts.attach.map fun x ↦ x.1.toMF (hval x.1 x.2)
-  have hq : qExpansion 1 (fs.sum : ℍ → ℂ) =
-      PowerSeries.map (Int.castRingHom ℂ)
-        ((ts.map fun t ↦ (t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 30 t.exp)).sum) := by
-    rw [qExp_list_sum_gamma0 30 fs, map_list_sum]
-    congr 1
-    simp only [fs, List.map_map]
-    have hstep : List.map ((fun f : ModularForm (CongruenceSubgroup.Gamma0 30) (k : ℤ) ↦ qExpansion 1 (f : ℍ → ℂ)) ∘
-        fun x : {t // t ∈ ts} ↦ x.1.toMF (hval x.1 x.2)) ts.attach =
-        List.map (fun x : {t // t ∈ ts} ↦ PowerSeries.map (Int.castRingHom ℂ)
-          ((x.1.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ x.1.shift * etaFormalProd ℤ 30 x.1.exp))) ts.attach :=
-      List.map_congr_left fun x _ ↦ x.1.qExp_toMF (hval x.1 x.2)
-    rw [hstep]
-    exact List.attach_map_val (f := fun t : EtaTerm30 ↦ PowerSeries.map (Int.castRingHom ℂ)
-      ((t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 30 t.exp)))
-  have hB : (k * dedekindPsi 30) / 12 = 6 * k := by rw [dedekindPsi_thirty]; omega
-  have hm := matchesUpTo_etaCombo (B := 6 * k) (N := 30) divs30 (by decide) (by decide) (by decide)
-    (ts.map fun t ↦ (t.coeff, t.exp, t.shift))
-  simp only [List.map_map, Function.comp_def] at hm
-  have hcz := coeff_eq_zero_of_matchesUpTo hm hzero
-  have hf0 : fs.sum = 0 := eq_zero_of_gamma0_sturm (N := 30) (k := k) fun i hi ↦ by
-    rw [hq, PowerSeries.coeff_map, hcz i (hB ▸ hi), map_zero]
-  rw [hf0, FunLike.coe_zero, UpperHalfPlane.qExpansion_zero] at hq
-  exact powerSeries_eq_of_map_intCast_complex (by simpa using hq.symm)
+    (ts.map fun t ↦ (t.coeff : ℤ⟦X⟧) * ((X : ℤ⟦X⟧) ^ t.shift * etaFormalProd ℤ 30 t.exp)).sum = 0 :=
+  etaSum_eq_zero_core divs30 (by decide) (by decide) (by decide)
+    (by rw [dedekindPsi_thirty]; omega) EtaTerm30.coeff EtaTerm30.exp EtaTerm30.shift ts
+    (fun x ↦ x.1.toMF (hval x.1 x.2)) (fun x ↦ x.1.qExp_toMF (hval x.1 x.2)) hzero
 
 /-! ### Helper to clear `etaFormalProd` denominators into explicit `eulerProdPow` powers -/
 
 private lemma eulerUnit_zpow_mul_pow {δ : ℕ} (hδ : δ ≠ 0) (a : ℤ) (b : ℕ) (ha : 0 ≤ a + (b : ℤ)) :
     ((eulerProdUnit ℤ hδ ^ a : (ℤ⟦X⟧)ˣ) : ℤ⟦X⟧) * (eulerProdPow ℤ δ) ^ b =
       (eulerProdPow ℤ δ) ^ (a + (b : ℤ)).toNat := by
-  rw [← coe_eulerProdUnit ℤ hδ, ← Units.val_pow_eq_pow_val, ← zpow_natCast, ← Units.val_mul,
-    ← _root_.zpow_add]
+  rw [← coe_eulerProdUnit ℤ hδ, ← Units.val_pow_eq_pow_val, ← zpow_natCast, ← Units.val_mul, ← _root_.zpow_add]
   have hnat : a + (b : ℤ) = ((a + (b : ℤ)).toNat : ℤ) := by omega
   conv_lhs => rw [hnat]
   rw [zpow_natCast, Units.val_pow_eq_pow_val]
@@ -843,8 +710,7 @@ lemma etaFormalProd15_mul_clear (r : ℕ → ℤ) (b1 b3 b5 b15 : ℕ)
   rw [← eulerUnit_zpow_mul_pow (by decide : 1 ≠ 0) (r 1) b1 h1,
     ← eulerUnit_zpow_mul_pow (by decide : 3 ≠ 0) (r 3) b3 h3,
     ← eulerUnit_zpow_mul_pow (by decide : 5 ≠ 0) (r 5) b5 h5,
-    ← eulerUnit_zpow_mul_pow (by decide : 15 ≠ 0) (r 15) b15 h15]
-  ring
+    ← eulerUnit_zpow_mul_pow (by decide : 15 ≠ 0) (r 15) b15 h15]; ring
 
 /-- Clear a Level-30 `etaFormalProd` by multiplying by `∏ J_δ^{b_δ}`. -/
 lemma etaFormalProd30_mul_clear (r : ℕ → ℤ) (b1 b2 b3 b5 b6 b10 b15 b30 : ℕ)
@@ -868,8 +734,7 @@ lemma etaFormalProd30_mul_clear (r : ℕ → ℤ) (b1 b2 b3 b5 b6 b10 b15 b30 : 
     ← eulerUnit_zpow_mul_pow (by decide : 6 ≠ 0) (r 6) b6 h6,
     ← eulerUnit_zpow_mul_pow (by decide : 10 ≠ 0) (r 10) b10 h10,
     ← eulerUnit_zpow_mul_pow (by decide : 15 ≠ 0) (r 15) b15 h15,
-    ← eulerUnit_zpow_mul_pow (by decide : 30 ≠ 0) (r 30) b30 h30]
-  ring
+    ← eulerUnit_zpow_mul_pow (by decide : 30 ≠ 0) (r 30) b30 h30]; ring
 
 /-- Helper constructor for an exponent map on `{1, 3, 5, 15}`. -/
 def e15 (a1 a3 a5 a15 : ℤ) (δ : ℕ) : ℤ :=

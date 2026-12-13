@@ -38,10 +38,11 @@ lemma coeff_zSignPow_qPow_zero' (s n e d : ℤ) (h : e ≠ d) :
 
 private lemma two_mul_div_two_mul_succ (r : ℤ) : 2 * (r * (r + 1) / 2) = r * (r + 1) := by
   have h := two_mul_div_two_mul_pred (r + 1)
-  have hev : 2 ∣ r * (r + 1) := by
-    have : (r + 1) * (r + 1 - 1) = r * (r + 1) := by ring
-    rw [← this]; exact ⟨(r + 1) * (r + 1 - 1) / 2, h.symm⟩
-  exact Int.mul_ediv_cancel' hev
+  rw [add_sub_cancel_right, mul_comm (r + 1) r] at h; exact h
+
+private lemma coeff_lsSum_eq_zero_of_forall {f : ℤ → LSQ} (hf : IsSummableLS f) {d : ℤ}
+    (h0 : ∀ k : ℤ, (f k).coeff d = 0) : (lsSum f hf).coeff d = 0 := by
+  rw [coeff_lsSum_eq_Icc hf (M := 0) (fun k _ ↦ h0 k)]; simp [h0 0]
 
 /-! ### Section 1: Appell–Lerch Sum `appellM` and Functional Equations -/
 
@@ -49,15 +50,12 @@ lemma isSummableLS_appellM {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ)
     {sz : ℤ} (hsz : sz ^ 2 = 1) (az : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     IsSummableLS (fun r : ℤ ↦
       zSignPow (-sz) r * qPow (jExp Q az r) * invOneSub (sx * sz) (ax + az + Q * (r - 1))) := by
-  have hsxz : (sx * sz) ^ 2 = 1 := by
-    calc (sx * sz) ^ 2 = sx ^ 2 * sz ^ 2 := by ring
-      _ = 1 := by rw [hsx, hsz, mul_one]
+  have hsxz : (sx * sz) ^ 2 = 1 := by rw [mul_pow, hsx, hsz, mul_one]
   obtain ⟨B, C, hBC⟩ := quad_exp_ge_linear_jExp' hQ az
-  refine ⟨⟨B, fun r d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 1, fun r hr ↦ ?_⟩⟩
-  · rw [mul_assoc, coeff_zSignPow_mul, coeff_qPow_mul,
-      coeff_invOneSub_eq_zero_of_lt_zero hsxz _ _ (by have := (hBC r).1; omega), mul_zero]
-  · rw [mul_assoc, coeff_zSignPow_mul, coeff_qPow_mul,
-      coeff_invOneSub_eq_zero_of_lt_zero hsxz _ _ (by have := (hBC r).2 d (by omega); omega), mul_zero]
+  refine ⟨⟨B, fun r d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 1, fun r hr ↦ ?_⟩⟩ <;>
+    rw [mul_assoc, coeff_zSignPow_mul, coeff_qPow_mul,
+      coeff_invOneSub_eq_zero_of_lt_zero hsxz _ _ (by
+        first | (have := (hBC r).1; omega) | (have := (hBC r).2 d (by omega); omega)), mul_zero]
 
 /-- Cleared-denominator Appell–Lerch numerator over `LSQ`:
 `appellM hsx ax Q hsz az hQ = ∑_{r ∈ ℤ} (-sz)^r q^{Q r(r-1)/2 + az r} / (1 - sx sz q^{ax + az + Q(r-1)})`. -/
@@ -73,94 +71,65 @@ lemma appellM_shift_z {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ)
   unfold appellM
   rw [← lsSum_shift (isSummableLS_appellM hsx ax hsz (az + Q) hQ) (-1), ← lsSum_mul_left]
   refine lsSum_congr _ _ fun u ↦ ?_
-  have hnsz : (-sz) ^ 2 = 1 := by
-    calc (-sz) ^ 2 = sz ^ 2 := by ring
-      _ = 1 := hsz
-  have harg : ax + (az + Q) + Q * (u + -1 - 1) = ax + az + Q * (u - 1) := by ring
+  have hnsz : (-sz) ^ 2 = 1 := by rw [neg_sq, hsz]
   have hexp : jExp Q (az + Q) (u + -1) = -az + jExp Q az u := by
     unfold jExp
-    have h1 := two_mul_div_two_mul_pred (u + -1)
-    have h2 := two_mul_div_two_mul_pred u
     have hmul : 2 * (Q * ((u + -1) * (u + -1 - 1) / 2) + (az + Q) * (u + -1)) =
         2 * (-az + (Q * (u * (u - 1) / 2) + az * u)) := by
-      linear_combination Q * h1 - Q * h2
+      linear_combination Q * two_mul_div_two_mul_pred (u + -1) - Q * two_mul_div_two_mul_pred u
     omega
-  have hsign : zSignPow (-sz) (u + -1) = -zC sz * zSignPow (-sz) u := by
-    have hm1 : zSignPow (-sz) (-1) = -zC sz := by rw [zSignPow_neg, zSignPow_one, zC_neg]
-    rw [zSignPow_add hnsz, hm1]; ring
-  rw [harg, hexp, hsign, ← qPow_mul_qPow]; ring
+  rw [show ax + (az + Q) + Q * (u + -1 - 1) = ax + az + Q * (u - 1) by ring, hexp,
+    zSignPow_add hnsz, zSignPow_neg, zSignPow_one, zC_neg, ← qPow_mul_qPow]; ring
 
 lemma appellM_at_one {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     appellM hsx ax Q (by norm_num : (1 : ℤ) ^ 2 = 1) 0 hQ = -kroneckerSum hsx ax Q hQ := by
   unfold appellM kroneckerSum
   rw [← lsSum_shift (isSummableLS_appellM hsx ax (by norm_num) 0 hQ) 1, ← lsSum_neg]
   refine lsSum_congr _ _ fun u ↦ ?_
-  have harg : ax + 0 + Q * (u + 1 - 1) = ax + Q * u := by ring
-  have hexp : jExp Q 0 (u + 1) = jExp Q Q u := by
-    simpa [add_sub_cancel_right] using (jExp_Q_pred Q (u + 1)).symm
-  have hsign : zSignPow (-1 : ℤ) (u + 1) = -zSignPow (-1 : ℤ) u := by
-    rw [zSignPow_add (by norm_num), zSignPow_one, zC_neg, zC_one]; ring
-  rw [harg, hexp, hsign, mul_one]; ring
+  rw [show ax + 0 + Q * (u + 1 - 1) = ax + Q * u by ring,
+    show jExp Q 0 (u + 1) = jExp Q Q u by simpa [add_sub_cancel_right] using (jExp_Q_pred Q (u + 1)).symm,
+    zSignPow_add (by norm_num), zSignPow_one, zC_neg, zC_one, mul_one]; ring
 
 lemma appellM_inv {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ)
     {sz : ℤ} (hsz : sz ^ 2 = 1) (az : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     appellM hsx (-ax) Q hsz (-az) hQ =
       -zC (sx * sz) * qPow (ax - az) * appellM hsx ax Q hsz az hQ := by
-  have hsxz : (sx * sz) ^ 2 = 1 := by
-    calc (sx * sz) ^ 2 = sx ^ 2 * sz ^ 2 := by ring
-      _ = 1 := by rw [hsx, hsz, mul_one]
-  have hnsz : (-sz) ^ 2 = 1 := by
-    calc (-sz) ^ 2 = sz ^ 2 := by ring
-      _ = 1 := hsz
+  have hsxz : (sx * sz) ^ 2 = 1 := by rw [mul_pow, hsx, hsz, mul_one]
+  have hnsz : (-sz) ^ 2 = 1 := by rw [neg_sq, hsz]
   unfold appellM
   rw [← lsSum_neg_idx (isSummableLS_appellM hsx (-ax) hsz (-az) hQ),
     ← lsSum_shift (isSummableLS_neg_idx (isSummableLS_appellM hsx (-ax) hsz (-az) hQ)) (-2),
     ← lsSum_mul_left]
   refine lsSum_congr _ _ fun u ↦ ?_
-  have hidx : -(u + -2) = 2 - u := by ring
-  rw [hidx]
-  have harg : -ax + -az + Q * (2 - u - 1) = -(ax + az + Q * (u - 1)) := by ring
-  rw [harg, invOneSub_neg_arg hsxz]
+  rw [show -(u + -2) = 2 - u by ring,
+    show -ax + -az + Q * (2 - u - 1) = -(ax + az + Q * (u - 1)) by ring,
+    invOneSub_neg_arg hsxz,
+    show zSignPow (-sz) (2 - u) = zSignPow (-sz) u by
+      rw [show 2 - u = 2 * 1 + (-u) by ring, zSignPow_add hnsz, zSignPow_two_mul, zSignPow_neg, one_mul]]
   have hexp : jExp Q (-az) (2 - u) + (ax + az + Q * (u - 1)) = (ax - az) + jExp Q az u := by
     unfold jExp
-    have h1 := two_mul_div_two_mul_pred (2 - u)
-    have h2 := two_mul_div_two_mul_pred u
     have hmul : 2 * (Q * ((2 - u) * (2 - u - 1) / 2) + -az * (2 - u) + (ax + az + Q * (u - 1))) =
         2 * (ax - az + (Q * (u * (u - 1) / 2) + az * u)) := by
-      linear_combination Q * h1 - Q * h2
+      linear_combination Q * two_mul_div_two_mul_pred (2 - u) - Q * two_mul_div_two_mul_pred u
     omega
-  have hsign : zSignPow (-sz) (2 - u) = zSignPow (-sz) u := by
-    rw [show 2 - u = 2 * 1 + (-u) by ring, zSignPow_add hnsz, zSignPow_two_mul, zSignPow_neg, one_mul]
-  rw [hsign]
-  calc zSignPow (-sz) u * qPow (jExp Q (-az) (2 - u)) *
-        (-zC (sx * sz) * qPow (ax + az + Q * (u - 1)) * invOneSub (sx * sz) (ax + az + Q * (u - 1)))
-      = -zC (sx * sz) * zSignPow (-sz) u *
-          (qPow (jExp Q (-az) (2 - u)) * qPow (ax + az + Q * (u - 1))) *
-          invOneSub (sx * sz) (ax + az + Q * (u - 1)) := by ring
-    _ = -zC (sx * sz) * zSignPow (-sz) u * (qPow (ax - az) * qPow (jExp Q az u)) *
-          invOneSub (sx * sz) (ax + az + Q * (u - 1)) := by
-          rw [qPow_mul_qPow, hexp, ← qPow_mul_qPow]
-    _ = -zC (sx * sz) * qPow (ax - az) *
-          (zSignPow (-sz) u * qPow (jExp Q az u) * invOneSub (sx * sz) (ax + az + Q * (u - 1))) := by ring
+  have hq : qPow (jExp Q (-az) (2 - u)) * qPow (ax + az + Q * (u - 1)) =
+      qPow (ax - az) * qPow (jExp Q az u) := by rw [qPow_mul_qPow, hexp, ← qPow_mul_qPow]
+  linear_combination (-zC (sx * sz) * zSignPow (-sz) u * invOneSub (sx * sz) (ax + az + Q * (u - 1))) * hq
 
 lemma jTheta_mul_appellM_shift_z {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ)
     {sz : ℤ} (hsz : sz ^ 2 = 1) (az : ℤ) {Q : ℤ} (hQ : 0 < Q) :
     jTheta (sx * sz) (ax + (az + Q)) Q hQ * appellM hsx ax Q hsz (az + Q) hQ =
       zC sx * qPow (-ax - 2 * az) *
         (jTheta (sx * sz) (ax + az) Q hQ * appellM hsx ax Q hsz az hQ) := by
-  have hsxz : (sx * sz) ^ 2 = 1 := by
-    calc (sx * sz) ^ 2 = sx ^ 2 * sz ^ 2 := by ring
-      _ = 1 := by rw [hsx, hsz, mul_one]
+  have hsxz : (sx * sz) ^ 2 = 1 := by rw [mul_pow, hsx, hsz, mul_one]
   have hsz2 : zC sz * zC sz = 1 := by rw [← zC_mul, ← sq, hsz, zC_one]
+  have hq : qPow (-(ax + az)) * qPow (-az) = qPow (-ax - 2 * az) := by
+    rw [qPow_mul_qPow]; congr 1; ring
   rw [show ax + (az + Q) = (ax + az) + Q by ring, jTheta_shift hsxz (ax + az) hQ,
-    appellM_shift_z hsx ax hsz az hQ]
-  calc -zC (sx * sz) * qPow (-(ax + az)) * jTheta (sx * sz) (ax + az) Q hQ *
-        (-zC sz * qPow (-az) * appellM hsx ax Q hsz az hQ)
-      = zC sx * (zC sz * zC sz) * (qPow (-(ax + az)) * qPow (-az)) *
-          (jTheta (sx * sz) (ax + az) Q hQ * appellM hsx ax Q hsz az hQ) := by rw [zC_mul]; ring
-    _ = zC sx * qPow (-ax - 2 * az) *
-          (jTheta (sx * sz) (ax + az) Q hQ * appellM hsx ax Q hsz az hQ) := by
-          rw [hsz2, mul_one, qPow_mul_qPow, show -(ax + az) + -az = -ax - 2 * az by ring]
+    appellM_shift_z hsx ax hsz az hQ, zC_mul]
+  linear_combination (zC sx * qPow (-ax - 2 * az) * jTheta (sx * sz) (ax + az) Q hQ *
+      appellM hsx ax Q hsz az hQ) * hsz2 +
+    (zC sx * zC sz ^ 2 * jTheta (sx * sz) (ax + az) Q hQ * appellM hsx ax Q hsz az hQ) * hq
 
 /-! ### Section 2: Degree-2 Coefficient Family `cH` and Recurrence -/
 
@@ -224,6 +193,22 @@ lemma cHExp_bounds {Q : ℤ} (hQ : 0 < Q) (ax n : ℤ) :
         (K : ℤ) * K + (2 * X + 1) * A + 2 := by push_cast [X, A]; ring
     linarith
 
+private lemma coeff_cHRowTerm_eq_zero {Q sx ax n r k d : ℤ}
+    (h : ((0 ≤ r ∧ 0 ≤ k) ∨ (r < 0 ∧ k < 0)) → cHExp Q ax n r k ≠ d) :
+    (if 0 ≤ r then
+      if 0 ≤ k then -(zSignPow (-1) (n - 1 - k) * zSignPow sx (n - 1 - r) * qPow (cHExp Q ax n r k))
+      else 0
+    else
+      if k < 0 then zSignPow (-1) (n - 1 - k) * zSignPow sx (n - 1 - r) * qPow (cHExp Q ax n r k)
+      else 0).coeff d = 0 := by
+  split_ifs with hr hkp hkn
+  · rw [HahnSeries.coeff_neg, mul_assoc, coeff_zSignPow_mul,
+      coeff_zSignPow_qPow_zero' sx _ _ d (h (Or.inl ⟨hr, hkp⟩)), mul_zero, neg_zero]
+  · simp
+  · rw [mul_assoc, coeff_zSignPow_mul,
+      coeff_zSignPow_qPow_zero' sx _ _ d (h (Or.inr ⟨by omega, hkn⟩)), mul_zero]
+  · simp
+
 lemma isSummableLS_cHRow {Q : ℤ} (hQ : 0 < Q) (sx ax n r : ℤ) :
     IsSummableLS (fun k : ℤ ↦
       if 0 ≤ r then
@@ -233,25 +218,9 @@ lemma isSummableLS_cHRow {Q : ℤ} (hQ : 0 < Q) (sx ax n r : ℤ) :
         if k < 0 then zSignPow (-1) (n - 1 - k) * zSignPow sx (n - 1 - r) * qPow (cHExp Q ax n r k)
         else 0) := by
   obtain ⟨B, C, hBC⟩ := cHExp_bounds hQ ax n
-  refine ⟨⟨B, fun k d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 1, fun k hk ↦ ?_⟩⟩
-  · split_ifs with hr hkp hkn
-    · rw [HahnSeries.coeff_neg, mul_assoc, coeff_zSignPow_mul,
-        coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inl ⟨hr, hkp⟩)).1; omega),
-        mul_zero, neg_zero]
-    · simp
-    · rw [mul_assoc, coeff_zSignPow_mul,
-        coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inr ⟨by omega, hkn⟩)).1; omega),
-        mul_zero]
-    · simp
-  · split_ifs with hr hkp hkn
-    · rw [HahnSeries.coeff_neg, mul_assoc, coeff_zSignPow_mul,
-        coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inl ⟨hr, hkp⟩)).2 d (by omega); omega),
-        mul_zero, neg_zero]
-    · simp
-    · rw [mul_assoc, coeff_zSignPow_mul,
-        coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inr ⟨by omega, hkn⟩)).2 d (by omega); omega),
-        mul_zero]
-    · simp
+  exact ⟨⟨B, fun k d hd ↦ coeff_cHRowTerm_eq_zero fun h ↦ by have := (hBC r k h).1; omega⟩,
+    fun d ↦ ⟨d.natAbs + C + 1, fun k hk ↦ coeff_cHRowTerm_eq_zero fun h ↦ by
+      have := (hBC r k h).2 d (by omega); omega⟩⟩
 
 /-- Fixed-`r` slice of `cH sx ax Q n`. -/
 noncomputable def cHRow (sx ax Q : ℤ) (hQ : 0 < Q) (n r : ℤ) : LSQ :=
@@ -266,45 +235,10 @@ noncomputable def cHRow (sx ax Q : ℤ) (hQ : 0 < Q) (n r : ℤ) : LSQ :=
 lemma isSummableLS_cH (sx ax Q : ℤ) (hQ : 0 < Q) (n : ℤ) :
     IsSummableLS (cHRow sx ax Q hQ n) := by
   obtain ⟨B, C, hBC⟩ := cHExp_bounds hQ ax n
-  refine ⟨⟨B, fun r d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 1, fun r hr ↦ ?_⟩⟩
-  · unfold cHRow
-    rw [coeff_lsSum_eq_Icc (isSummableLS_cHRow hQ sx ax n r) (M := 0) (fun k _ ↦ by
-      split_ifs with h1 h2 h3
-      · rw [HahnSeries.coeff_neg, mul_assoc, coeff_zSignPow_mul,
-          coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inl ⟨h1, h2⟩)).1; omega),
-          mul_zero, neg_zero]
-      · simp
-      · rw [mul_assoc, coeff_zSignPow_mul,
-          coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inr ⟨by omega, h3⟩)).1; omega),
-          mul_zero]
-      · simp)]
-    simp only [Nat.cast_zero, neg_zero, Finset.Icc_self, Finset.sum_singleton]
-    split_ifs with h1 h2 h3
-    · rw [HahnSeries.coeff_neg, mul_assoc, coeff_zSignPow_mul,
-        coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r 0 (Or.inl ⟨h1, h2⟩)).1; omega),
-        mul_zero, neg_zero]
-    · simp
-    · omega
-    · simp
-  · unfold cHRow
-    rw [coeff_lsSum_eq_Icc (isSummableLS_cHRow hQ sx ax n r) (M := 0) (fun k _ ↦ by
-      split_ifs with h1 h2 h3
-      · rw [HahnSeries.coeff_neg, mul_assoc, coeff_zSignPow_mul,
-          coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inl ⟨h1, h2⟩)).2 d (by omega); omega),
-          mul_zero, neg_zero]
-      · simp
-      · rw [mul_assoc, coeff_zSignPow_mul,
-          coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r k (Or.inr ⟨by omega, h3⟩)).2 d (by omega); omega),
-          mul_zero]
-      · simp)]
-    simp only [Nat.cast_zero, neg_zero, Finset.Icc_self, Finset.sum_singleton]
-    split_ifs with h1 h2 h3
-    · rw [HahnSeries.coeff_neg, mul_assoc, coeff_zSignPow_mul,
-        coeff_zSignPow_qPow_zero' sx _ _ d (by have := (hBC r 0 (Or.inl ⟨h1, h2⟩)).2 d (by omega); omega),
-        mul_zero, neg_zero]
-    · simp
-    · omega
-    · simp
+  exact ⟨⟨B, fun r d hd ↦ coeff_lsSum_eq_zero_of_forall _ fun k ↦
+      coeff_cHRowTerm_eq_zero fun h ↦ by have := (hBC r k h).1; omega⟩,
+    fun d ↦ ⟨d.natAbs + C + 1, fun r hr ↦ coeff_lsSum_eq_zero_of_forall _ fun k ↦
+      coeff_cHRowTerm_eq_zero fun h ↦ by have := (hBC r k h).2 d (by omega); omega⟩⟩
 
 /-- Explicit degree-2 coefficient family `c_H(n)` of `j(x z; q^Q) * appellM(x, Q, z)`. -/
 noncomputable def cH (sx ax Q : ℤ) (hQ : 0 < Q) (n : ℤ) : LSQ :=
@@ -413,77 +347,39 @@ lemma cH_rec {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (hQ : 0 < Q) (n 
 lemma isSummableLS_cH_evalZ {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (hQ : 0 < Q)
     {sz : ℤ} (_hsz : sz ^ 2 = 1) (az : ℤ) :
     IsSummableLS (fun n : ℤ ↦ cH sx ax Q hQ n * zSignPow sz n * qPow (az * n)) := by
-  -- Use exact even/odd closed forms from cH_rec + support lower bounds of cH 0 and cH 1
-  have heven : ∀ k : ℤ,
-      cH sx ax Q hQ (2 * k) =
-        cH sx ax Q hQ 0 * zSignPow sx k * qPow (Q * k * (k - 1) + ax * k) := by
-    intro k
+  have hstep : ∀ r k : ℤ,
+      cH sx ax Q hQ (2 * k + r) =
+        cH sx ax Q hQ r * zSignPow sx k * qPow (Q * k * (k + r - 1) + ax * k) := by
+    intro r k
     induction k using Int.induction_on with
     | zero => simp
     | succ m ih =>
-      rw [show 2 * ((m : ℤ) + 1) = 2 * (m : ℤ) + 2 by ring, cH_rec hsx ax hQ, ih,
+      rw [show 2 * ((m : ℤ) + 1) + r = (2 * (m : ℤ) + r) + 2 by ring, cH_rec hsx ax hQ, ih,
         zSignPow_add hsx, zSignPow_one]
-      have hq : qPow (ax + Q * (2 * (m : ℤ))) * qPow (Q * (m : ℤ) * ((m : ℤ) - 1) + ax * (m : ℤ)) =
-          qPow (Q * ((m : ℤ) + 1) * ((m : ℤ) + 1 - 1) + ax * ((m : ℤ) + 1)) := by
+      have hq : qPow (ax + Q * (2 * (m : ℤ) + r)) * qPow (Q * (m : ℤ) * ((m : ℤ) + r - 1) + ax * (m : ℤ)) =
+          qPow (Q * ((m : ℤ) + 1) * ((m : ℤ) + 1 + r - 1) + ax * ((m : ℤ) + 1)) := by
         rw [qPow_mul_qPow]; congr 1; ring
-      linear_combination (cH sx ax Q hQ 0 * zC sx * zSignPow sx (m : ℤ)) * hq
+      linear_combination (cH sx ax Q hQ r * zC sx * zSignPow sx (m : ℤ)) * hq
     | pred m ih =>
-      have hstep := cH_rec hsx ax hQ (2 * (-(m : ℤ) - 1))
-      rw [show 2 * (-(m : ℤ) - 1) + 2 = 2 * (-(m : ℤ)) by ring, ih] at hstep
+      have hr := cH_rec hsx ax hQ (2 * (-(m : ℤ) - 1) + r)
+      rw [show 2 * (-(m : ℤ) - 1) + r + 2 = 2 * (-(m : ℤ)) + r by ring, ih] at hr
       have hsx2 : zC sx * zC sx = 1 := by rw [← zC_mul, ← sq, hsx, zC_one]
       have hsign : zSignPow sx (-(m : ℤ) - 1) = zC sx * zSignPow sx (-(m : ℤ)) := by
         have hm1 : zSignPow sx (-1) = zC sx := by rw [zSignPow_neg, zSignPow_one]
         rw [show -(m : ℤ) - 1 = -(m : ℤ) + (-1) by ring, zSignPow_add hsx, hm1]; ring
-      have hq : qPow (-(ax + Q * (2 * (-(m : ℤ) - 1)))) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ) - 1) + ax * (-(m : ℤ))) =
-          qPow (Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1 - 1) + ax * (-(m : ℤ) - 1)) := by
+      have hq : qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + r))) *
+            qPow (Q * (-(m : ℤ)) * (-(m : ℤ) + r - 1) + ax * (-(m : ℤ))) =
+          qPow (Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1 + r - 1) + ax * (-(m : ℤ) - 1)) := by
         rw [qPow_mul_qPow]; congr 1; ring
-      calc cH sx ax Q hQ (2 * (-(m : ℤ) - 1))
-          = (zC sx * zC sx) * (qPow (-(ax + Q * (2 * (-(m : ℤ) - 1)))) * qPow (ax + Q * (2 * (-(m : ℤ) - 1)))) *
-              cH sx ax Q hQ (2 * (-(m : ℤ) - 1)) := by
-                rw [hsx2, qPow_mul_qPow, neg_add_cancel, qPow_zero, one_mul, one_mul]
-        _ = zC sx * qPow (-(ax + Q * (2 * (-(m : ℤ) - 1)))) *
-              (zC sx * qPow (ax + Q * (2 * (-(m : ℤ) - 1))) * cH sx ax Q hQ (2 * (-(m : ℤ) - 1))) := by ring
-        _ = zC sx * qPow (-(ax + Q * (2 * (-(m : ℤ) - 1)))) *
-              (cH sx ax Q hQ 0 * zSignPow sx (-(m : ℤ)) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ) - 1) + ax * (-(m : ℤ)))) := by
-                rw [← hstep]
-        _ = cH sx ax Q hQ 0 * (zC sx * zSignPow sx (-(m : ℤ))) *
-              (qPow (-(ax + Q * (2 * (-(m : ℤ) - 1)))) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ) - 1) + ax * (-(m : ℤ)))) := by ring
-        _ = _ := by rw [← hsign, hq]
-  have hodd : ∀ k : ℤ,
-      cH sx ax Q hQ (2 * k + 1) =
-        cH sx ax Q hQ 1 * zSignPow sx k * qPow (Q * k * k + ax * k) := by
-    intro k
-    induction k using Int.induction_on with
-    | zero => simp
-    | succ m ih =>
-      rw [show 2 * ((m : ℤ) + 1) + 1 = (2 * (m : ℤ) + 1) + 2 by ring, cH_rec hsx ax hQ, ih,
-        zSignPow_add hsx, zSignPow_one]
-      have hq : qPow (ax + Q * (2 * (m : ℤ) + 1)) * qPow (Q * (m : ℤ) * (m : ℤ) + ax * (m : ℤ)) =
-          qPow (Q * ((m : ℤ) + 1) * ((m : ℤ) + 1) + ax * ((m : ℤ) + 1)) := by
-        rw [qPow_mul_qPow]; congr 1; ring
-      linear_combination (cH sx ax Q hQ 1 * zC sx * zSignPow sx (m : ℤ)) * hq
-    | pred m ih =>
-      have hstep := cH_rec hsx ax hQ (2 * (-(m : ℤ) - 1) + 1)
-      rw [show 2 * (-(m : ℤ) - 1) + 1 + 2 = 2 * (-(m : ℤ)) + 1 by ring, ih] at hstep
-      have hsx2 : zC sx * zC sx = 1 := by rw [← zC_mul, ← sq, hsx, zC_one]
-      have hsign : zSignPow sx (-(m : ℤ) - 1) = zC sx * zSignPow sx (-(m : ℤ)) := by
-        have hm1 : zSignPow sx (-1) = zC sx := by rw [zSignPow_neg, zSignPow_one]
-        rw [show -(m : ℤ) - 1 = -(m : ℤ) + (-1) by ring, zSignPow_add hsx, hm1]; ring
-      have hq : qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + 1))) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ)) + ax * (-(m : ℤ))) =
-          qPow (Q * (-(m : ℤ) - 1) * (-(m : ℤ) - 1) + ax * (-(m : ℤ) - 1)) := by
-        rw [qPow_mul_qPow]; congr 1; ring
-      calc cH sx ax Q hQ (2 * (-(m : ℤ) - 1) + 1)
-          = (zC sx * zC sx) * (qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + 1))) * qPow (ax + Q * (2 * (-(m : ℤ) - 1) + 1))) *
-              cH sx ax Q hQ (2 * (-(m : ℤ) - 1) + 1) := by
-                rw [hsx2, qPow_mul_qPow, neg_add_cancel, qPow_zero, one_mul, one_mul]
-        _ = zC sx * qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + 1))) *
-              (zC sx * qPow (ax + Q * (2 * (-(m : ℤ) - 1) + 1)) * cH sx ax Q hQ (2 * (-(m : ℤ) - 1) + 1)) := by ring
-        _ = zC sx * qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + 1))) *
-              (cH sx ax Q hQ 1 * zSignPow sx (-(m : ℤ)) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ)) + ax * (-(m : ℤ)))) := by
-                rw [← hstep]
-        _ = cH sx ax Q hQ 1 * (zC sx * zSignPow sx (-(m : ℤ))) *
-              (qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + 1))) * qPow (Q * (-(m : ℤ)) * (-(m : ℤ)) + ax * (-(m : ℤ)))) := by ring
-        _ = _ := by rw [← hsign, hq]
+      have hq0 : qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + r))) * qPow (ax + Q * (2 * (-(m : ℤ) - 1) + r)) = 1 := by
+        rw [qPow_mul_qPow, neg_add_cancel, qPow_zero]
+      rw [hsign]
+      linear_combination
+        -(qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + r))) * qPow (ax + Q * (2 * (-(m : ℤ) - 1) + r)) *
+            cH sx ax Q hQ (2 * (-(m : ℤ) - 1) + r)) * hsx2
+        - cH sx ax Q hQ (2 * (-(m : ℤ) - 1) + r) * hq0
+        + zC sx * qPow (-(ax + Q * (2 * (-(m : ℤ) - 1) + r))) * hr.symm
+        + (cH sx ax Q hQ r * zC sx * zSignPow sx (-(m : ℤ))) * hq
   obtain ⟨B0, hB0⟩ := exists_bddBelow_ls (cH sx ax Q hQ 0)
   obtain ⟨B1, hB1⟩ := exists_bddBelow_ls (cH sx ax Q hQ 1)
   have h2Q : 0 < 2 * Q := by omega
@@ -495,7 +391,8 @@ lemma isSummableLS_cH_evalZ {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (
       (cH sx ax Q hQ n * zSignPow sz n * qPow (az * n)).coeff d = 0 := by
     intro n d hcase
     rcases Int.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-    · rw [show k + k = 2 * k by ring, heven k, zSignPow_two_mul, mul_one]
+    · have he := hstep 0 k; simp only [add_zero] at he
+      rw [show k + k = 2 * k by ring, he, zSignPow_two_mul, mul_one]
       have hexp : Q * k * (k - 1) + ax * k + az * (2 * k) = jExp (2 * Q) (ax + 2 * az) k := by
         unfold jExp; have := two_mul_div_two_mul_pred k; nlinarith
       rw [show cH sx ax Q hQ 0 * zSignPow sx k * qPow (Q * k * (k - 1) + ax * k) * qPow (az * (2 * k)) =
@@ -505,11 +402,10 @@ lemma isSummableLS_cH_evalZ {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (
       have hlt : d - jExp (2 * Q) (ax + 2 * az) k < B0 := by
         rcases hcase with hlow | hbig
         · have := (hBe k).1; omega
-        · have hk : d.natAbs + B0.natAbs + Ce + 1 < k.natAbs := by omega
-          have := (hBe k).2 (d - B0) (by omega)
-          omega
+        · have := (hBe k).2 (d - B0) (by omega); omega
       rw [hB0 _ hlt, mul_zero]
-    · rw [hodd k, zSignPow_two_mul_add_one]
+    · have ho := hstep 1 k; simp only [add_sub_cancel_right] at ho
+      rw [ho, zSignPow_two_mul_add_one]
       have hexp : Q * k * k + ax * k + az * (2 * k + 1) = az + jExp (2 * Q) (Q + ax + 2 * az) k := by
         unfold jExp; have := two_mul_div_two_mul_pred k; nlinarith
       rw [show cH sx ax Q hQ 1 * zSignPow sx k * qPow (Q * k * k + ax * k) * zC sz * qPow (az * (2 * k + 1)) =
@@ -519,9 +415,7 @@ lemma isSummableLS_cH_evalZ {sx : ℤ} (hsx : sx ^ 2 = 1) (ax : ℤ) {Q : ℤ} (
       have hlt : d - (az + jExp (2 * Q) (Q + ax + 2 * az) k) < B1 := by
         rcases hcase with hlow | hbig
         · have := (hBo k).1; omega
-        · have hk : d.natAbs + B1.natAbs + az.natAbs + Co + 1 < k.natAbs := by omega
-          have := (hBo k).2 (d - az - B1) (by omega)
-          omega
+        · have := (hBo k).2 (d - az - B1) (by omega); omega
       rw [hB1 _ hlt, mul_zero, mul_zero]
   exact ⟨⟨min (B0 + Be) (B1 + Bo + az), fun n d hd ↦ hcheck n d (Or.inl hd)⟩,
     fun d ↦ ⟨2 * (d.natAbs + B0.natAbs + B1.natAbs + az.natAbs + Ce + Co + 2),
@@ -567,32 +461,26 @@ lemma cH_sign_eq_appell {sx sz : ℤ} (hsx : sx ^ 2 = 1) (hsz : sz ^ 2 = 1) (n r
           rw [hm1, hsx', hsz']
     _ = _ := by ring
 
+private lemma isSummableLS_jTheta0_ite (Q : ℤ) (hQ : 0 < Q) (P : ℤ → Prop) [DecidablePred P] :
+    IsSummableLS (fun m : ℤ ↦ if P m then zSignPow (-1) m * qPow (jExp Q 0 m) else 0) := by
+  obtain ⟨B, C, hBC⟩ := quad_exp_ge_linear_jExp' hQ 0
+  refine ⟨⟨B, fun m d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 1, fun m hm ↦ ?_⟩⟩ <;>
+    (split_ifs; · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by
+        first | (have := (hBC m).1; omega) | (have := (hBC m).2 d (by omega); omega))
+     · simp)
+
 /-- Tail sum `∑_{m ≤ n - 1} (-1)^m q^{Q m(m-1)/2}` used for the `r = 0` slice at `x z = -1`. -/
 lemma isSummableLS_tailJ (Q : ℤ) (hQ : 0 < Q) (n : ℤ) :
-    IsSummableLS (fun m : ℤ ↦ if m ≤ n - 1 then zSignPow (-1) m * qPow (jExp Q 0 m) else 0) := by
-  obtain ⟨B, C, hBC⟩ := quad_exp_ge_linear_jExp' hQ 0
-  refine ⟨⟨B, fun m d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 1, fun m hm ↦ ?_⟩⟩
-  · split_ifs with h
-    · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).1; omega)
-    · simp
-  · split_ifs with h
-    · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).2 d (by omega); omega)
-    · simp
+    IsSummableLS (fun m : ℤ ↦ if m ≤ n - 1 then zSignPow (-1) m * qPow (jExp Q 0 m) else 0) :=
+  isSummableLS_jTheta0_ite Q hQ (· ≤ n - 1)
 
 noncomputable def tailJ (Q : ℤ) (hQ : 0 < Q) (n : ℤ) : LSQ :=
   lsSum (fun m : ℤ ↦ if m ≤ n - 1 then zSignPow (-1) m * qPow (jExp Q 0 m) else 0)
     (isSummableLS_tailJ Q hQ n)
 
 lemma isSummableLS_upperJ (Q : ℤ) (hQ : 0 < Q) (n : ℤ) :
-    IsSummableLS (fun m : ℤ ↦ if n ≤ m then zSignPow (-1) m * qPow (jExp Q 0 m) else 0) := by
-  obtain ⟨B, C, hBC⟩ := quad_exp_ge_linear_jExp' hQ 0
-  refine ⟨⟨B, fun m d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 1, fun m hm ↦ ?_⟩⟩
-  · split_ifs with h
-    · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).1; omega)
-    · simp
-  · split_ifs with h
-    · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).2 d (by omega); omega)
-    · simp
+    IsSummableLS (fun m : ℤ ↦ if n ≤ m then zSignPow (-1) m * qPow (jExp Q 0 m) else 0) :=
+  isSummableLS_jTheta0_ite Q hQ (n ≤ ·)
 
 lemma tailJ_eq_neg_upper (Q : ℤ) (hQ : 0 < Q) (n : ℤ) :
     tailJ Q hQ n =
@@ -647,35 +535,19 @@ lemma isSummableLS_alt_tailJ (Q : ℤ) (hQ : 0 < Q) :
     nlinarith
   obtain ⟨B, C, hBC⟩ := quad_exp_ge_linear_jExp' hQ 0
   refine ⟨⟨0, fun n d hd ↦ ?_⟩, fun d ↦ ⟨d.natAbs + C + 2, fun n hn ↦ ?_⟩⟩
-  · rw [HahnSeries.coeff_neg, coeff_zSignPow_mul]
-    unfold tailJ
-    have h0 : ∀ m : ℤ, (if m ≤ n - 1 then zSignPow (-1) m * qPow (jExp Q 0 m) else 0).coeff d = 0 := fun m ↦ by
-      split_ifs with hm
-      · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := hj_nn m; omega)
-      · simp
-    rw [coeff_lsSum_eq_Icc (isSummableLS_tailJ Q hQ n) (M := 0) (fun m _ ↦ h0 m)]
-    simp only [Nat.cast_zero, neg_zero, Finset.Icc_self, Finset.sum_singleton]
-    rw [h0 0, mul_zero, neg_zero]
+  · rw [HahnSeries.coeff_neg, coeff_zSignPow_mul]; unfold tailJ
+    rw [coeff_lsSum_eq_zero_of_forall _ fun m ↦ by
+      split_ifs; · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := hj_nn m; omega)
+      · simp, mul_zero, neg_zero]
   · rw [HahnSeries.coeff_neg, coeff_zSignPow_mul]
     by_cases hn0 : n ≤ 0
     · unfold tailJ
-      have h0 : ∀ m : ℤ, (if m ≤ n - 1 then zSignPow (-1) m * qPow (jExp Q 0 m) else 0).coeff d = 0 := fun m ↦ by
-        split_ifs with hm
-        · have : (d.natAbs : ℤ) + C + 2 < m.natAbs := by omega
-          exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).2 d (by omega); omega)
-        · simp
-      rw [coeff_lsSum_eq_Icc (isSummableLS_tailJ Q hQ n) (M := 0) (fun m _ ↦ h0 m)]
-      simp only [Nat.cast_zero, neg_zero, Finset.Icc_self, Finset.sum_singleton]
-      rw [h0 0, mul_zero, neg_zero]
-    · rw [tailJ_eq_neg_upper Q hQ n, HahnSeries.coeff_neg]
-      have h0 : ∀ m : ℤ, (if n ≤ m then zSignPow (-1) m * qPow (jExp Q 0 m) else 0).coeff d = 0 := fun m ↦ by
-        split_ifs with hm
-        · have : (d.natAbs : ℤ) + C + 2 < m.natAbs := by omega
-          exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).2 d (by omega); omega)
-        · simp
-      rw [coeff_lsSum_eq_Icc (isSummableLS_upperJ Q hQ n) (M := 0) (fun m _ ↦ h0 m)]
-      simp only [Nat.cast_zero, neg_zero, Finset.Icc_self, Finset.sum_singleton]
-      rw [h0 0, neg_zero, mul_zero, neg_zero]
+      rw [coeff_lsSum_eq_zero_of_forall _ fun m ↦ by
+        split_ifs with hm; · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).2 d (by omega); omega)
+        · simp, mul_zero, neg_zero]
+    · rw [tailJ_eq_neg_upper Q hQ n, HahnSeries.coeff_neg, coeff_lsSum_eq_zero_of_forall _ fun m ↦ by
+        split_ifs with hm; · exact coeff_zSignPow_qPow_zero' (-1) m _ d (by have := (hBC m).2 d (by omega); omega)
+        · simp, neg_zero, mul_zero, neg_zero]
 
 lemma lsSum_alt_tailJ (Q : ℤ) (hQ : 0 < Q) :
     lsSum (fun n : ℤ ↦ -(zSignPow (-1) n * tailJ Q hQ n)) (isSummableLS_alt_tailJ Q hQ) =

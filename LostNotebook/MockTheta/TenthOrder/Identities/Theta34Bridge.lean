@@ -42,48 +42,38 @@ lemma toLSQ_X_pow (k : ℕ) : toLSQ ((X : ℤ⟦X⟧) ^ k) = qPow (k : ℤ) := b
     rw [pow_succ, map_mul, ih, toLSQ_X, qPow_mul_qPow]
     push_cast; rfl
 
-lemma toLSQ_ne_zero_of_cc_one {f : ℤ⟦X⟧} (h : f.constantCoeff = 1) : toLSQ f ≠ 0 := by
-  intro h0
-  have hf : f = 0 := toLSQ_injective (by simpa using h0)
-  rw [hf, map_zero] at h
-  exact zero_ne_one h
+lemma toLSQ_ne_zero_of_cc_one {f : ℤ⟦X⟧} (h : f.constantCoeff = 1) : toLSQ f ≠ 0 := fun h0 ↦
+  zero_ne_one (by rw [← h, toLSQ_injective (show toLSQ f = toLSQ 0 by simpa using h0), map_zero])
 
 lemma toLSQ_eq_of_sq_eq {A B : ℤ⟦X⟧} (hsq : toLSQ A ^ 2 = toLSQ B ^ 2)
-    (hA : A.constantCoeff = 1) (hB : B.constantCoeff = 1) : toLSQ A = toLSQ B := by
-  have hZ : A ^ 2 = B ^ 2 := toLSQ_injective (by simpa only [map_pow] using hsq)
-  have hAB : A = B := eq_of_sq_eq_of_coeff_ne_neg hZ (n := 0) (by
-    simp only [PowerSeries.coeff_zero_eq_constantCoeff, hA, hB]
-    decide)
-  exact congrArg toLSQ hAB
+    (hA : A.constantCoeff = 1) (hB : B.constantCoeff = 1) : toLSQ A = toLSQ B :=
+  congrArg toLSQ <| eq_of_sq_eq_of_coeff_ne_neg
+    (toLSQ_injective (by simpa only [map_pow] using hsq)) (n := 0)
+    (by simp only [PowerSeries.coeff_zero_eq_constantCoeff, hA, hB]; decide)
 
 lemma lsq_eq_of_sq_eq_cc1 {A B : LSQ} {f g : ℤ⟦X⟧}
     (hsq : A ^ 2 = B ^ 2) (hmul : toLSQ g * A = toLSQ f)
     (hf : f.constantCoeff = 1) (hg : g.constantCoeff = 1)
     {f' g' : ℤ⟦X⟧} (hmul' : toLSQ g' * B = toLSQ f')
     (hf' : f'.constantCoeff = 1) (hg' : g'.constantCoeff = 1) : A = B := by
-  have h1 : (A - B) * (A + B) = 0 := by linear_combination hsq
-  rcases mul_eq_zero.mp h1 with hsub | hadd
+  rcases mul_eq_zero.mp (show (A - B) * (A + B) = 0 by linear_combination hsq) with hsub | hadd
   · exact sub_eq_zero.mp hsub
   · exfalso
-    have hZ : g' * f + g * f' = 0 := toLSQ_injective (by
+    have hc := congrArg PowerSeries.constantCoeff <| toLSQ_injective (by
       simp only [map_add, map_mul, map_zero, ← hmul, ← hmul']
-      linear_combination (toLSQ g * toLSQ g') * hadd)
-    have hc := congrArg PowerSeries.constantCoeff hZ
-    simp only [map_add, map_mul, map_zero, hf, hg, hf', hg'] at hc
-    norm_num at hc
+      linear_combination (toLSQ g * toLSQ g') * hadd : toLSQ (g' * f + g * f') = toLSQ 0)
+    simp only [map_add, map_mul, map_zero, hf, hg, hf', hg'] at hc; norm_num at hc
 
 lemma expand_expand_ls (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (f : ℤ⟦X⟧) :
     (f.expand a ha).expand b hb = f.expand (a * b) (mul_ne_zero ha hb) := by
-  ext n
-  by_cases h : a * b ∣ n
+  ext n; by_cases h : a * b ∣ n
   · obtain ⟨m, rfl⟩ := h
     rw [PowerSeries.coeff_expand_mul, show a * b * m = b * (a * m) by ring,
       PowerSeries.coeff_expand_mul, PowerSeries.coeff_expand_mul]
   · rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ h]
     by_cases hb' : b ∣ n
     · obtain ⟨k, rfl⟩ := hb'
-      rw [PowerSeries.coeff_expand_mul, PowerSeries.coeff_expand_of_not_dvd]
-      intro ha'; obtain ⟨m, rfl⟩ := ha'; exact h ⟨m, by ring⟩
+      rw [PowerSeries.coeff_expand_mul, PowerSeries.coeff_expand_of_not_dvd _ _ _ fun ⟨m, hm⟩ ↦ h ⟨m, by rw [hm]; ring⟩]
     · rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ hb']
 
 lemma toLSQ_E30_eq (a1 a2 a3 a5 a6 a10 a15 a30 : ℤ) :
@@ -99,35 +89,30 @@ lemma toLSQ_E30_eq (a1 a2 a3 a5 a6 a10 a15 a30 : ℤ) :
         toLSQ (eulerProdPow ℤ 3) ^ (n3 : ℤ) * toLSQ (eulerProdPow ℤ 5) ^ (n5 : ℤ) *
         toLSQ (eulerProdPow ℤ 6) ^ (n6 : ℤ) * toLSQ (eulerProdPow ℤ 10) ^ (n10 : ℤ) *
         toLSQ (eulerProdPow ℤ 15) ^ (n15 : ℤ) * toLSQ (eulerProdPow ℤ 30) ^ (n30 : ℤ) := by
-    intro n1 n2 n3 n5 n6 n10 n15 n30
-    rw [E30_eq_eulerProdPow_nonneg]
-    simp only [map_mul, map_pow, zpow_natCast]
-  have hmul : E30 a1 a2 a3 a5 a6 a10 a15 a30 *
+    intros; rw [E30_eq_eulerProdPow_nonneg]; simp only [map_mul, map_pow, zpow_natCast]
+  have hm := congrArg toLSQ (show E30 a1 a2 a3 a5 a6 a10 a15 a30 *
       E30 ((-a1).toNat : ℤ) ((-a2).toNat : ℤ) ((-a3).toNat : ℤ) ((-a5).toNat : ℤ)
           ((-a6).toNat : ℤ) ((-a10).toNat : ℤ) ((-a15).toNat : ℤ) ((-a30).toNat : ℤ) =
       E30 (a1.toNat : ℤ) (a2.toNat : ℤ) (a3.toNat : ℤ) (a5.toNat : ℤ)
-          (a6.toNat : ℤ) (a10.toNat : ℤ) (a15.toNat : ℤ) (a30.toNat : ℤ) := by
-    rw [E30_mul, hsplit a1, hsplit a2, hsplit a3, hsplit a5, hsplit a6, hsplit a10, hsplit a15, hsplit a30]
-  have hm := congrArg toLSQ hmul
+          (a6.toNat : ℤ) (a10.toNat : ℤ) (a15.toNat : ℤ) (a30.toNat : ℤ) by
+    rw [E30_mul, hsplit, hsplit, hsplit, hsplit, hsplit, hsplit, hsplit, hsplit])
   rw [map_mul, hnn, hnn] at hm
-  have hne : ∀ d : ℕ, 0 < d → toLSQ (eulerProdPow ℤ d) ≠ 0 := fun d hd ↦ toLSQ_eulerProdPow_ne_zero d hd
   have hpow : ∀ (d : ℕ) (hd : 0 < d) (z : ℤ),
       toLSQ (eulerProdPow ℤ d) ^ z * toLSQ (eulerProdPow ℤ d) ^ ((-z).toNat : ℤ) =
         toLSQ (eulerProdPow ℤ d) ^ (z.toNat : ℤ) := fun d hd z ↦ by
-    rw [← zpow_add₀ (hne d hd), hsplit z]
-  have hden_ne : toLSQ (eulerProdPow ℤ 1) ^ ((-a1).toNat : ℤ) * toLSQ (eulerProdPow ℤ 2) ^ ((-a2).toNat : ℤ) *
-      toLSQ (eulerProdPow ℤ 3) ^ ((-a3).toNat : ℤ) * toLSQ (eulerProdPow ℤ 5) ^ ((-a5).toNat : ℤ) *
-      toLSQ (eulerProdPow ℤ 6) ^ ((-a6).toNat : ℤ) * toLSQ (eulerProdPow ℤ 10) ^ ((-a10).toNat : ℤ) *
-      toLSQ (eulerProdPow ℤ 15) ^ ((-a15).toNat : ℤ) * toLSQ (eulerProdPow ℤ 30) ^ ((-a30).toNat : ℤ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-      (zpow_ne_zero _ (hne 1 (by omega))) (zpow_ne_zero _ (hne 2 (by omega))))
-      (zpow_ne_zero _ (hne 3 (by omega)))) (zpow_ne_zero _ (hne 5 (by omega))))
-      (zpow_ne_zero _ (hne 6 (by omega)))) (zpow_ne_zero _ (hne 10 (by omega))))
-      (zpow_ne_zero _ (hne 15 (by omega)))) (zpow_ne_zero _ (hne 30 (by omega)))
-  apply mul_right_cancel₀ hden_ne
-  rw [hm]
-  rw [← hpow 1 (by omega) a1, ← hpow 2 (by omega) a2, ← hpow 3 (by omega) a3, ← hpow 5 (by omega) a5,
-    ← hpow 6 (by omega) a6, ← hpow 10 (by omega) a10, ← hpow 15 (by omega) a15, ← hpow 30 (by omega) a30]
+    rw [← zpow_add₀ (toLSQ_eulerProdPow_ne_zero d hd), hsplit z]
+  have hz : ∀ (d : ℕ) (hd : 0 < d) (z : ℤ), toLSQ (eulerProdPow ℤ d) ^ z ≠ 0 :=
+    fun d hd z ↦ zpow_ne_zero z (toLSQ_eulerProdPow_ne_zero d hd)
+  refine mul_right_cancel₀
+    (b := toLSQ (eulerProdPow ℤ 1) ^ ((-a1).toNat : ℤ) * toLSQ (eulerProdPow ℤ 2) ^ ((-a2).toNat : ℤ) *
+          toLSQ (eulerProdPow ℤ 3) ^ ((-a3).toNat : ℤ) * toLSQ (eulerProdPow ℤ 5) ^ ((-a5).toNat : ℤ) *
+          toLSQ (eulerProdPow ℤ 6) ^ ((-a6).toNat : ℤ) * toLSQ (eulerProdPow ℤ 10) ^ ((-a10).toNat : ℤ) *
+          toLSQ (eulerProdPow ℤ 15) ^ ((-a15).toNat : ℤ) * toLSQ (eulerProdPow ℤ 30) ^ ((-a30).toNat : ℤ))
+    (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
+      (hz 1 (by decide) _) (hz 2 (by decide) _)) (hz 3 (by decide) _)) (hz 5 (by decide) _))
+      (hz 6 (by decide) _)) (hz 10 (by decide) _)) (hz 15 (by decide) _)) (hz 30 (by decide) _)) ?_
+  rw [hm, ← hpow 1 (by decide) a1, ← hpow 2 (by decide) a2, ← hpow 3 (by decide) a3, ← hpow 5 (by decide) a5,
+    ← hpow 6 (by decide) a6, ← hpow 10 (by decide) a10, ← hpow 15 (by decide) a15, ← hpow 30 (by decide) a30]
   ring
 
 lemma toLSQ_evalPoly8_cons (t : Term8) (ts : Poly8) :
@@ -177,31 +162,22 @@ private lemma step5_FE_alg {α : Type*} [Field α]
     (hprodC : (6 * MT1 * x2 * T1c) * (36 * M2 * x2 * F2c) = q1 * (A - B * x2)) :
     450 * M4 * x2 * (-preE * (1 + v2) * T1X * F2X) = 450 * E4 * M4 * x2 - (3 * NPA * x2 + NQA) ∧
     450 * M4 * x2 * (preE * ((1 + v2) / v2) * T1c * F2c) = 450 * E4 * M4 * x2 - (3 * NPA * x2 - NQA) := by
-  constructor
-  · apply mul_left_cancel₀ hne
-    have hLHS : 432 * q4 * MT1 * M2 * x2 ^ 2 * (450 * M4 * x2 * (-preE * (1 + v2) * T1X * F2X)) =
-        -450 * q4 * E * x2 * (1 - x2) * (A + B * x2) := by
-      calc 432 * q4 * MT1 * M2 * x2 ^ 2 * (450 * M4 * x2 * (-preE * (1 + v2) * T1X * F2X))
-          = -450 * M4 * x2 * preE * (2 * q4 * (1 + v2)) *
-              ((6 * MT1 * x2 * T1X) * (36 * M2 * x2 * F2X)) := by ring
-        _ = -450 * (preE * E30s * M4) * q1 * x2 * (1 - x2) * (A + B * x2) := by
-              rw [hvX, hprodX]; ring
-        _ = -450 * (q1 * q3) * E * x2 * (1 - x2) * (A + B * x2) := by rw [hPE]; ring
+  have hstep : ∀ (s V T F : α), s ^ 2 = 1 → 2 * q4 * V = E30s * (1 - s * x2) →
+      (6 * MT1 * x2 * T) * (36 * M2 * x2 * F) = q1 * (A + s * B * x2) →
+      450 * M4 * x2 * (-s * preE * V * T * F) = 450 * E4 * M4 * x2 - (3 * NPA * x2 + s * NQA) := by
+    intro s V T F hs hV hP; apply mul_left_cancel₀ hne
+    have hL : 432 * q4 * MT1 * M2 * x2 ^ 2 * (450 * M4 * x2 * (-s * preE * V * T * F)) =
+        -450 * s * q4 * E * x2 * (1 - s * x2) * (A + s * B * x2) := by
+      calc _ = -450 * s * M4 * x2 * preE * (2 * q4 * V) * ((6 * MT1 * x2 * T) * (36 * M2 * x2 * F)) := by ring
+        _ = -450 * s * (preE * E30s * M4) * q1 * x2 * (1 - s * x2) * (A + s * B * x2) := by rw [hV, hP]; ring
+        _ = -450 * s * (q1 * q3) * E * x2 * (1 - s * x2) * (A + s * B * x2) := by rw [hPE]; ring
         _ = _ := by rw [hq13]
-    rw [hLHS]
-    linear_combination 18 * q4 * x2 * hA' + 18 * q4 * hB'
-  · apply mul_left_cancel₀ hne
-    have hLHS : 432 * q4 * MT1 * M2 * x2 ^ 2 * (450 * M4 * x2 * (preE * ((1 + v2) / v2) * T1c * F2c)) =
-        450 * q4 * E * x2 * (1 + x2) * (A - B * x2) := by
-      calc 432 * q4 * MT1 * M2 * x2 ^ 2 * (450 * M4 * x2 * (preE * ((1 + v2) / v2) * T1c * F2c))
-          = 450 * M4 * x2 * preE * (2 * q4 * ((1 + v2) / v2)) *
-              ((6 * MT1 * x2 * T1c) * (36 * M2 * x2 * F2c)) := by ring
-        _ = 450 * (preE * E30s * M4) * q1 * x2 * (1 + x2) * (A - B * x2) := by
-              rw [hvc, hprodC]; ring
-        _ = 450 * (q1 * q3) * E * x2 * (1 + x2) * (A - B * x2) := by rw [hPE]; ring
-        _ = _ := by rw [hq13]
-    rw [hLHS]
-    linear_combination 18 * q4 * x2 * hA' - 18 * q4 * hB'
+    rw [hL]; rcases sq_eq_one_iff.mp hs with rfl | rfl
+    · linear_combination 18 * q4 * x2 * hA' + 18 * q4 * hB'
+    · linear_combination 18 * q4 * x2 * hA' - 18 * q4 * hB'
+  exact ⟨by simpa using hstep 1 (1 + v2) T1X F2X (by ring) (by simpa using hvX) (by simpa using hprodX),
+         by simpa [sub_eq_add_neg] using hstep (-1) ((1 + v2) / v2) T1c F2c (by ring)
+              (by simpa [sub_eq_add_neg] using hvc) (by simpa [sub_eq_add_neg] using hprodC)⟩
 
 lemma lsq_nat_ne (n : ℕ) (hn : n ≠ 0) : (n : LSQ) ≠ 0 := by
   intro h
@@ -308,45 +284,24 @@ lemma lu0_2_ne : lu0_2 ≠ 0 :=
 lemma lv2t_2_ne : lv2t_2 ≠ 0 :=
   toLSQ_ne_zero_of_cc_one (by rw [PowerSeries.constantCoeff_expand]; exact cc_fTheta_neg (a := 3) (b := 12) (by decide) (by decide))
 
-lemma one_add_lv1_ne : (1 : LSQ) + lv1 ≠ 0 := by
-  have hcc : (1 + (X : ℤ⟦X⟧) ^ 2 * rogersCF ℤ * ((rogersCF ℤ).expand 3 (by decide)) ^ 3).constantCoeff = 1 := by
-    simp
-  have h := toLSQ_ne_zero_of_cc_one hcc
-  simpa only [map_add, map_one, map_mul, map_pow, toLSQ_X, qPow1_sq, lv1, lc1, lc3] using h
+private lemma one_add_qpow_ne {k : ℕ} (hk : 0 < k) (a b : ℤ⟦X⟧) (m : ℕ) :
+    (1 : LSQ) + qPow (k : ℤ) * toLSQ a * toLSQ b ^ m ≠ 0 := by
+  have h : toLSQ (1 + (X : ℤ⟦X⟧) ^ k * a * b ^ m) ≠ 0 :=
+    toLSQ_ne_zero_of_cc_one (by simp [zero_pow (Nat.ne_of_gt hk)])
+  rw [map_add, map_one, map_mul, map_mul, toLSQ_X_pow, map_pow] at h; exact h
 
-lemma one_add_lv2_ne : (1 : LSQ) + lv2 ≠ 0 := by
-  have hcc : (1 + (X : ℤ⟦X⟧) ^ 4 * (rogersCF ℤ).expand 2 (by decide) *
-      ((rogersCF ℤ).expand 6 (by decide)) ^ 3).constantCoeff = 1 := by simp
-  have h := toLSQ_ne_zero_of_cc_one hcc
-  simpa only [map_add, map_one, map_mul, map_pow, toLSQ_X, qPow1_pow4, lv2, lc2, lc6] using h
+private lemma one_sub_qpow_ne {k : ℕ} (hk : 0 < k) (a b : ℤ⟦X⟧) (m : ℕ) :
+    (1 : LSQ) - qPow (k : ℤ) * toLSQ a * toLSQ b ^ m ≠ 0 := by
+  have h : toLSQ (1 - (X : ℤ⟦X⟧) ^ k * a * b ^ m) ≠ 0 :=
+    toLSQ_ne_zero_of_cc_one (by simp [zero_pow (Nat.ne_of_gt hk)])
+  rw [map_sub, map_one, map_mul, map_mul, toLSQ_X_pow, map_pow] at h; exact h
 
-lemma lxi1_ne : lxi1 ≠ 0 := by
-  have hcc : (1 - (X : ℤ⟦X⟧) ^ 2 * rogersCF ℤ * ((rogersCF ℤ).expand 3 (by decide)) ^ 3).constantCoeff = 1 := by
-    simp
-  have h := toLSQ_ne_zero_of_cc_one hcc
-  have hnum : (1 : LSQ) - lv1 ≠ 0 := by
-    simpa only [map_sub, map_one, map_mul, map_pow, toLSQ_X, qPow1_sq, lv1, lc1, lc3] using h
-  exact div_ne_zero hnum one_add_lv1_ne
-
-lemma lxi2_ne : lxi2 ≠ 0 := by
-  have hcc : (1 - (X : ℤ⟦X⟧) ^ 4 * (rogersCF ℤ).expand 2 (by decide) *
-      ((rogersCF ℤ).expand 6 (by decide)) ^ 3).constantCoeff = 1 := by simp
-  have h := toLSQ_ne_zero_of_cc_one hcc
-  have hnum : (1 : LSQ) - lv2 ≠ 0 := by
-    simpa only [map_sub, map_one, map_mul, map_pow, toLSQ_X, qPow1_pow4, lv2, lc2, lc6] using h
-  exact div_ne_zero hnum one_add_lv2_ne
-
-lemma one_add_lk1_ne : (1 : LSQ) + lk1 ≠ 0 := by
-  have hcc : (1 + (X : ℤ⟦X⟧) * rogersCF ℤ * ((rogersCF ℤ).expand 2 (by decide)) ^ 2).constantCoeff = 1 := by
-    simp
-  have h := toLSQ_ne_zero_of_cc_one hcc
-  simpa only [map_add, map_one, map_mul, map_pow, toLSQ_X, lk1, lc1, lc2] using h
-
-lemma one_sub_lk1_ne : (1 : LSQ) - lk1 ≠ 0 := by
-  have hcc : (1 - (X : ℤ⟦X⟧) * rogersCF ℤ * ((rogersCF ℤ).expand 2 (by decide)) ^ 2).constantCoeff = 1 := by
-    simp
-  have h := toLSQ_ne_zero_of_cc_one hcc
-  simpa only [map_sub, map_one, map_mul, map_pow, toLSQ_X, lk1, lc1, lc2] using h
+lemma one_add_lv1_ne : (1 : LSQ) + lv1 ≠ 0 := one_add_qpow_ne (k := 2) (by decide) _ _ 3
+lemma one_add_lv2_ne : (1 : LSQ) + lv2 ≠ 0 := one_add_qpow_ne (k := 4) (by decide) _ _ 3
+lemma lxi1_ne : lxi1 ≠ 0 := div_ne_zero (one_sub_qpow_ne (k := 2) (by decide) _ _ 3) one_add_lv1_ne
+lemma lxi2_ne : lxi2 ≠ 0 := div_ne_zero (one_sub_qpow_ne (k := 4) (by decide) _ _ 3) one_add_lv2_ne
+lemma one_add_lk1_ne : (1 : LSQ) + lk1 ≠ 0 := one_add_qpow_ne (k := 1) (by decide) _ _ 2
+lemma one_sub_lk1_ne : (1 : LSQ) - lk1 ≠ 0 := one_sub_qpow_ne (k := 1) (by decide) _ _ 2
 
 lemma lsq_expand2_v1 : lsExpand 2 (by decide) lv1 = lv2 := by
   have h6 : ((rogersCF ℤ).expand 3 (by decide)).expand 2 (by decide) = (rogersCF ℤ).expand 6 (by decide) :=
@@ -462,38 +417,20 @@ lemma E30_mul_invE30 :
 
 lemma two_q2_one_add_v1 :
     2 * qPow 2 * (1 + lv1) = toLSQ (evalPoly8 p8_E15_s) * (1 - lxi1) := by
-  have h1 : 1 - lxi1 = 2 * lv1 / (1 + lv1) := by
-    rw [lxi1]; have hv := one_add_lv1_ne; field_simp; ring
-  have h2 : toLSQ (evalPoly8 p8_E15_s) * (lv1 / (1 + lv1) ^ 2) = qPow 2 := by
-    rw [lv1_div_sq, E15_mul_invE15]
-  rw [h1]
-  have hv := one_add_lv1_ne
-  calc 2 * qPow 2 * (1 + lv1) = 2 * (toLSQ (evalPoly8 p8_E15_s) * (lv1 / (1 + lv1) ^ 2)) * (1 + lv1) := by rw [h2]
-    _ = toLSQ (evalPoly8 p8_E15_s) * (2 * lv1 / (1 + lv1)) := by field_simp
+  have h2 : toLSQ (evalPoly8 p8_E15_s) * (lv1 / (1 + lv1) ^ 2) = qPow 2 := by rw [lv1_div_sq, E15_mul_invE15]
+  have hv := one_add_lv1_ne; rw [lxi1, ← h2]; field_simp; ring
 
 lemma two_q4_one_add_v2 :
     2 * qPow 4 * (1 + lv2) = toLSQ (evalPoly8 p8_E30_s) * (1 - lxi2) := by
-  have h1 : 1 - lxi2 = 2 * lv2 / (1 + lv2) := by
-    rw [lxi2]; have hv := one_add_lv2_ne; field_simp; ring
-  have h2 : toLSQ (evalPoly8 p8_E30_s) * (lv2 / (1 + lv2) ^ 2) = qPow 4 := by
-    rw [lv2_div_sq, E30_mul_invE30]
-  rw [h1]
-  have hv := one_add_lv2_ne
-  calc 2 * qPow 4 * (1 + lv2) = 2 * (toLSQ (evalPoly8 p8_E30_s) * (lv2 / (1 + lv2) ^ 2)) * (1 + lv2) := by rw [h2]
-    _ = toLSQ (evalPoly8 p8_E30_s) * (2 * lv2 / (1 + lv2)) := by field_simp
+  have h2 : toLSQ (evalPoly8 p8_E30_s) * (lv2 / (1 + lv2) ^ 2) = qPow 4 := by rw [lv2_div_sq, E30_mul_invE30]
+  have hv := one_add_lv2_ne; rw [lxi2, ← h2]; field_simp; ring
 
 lemma two_q4_one_add_v2_div_v2 :
     2 * qPow 4 * ((1 + lv2) / lv2) = toLSQ (evalPoly8 p8_E30_s) * (1 + lxi2) := by
-  have h1 : 1 + lxi2 = 2 / (1 + lv2) := by
-    rw [lxi2]; have hv := one_add_lv2_ne; field_simp; ring
-  have h2 : toLSQ (evalPoly8 p8_E30_s) * (lv2 / (1 + lv2) ^ 2) = qPow 4 := by
-    rw [lv2_div_sq, E30_mul_invE30]
+  have h2 : toLSQ (evalPoly8 p8_E30_s) * (lv2 / (1 + lv2) ^ 2) = qPow 4 := by rw [lv2_div_sq, E30_mul_invE30]
   have hv := one_add_lv2_ne
   have hv0 : lv2 ≠ 0 := mul_ne_zero (mul_ne_zero (qPow_ne_zero 4) lc2_ne) (pow_ne_zero 3 lc6_ne)
-  rw [h1]
-  calc 2 * qPow 4 * ((1 + lv2) / lv2)
-      = 2 * (toLSQ (evalPoly8 p8_E30_s) * (lv2 / (1 + lv2) ^ 2)) * ((1 + lv2) / lv2) := by rw [h2]
-    _ = toLSQ (evalPoly8 p8_E30_s) * (2 / (1 + lv2)) := by field_simp
+  rw [lxi2, ← h2]; field_simp; ring
 
 /-- `q * (1/s₁ - s₁) = evalPoly8 p8_S15_s` and its `q²`-expansion `q² * (1/s₂ - s₂) = evalPoly8 p8_S30_s`. -/
 lemma q_S15_eq : qPow 1 * (ls1⁻¹ - ls1) = toLSQ (evalPoly8 p8_S15_s) := by
@@ -660,41 +597,27 @@ lemma lR0_2_mul_lxi2 : (lu0_2 * lv0_2 + qPow 2 * lu1_2 * lv2t_2) * lxi2 = lJ 2 ^
 
 noncomputable def lP (p : Poly8) : LSQ := toLSQ (evalPoly8 p)
 
+private lemma toLSQ_E30_ne_zero (a1 a2 a3 a5 a6 a10 a15 a30 : ℤ) :
+    toLSQ (E30 a1 a2 a3 a5 a6 a10 a15 a30) ≠ 0 := by
+  rw [toLSQ_E30_eq]
+  repeat apply mul_ne_zero
+  all_goals exact zpow_ne_zero _ (toLSQ_eulerProdPow_ne_zero _ (by decide))
+
 lemma lM2_ne : lP p8_M2 ≠ 0 := by
-  simp only [lP, p8_M2, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero, toLSQ_E30_eq,
-    qPow_nat0, Int.cast_one, one_mul, zpow_zero, mul_one]
-  change lJ 5 ^ (3:ℤ) * lJ 10 ^ (3:ℤ) * lJ 15 ^ (-1:ℤ) * lJ 30 ^ (-1:ℤ) ≠ 0
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (zpow_ne_zero _ (lJ_ne 5 (by decide)))
-    (zpow_ne_zero _ (lJ_ne 10 (by decide)))) (zpow_ne_zero _ (lJ_ne 15 (by decide))))
-    (zpow_ne_zero _ (lJ_ne 30 (by decide)))
+  simpa only [lP, p8_M2, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero, qPow_nat0,
+    Int.cast_one, one_mul] using toLSQ_E30_ne_zero 0 0 0 3 0 3 (-1) (-1)
 
 lemma lMT1_ne : lP p8_MT1 ≠ 0 := by
-  simp only [lP, p8_MT1, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero, toLSQ_E30_eq,
-    Int.cast_one, one_mul, zpow_zero, mul_one]
-  change qPow 1 * (lJ 2 ^ (-1:ℤ) * lJ 5 ^ (-1:ℤ) * lJ 6 ^ (1:ℤ) * lJ 10 ^ (4:ℤ) * lJ 15 ^ (3:ℤ) * lJ 30 ^ (-2:ℤ)) ≠ 0
-  exact mul_ne_zero (qPow_ne_zero 1) (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-    (mul_ne_zero (zpow_ne_zero _ (lJ_ne 2 (by decide))) (zpow_ne_zero _ (lJ_ne 5 (by decide))))
-    (zpow_ne_zero _ (lJ_ne 6 (by decide)))) (zpow_ne_zero _ (lJ_ne 10 (by decide))))
-    (zpow_ne_zero _ (lJ_ne 15 (by decide)))) (zpow_ne_zero _ (lJ_ne 30 (by decide))))
+  simpa only [lP, p8_MT1, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero,
+    Int.cast_one, Nat.cast_one, one_mul] using mul_ne_zero (qPow_ne_zero 1) (toLSQ_E30_ne_zero 0 (-1) 0 (-1) 1 4 3 (-2))
 
 lemma lM4_15_ne : lP p8_M4_15 ≠ 0 := by
-  simp only [lP, p8_M4_15, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero, toLSQ_E30_eq,
-    qPow_nat0, Int.cast_one, one_mul, zpow_zero, mul_one]
-  change lJ 1 ^ (1:ℤ) * lJ 3 ^ (3:ℤ) * lJ 5 ^ (7:ℤ) * lJ 15 ^ (-3:ℤ) ≠ 0
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (zpow_ne_zero _ (lJ_ne 1 (by decide)))
-    (zpow_ne_zero _ (lJ_ne 3 (by decide)))) (zpow_ne_zero _ (lJ_ne 5 (by decide))))
-    (zpow_ne_zero _ (lJ_ne 15 (by decide)))
+  simpa only [lP, p8_M4_15, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero, qPow_nat0,
+    Int.cast_one, one_mul] using toLSQ_E30_ne_zero 1 0 3 7 0 0 (-3) 0
 
 lemma lM4_ne : lP p8_M4 ≠ 0 := by
-  simp only [lP, p8_M4, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero, toLSQ_E30_eq,
-    Int.cast_one, one_mul]
-  change qPow 3 * (lJ 1 ^ (-2:ℤ) * lJ 2 ^ (1:ℤ) * lJ 3 ^ (2:ℤ) * lJ 5 ^ (4:ℤ) * lJ 6 ^ (1:ℤ) * lJ 10 ^ (2:ℤ) * lJ 15 ^ (-1:ℤ) * lJ 30 ^ (1:ℤ)) ≠ 0
-  exact mul_ne_zero (qPow_ne_zero 3) (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-    (mul_ne_zero (mul_ne_zero (mul_ne_zero (zpow_ne_zero _ (lJ_ne 1 (by decide)))
-      (zpow_ne_zero _ (lJ_ne 2 (by decide)))) (zpow_ne_zero _ (lJ_ne 3 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 5 (by decide)))) (zpow_ne_zero _ (lJ_ne 6 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 10 (by decide)))) (zpow_ne_zero _ (lJ_ne 15 (by decide))))
-      (zpow_ne_zero _ (lJ_ne 30 (by decide))))
+  simpa only [lP, p8_M4, mkT, toLSQ_evalPoly8_cons, toLSQ_evalPoly8_nil, add_zero,
+    Int.cast_one, Nat.cast_ofNat, one_mul] using mul_ne_zero (qPow_ne_zero 3) (toLSQ_E30_ne_zero (-2) 1 2 4 1 2 (-1) 1)
 
 /-- Step 1: `3 * M2 * ξ₁ * ξ₂ = N_xi`. -/
 lemma step1_Nxi : 3 * lP p8_M2 * (lxi1 * lxi2) = lP p8_Nxi := by
@@ -754,78 +677,39 @@ lemma step2_T1 :
   change 4 * qPow 1 * lP p8_ND1 * lP p8_Nxi =
     -6 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) *
       (3 * lP p8_M2 * lP p8_Qs1 * lP p8_xi2_sq - lP p8_Qs2 * lP p8_Nxi) at hstD
-  have hq2 : qPow 2 = qPow 1 ^ 2 := by rw [sq, qPow_mul_qPow]; norm_num
+  have hq2 : qPow 2 = qPow 1 ^ 2 := qPow1_sq.symm
+  have hp1 : (2 * qPow 1 * lxi1 * la1) * (2 * lxi2 * lqb) =
+      (lJ 1 ^ 2 / (lJ 3 * lJ 15) * (lP p8_Qs1 - lxi1)) *
+      (lJ 2 ^ 2 / (lJ 6 * lJ 30) * (lP p8_Qs2 + lxi2)) := by rw [h2u, h2qb]
+  have hp2 : (2 * lxi1 * lb1) * (2 * qPow 1 ^ 2 * lxi2 * lal) =
+      (lJ 1 ^ 2 / (lJ 3 * lJ 15) * (lP p8_Qs1 + lxi1)) *
+      (lJ 2 ^ 2 / (lJ 6 * lJ 30) * (lP p8_Qs2 - lxi2)) := by rw [← hq2, h2b, h2al]
+  have hne : 4 * qPow 1 * lP p8_Nxi * lxi1 ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero (lsq_nat_ne 4 (by decide)) (qPow_ne_zero 1)) lNxi_ne) lxi1_ne
+  have hxi12 := step1_Nxi
   have hsum : 6 * lP p8_MT1 * lxi2 * (lT1_X + lT1_chi) = 2 * qPow 1 * lP p8_NP1 * lxi2 := by
-    have hxi12 := step1_Nxi
-    have hne : 4 * qPow 1 * lP p8_Nxi * lxi1 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero (lsq_nat_ne 4 (by decide)) (qPow_ne_zero 1)) lNxi_ne) lxi1_ne
-    apply mul_left_cancel₀ hne
-    have h1 : 4 * qPow 1 * lxi1 * lxi2 * (la1 * lqb + qPow 1 * lb1 * lal) =
-        (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30)) *
-          (2 * lP p8_Qs1 * lP p8_Qs2 - 2 * lxi1 * lxi2) := by
-      have hp1 : (2 * qPow 1 * lxi1 * la1) * (2 * lxi2 * lqb) =
-          (lJ 1 ^ 2 / (lJ 3 * lJ 15) * (lP p8_Qs1 - lxi1)) *
-          (lJ 2 ^ 2 / (lJ 6 * lJ 30) * (lP p8_Qs2 + lxi2)) := by rw [h2u, h2qb]
-      have hp2 : (2 * lxi1 * lb1) * (2 * qPow 2 * lxi2 * lal) =
-          (lJ 1 ^ 2 / (lJ 3 * lJ 15) * (lP p8_Qs1 + lxi1)) *
-          (lJ 2 ^ 2 / (lJ 6 * lJ 30) * (lP p8_Qs2 - lxi2)) := by rw [h2b, h2al]
-      rw [hq2] at hp2
-      linear_combination hp1 + hp2
-    rw [lT1_X, lT1_chi]
+    apply mul_left_cancel₀ hne; rw [lT1_X, lT1_chi]
     have hPab' : 6 * (lP p8_MT1 * (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30))) *
         (2 * lP p8_Qs1 * lP p8_Qs2 - 2 * lxi1 * lxi2) * (3 * lP p8_M2 * (lxi1 * lxi2)) =
         12 * qPow 1 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) *
           (3 * lP p8_M2 * lP p8_Qs1 * lP p8_Qs2 - lP p8_Nxi) * lxi1 * lxi2 := by
-      rw [hPab]
-      linear_combination -12 * qPow 1 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) * lxi1 * lxi2 * hxi12
-    have hLHS : 4 * qPow 1 * lP p8_Nxi * lxi1 *
-          (6 * lP p8_MT1 * lxi2 * (qPow 1 - la1 * lqb + (qPow 1 - qPow 1 * lb1 * lal))) =
-        2 * lxi1 * lxi2 * (24 * qPow 1 ^ 2 * lP p8_MT1 * lP p8_Nxi -
-          6 * qPow 1 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) *
-            (3 * lP p8_M2 * lP p8_Qs1 * lP p8_Qs2 - lP p8_Nxi)) := by
-      linear_combination -6 * lP p8_MT1 * lP p8_Nxi * h1 +
-        6 * (lP p8_MT1 * (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30))) *
-          (2 * lP p8_Qs1 * lP p8_Qs2 - 2 * lxi1 * lxi2) * hxi12 - hPab'
-    rw [hLHS]
-    linear_combination -2 * qPow 1 * lxi1 * lxi2 * hstP
+      rw [hPab]; linear_combination -12 * qPow 1 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) * lxi1 * lxi2 * hxi12
+    linear_combination -6 * lP p8_MT1 * lP p8_Nxi * (hp1 + hp2) +
+      6 * (lP p8_MT1 * (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30))) *
+        (2 * lP p8_Qs1 * lP p8_Qs2 - 2 * lxi1 * lxi2) * hxi12 - hPab' - 2 * qPow 1 * lxi1 * lxi2 * hstP
   have hdiff : 6 * lP p8_MT1 * lxi2 * (lT1_X - lT1_chi) = 2 * qPow 1 * lP p8_ND1 := by
-    have hxi12 := step1_Nxi
-    have hne : 4 * qPow 1 * lP p8_Nxi * lxi1 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero (lsq_nat_ne 4 (by decide)) (qPow_ne_zero 1)) lNxi_ne) lxi1_ne
-    apply mul_left_cancel₀ hne
-    have h1 : 4 * qPow 1 * lxi1 * lxi2 * (la1 * lqb - qPow 1 * lb1 * lal) =
-        (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30)) *
-          (2 * lP p8_Qs1 * lxi2 - 2 * lP p8_Qs2 * lxi1) := by
-      have hp1 : (2 * qPow 1 * lxi1 * la1) * (2 * lxi2 * lqb) =
-          (lJ 1 ^ 2 / (lJ 3 * lJ 15) * (lP p8_Qs1 - lxi1)) *
-          (lJ 2 ^ 2 / (lJ 6 * lJ 30) * (lP p8_Qs2 + lxi2)) := by rw [h2u, h2qb]
-      have hp2 : (2 * lxi1 * lb1) * (2 * qPow 2 * lxi2 * lal) =
-          (lJ 1 ^ 2 / (lJ 3 * lJ 15) * (lP p8_Qs1 + lxi1)) *
-          (lJ 2 ^ 2 / (lJ 6 * lJ 30) * (lP p8_Qs2 - lxi2)) := by rw [h2b, h2al]
-      rw [hq2] at hp2
-      linear_combination hp1 - hp2
-    rw [lT1_X, lT1_chi]
+    apply mul_left_cancel₀ hne; rw [lT1_X, lT1_chi]
     have hPab' : 6 * (lP p8_MT1 * (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30))) *
         (2 * lP p8_Qs1 * lxi2 - 2 * lP p8_Qs2 * lxi1) * (3 * lP p8_M2 * (lxi1 * lxi2)) =
         12 * qPow 1 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) *
           (3 * lP p8_M2 * lP p8_Qs1 * lP p8_xi2_sq - lP p8_Qs2 * lP p8_Nxi) * lxi1 := by
-      have hx2sq : lP p8_xi2_sq = lxi2 ^ 2 := lxi2_sq_eq.symm
-      rw [hPab, hx2sq]
+      rw [hPab, show lP p8_xi2_sq = lxi2 ^ 2 from lxi2_sq_eq.symm]
       linear_combination -12 * qPow 1 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) * lP p8_Qs2 * lxi1 * hxi12
-    have hLHS : 4 * qPow 1 * lP p8_Nxi * lxi1 *
-          (6 * lP p8_MT1 * lxi2 * (qPow 1 - la1 * lqb - (qPow 1 - qPow 1 * lb1 * lal))) =
-        2 * qPow 1 * lxi1 * (-6 * toLSQ (E30 2 1 (-1) (-1) 0 4 2 (-3)) *
-          (3 * lP p8_M2 * lP p8_Qs1 * lP p8_xi2_sq - lP p8_Qs2 * lP p8_Nxi)) := by
-      linear_combination -6 * lP p8_MT1 * lP p8_Nxi * h1 +
-        6 * (lP p8_MT1 * (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30))) *
-          (2 * lP p8_Qs1 * lxi2 - 2 * lP p8_Qs2 * lxi1) * hxi12 - hPab'
-    rw [hLHS]
-    linear_combination -2 * qPow 1 * lxi1 * hstD
-  constructor
-  · apply mul_left_cancel₀ (lsq_nat_ne 2 (by decide))
-    linear_combination hsum + hdiff
-  · apply mul_left_cancel₀ (lsq_nat_ne 2 (by decide))
-    linear_combination hsum - hdiff
+    linear_combination -6 * lP p8_MT1 * lP p8_Nxi * (hp1 - hp2) +
+      6 * (lP p8_MT1 * (lJ 1 ^ 2 / (lJ 3 * lJ 15)) * (lJ 2 ^ 2 / (lJ 6 * lJ 30))) *
+        (2 * lP p8_Qs1 * lxi2 - 2 * lP p8_Qs2 * lxi1) * hxi12 - hPab' - 2 * qPow 1 * lxi1 * hstD
+  exact ⟨mul_left_cancel₀ (lsq_nat_ne 2 (by decide)) (by linear_combination hsum + hdiff),
+         mul_left_cancel₀ (lsq_nat_ne 2 (by decide)) (by linear_combination hsum - hdiff)⟩
 
 /-- Algebraic `2 q² t₁ (1 + v₁) ξ₁ = 2tv1A * ξ₁ + 2tv1B` and its `σ`-conjugate! -/
 lemma two_q2_t1_v1_both :

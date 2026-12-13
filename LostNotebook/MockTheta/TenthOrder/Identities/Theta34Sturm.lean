@@ -128,6 +128,14 @@ def mkRaw (c a1 a2 a3 a5 a6 a10 a15 a30 : ℤ) (s : ℕ) : P8Expr :=
 
 /-! ### Section 2: Steps 1–5 Sturm Identities (`N_xi`, `T1`, `P_t`/`Q_t`, `F2`, `FE`) -/
 
+private lemma eq_of_unit_mul_sub_eq_zero {u a b : ℤ⟦X⟧} (hu : IsUnit u) (h : u * (a - b) = 0) : a = b :=
+  sub_eq_zero.mp (hu.mul_left_cancel (by simpa using h))
+
+private lemma eq_of_X_pow_mul_unit_mul_sub_eq_zero {k : ℕ} {u a b : ℤ⟦X⟧} (hu : IsUnit u)
+    (h : (X : ℤ⟦X⟧) ^ k * u * (a - b) = 0) : a = b := by
+  have h1 : (X : ℤ⟦X⟧) ^ k * (a - b) = 0 := hu.mul_left_cancel (by rw [mul_zero]; linear_combination h)
+  exact sub_eq_zero.mp (mul_left_cancel₀ (pow_ne_zero k (PowerSeries.X_ne_zero (R := ℤ))) (by simpa using h1))
+
 private def e1_Nxi : P8Expr :=
   .mul (.leaf lf_C_Nxi)
     (.sub (.scale 3 (.mul (.leaf lf_M2) (.mul (.leaf lf_xi1_s) (.leaf lf_xi2_s))))
@@ -138,23 +146,10 @@ theorem sturm_Nxi :
       25 * (X : ℤ⟦X⟧) ^ 3 * evalPoly8 p8_Nxi := by
   have h0 : e1_Nxi.eval = 0 :=
     P8Expr.eval_eq_zero 4 (by decide) (by decide) e1_Nxi (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 0 0 (-1) 0 (-1) 3 3) := isUnit_E30 _ _ _ _ _ _ _ _
-  have h1 : (X : ℤ⟦X⟧) ^ 2 * E30 0 0 0 (-1) 0 (-1) 3 3 *
-      (3 * evalPoly8 p8_M2 * (evalPoly8 p8_xi1_s * evalPoly8 p8_xi2_s) -
-        25 * X ^ 3 * evalPoly8 p8_Nxi) = 0 := by
-    have he : e1_Nxi.eval = (X : ℤ⟦X⟧) ^ 2 * E30 0 0 0 (-1) 0 (-1) 3 3 *
-        (3 * evalPoly8 p8_M2 * (evalPoly8 p8_xi1_s * evalPoly8 p8_xi2_s) -
-          25 * X ^ 3 * evalPoly8 p8_Nxi) := by
-      simp only [e1_Nxi, P8Expr.sub, P8Expr.eval, lf_C_Nxi, lf_M2, lf_xi1_s, lf_xi2_s, lf_X3, lf_Nxi,
-        p8_C_Nxi, p8_X3, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons,
-        List.sum_nil, add_zero, E30_zero, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul,
-        mul_one]; ring
-    rwa [← he]
-  have h2 : (X : ℤ⟦X⟧) ^ 2 * (3 * evalPoly8 p8_M2 * (evalPoly8 p8_xi1_s * evalPoly8 p8_xi2_s) -
-      25 * X ^ 3 * evalPoly8 p8_Nxi) = 0 := by
-    apply hu.mul_left_cancel; rw [mul_zero]; linear_combination h1
-  have h3 := mul_left_cancel₀ (pow_ne_zero 2 (PowerSeries.X_ne_zero (R := ℤ))) (h2.trans (mul_zero _).symm)
-  exact sub_eq_zero.mp h3
+  refine eq_of_X_pow_mul_unit_mul_sub_eq_zero (k := 2) (isUnit_E30 0 0 0 (-1) 0 (-1) 3 3) ?_
+  rw [← h0]; simp only [e1_Nxi, P8Expr.sub, P8Expr.eval, lf_C_Nxi, lf_M2, lf_xi1_s, lf_xi2_s, lf_X3, lf_Nxi,
+    p8_C_Nxi, p8_X3, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    add_zero, E30_zero, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul, mul_one]; ring
 
 private def e2a_T1P : P8Expr :=
   .sub (.sub (.scale 24 (.mul (.leaf lf_C_T1a) (.mul (.leaf lf_MT1) (.leaf lf_Nxi))))
@@ -169,22 +164,13 @@ theorem sturm_T1_P :
           (3 * evalPoly8 p8_M2 * evalPoly8 p8_Qs1 * evalPoly8 p8_Qs2 - evalPoly8 p8_Nxi) := by
   have h0 : e2a_T1P.eval = 0 :=
     P8Expr.eval_eq_zero 6 (by decide) (by decide) e2a_T1P (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 0 1 1 1 1 0 0) := isUnit_E30 _ _ _ _ _ _ _ _
-  apply hu.mul_left_cancel
   have hmul : E30 0 0 1 1 1 1 0 0 * E30 2 1 (-1) (-1) 0 4 2 (-3) = E30 2 1 0 0 1 5 2 (-3) := by
     rw [E30_mul]; norm_num
-  have he : e2a_T1P.eval = E30 0 0 1 1 1 1 0 0 *
-      (24 * X * evalPoly8 p8_MT1 * evalPoly8 p8_Nxi -
-        6 * E30 2 1 (-1) (-1) 0 4 2 (-3) *
-          (3 * evalPoly8 p8_M2 * evalPoly8 p8_Qs1 * evalPoly8 p8_Qs2 - evalPoly8 p8_Nxi) -
-        4 * X * evalPoly8 p8_NP1 * evalPoly8 p8_Nxi) := by
-    simp only [e2a_T1P, P8Expr.sub, P8Expr.eval, lf_C_T1a, lf_C_T1b, lf_MT1, lf_Nxi, lf_M2, lf_Qs1,
-      lf_Qs2, lf_NP1, p8_C_T1a, p8_C_T1b, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
-      List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one, Int.cast_neg,
-      Int.cast_ofNat, one_mul]
-    rw [← hmul]; ring
-  rw [he] at h0
-  linear_combination -h0
+  refine (eq_of_unit_mul_sub_eq_zero (isUnit_E30 0 0 1 1 1 1 0 0) ?_).symm
+  rw [← h0]; simp only [e2a_T1P, P8Expr.sub, P8Expr.eval, lf_C_T1a, lf_C_T1b, lf_MT1, lf_Nxi, lf_M2, lf_Qs1,
+    lf_Qs2, lf_NP1, p8_C_T1a, p8_C_T1b, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
+    List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one, Int.cast_neg,
+    Int.cast_ofNat, one_mul]; rw [← hmul]; ring
 
 private def e2b_T1D : P8Expr :=
   .sub (.scale (-6) (.mul (.leaf lf_C_T1b)
@@ -199,22 +185,13 @@ theorem sturm_T1_D :
           evalPoly8 p8_Qs2 * evalPoly8 p8_Nxi) := by
   have h0 : e2b_T1D.eval = 0 :=
     P8Expr.eval_eq_zero 6 (by decide) (by decide) e2b_T1D (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 0 1 1 1 1 0 0) := isUnit_E30 _ _ _ _ _ _ _ _
-  apply hu.mul_left_cancel
   have hmul : E30 0 0 1 1 1 1 0 0 * E30 2 1 (-1) (-1) 0 4 2 (-3) = E30 2 1 0 0 1 5 2 (-3) := by
     rw [E30_mul]; norm_num
-  have he : e2b_T1D.eval = E30 0 0 1 1 1 1 0 0 *
-      (-6 * E30 2 1 (-1) (-1) 0 4 2 (-3) *
-        (3 * evalPoly8 p8_M2 * evalPoly8 p8_Qs1 * evalPoly8 p8_xi2_sq -
-          evalPoly8 p8_Qs2 * evalPoly8 p8_Nxi) -
-        4 * X * evalPoly8 p8_ND1 * evalPoly8 p8_Nxi) := by
-    simp only [e2b_T1D, P8Expr.sub, P8Expr.eval, lf_C_T1a, lf_C_T1b, lf_M2, lf_Qs1, lf_xi2_sq,
-      lf_Qs2, lf_Nxi, lf_ND1, p8_C_T1a, p8_C_T1b, mkT, evalPoly8, evalTerm8, List.map_cons,
-      List.map_nil, List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one,
-      Int.cast_neg, Int.cast_ofNat, one_mul]
-    rw [← hmul]; ring
-  rw [he] at h0
-  linear_combination -h0
+  refine (eq_of_unit_mul_sub_eq_zero (isUnit_E30 0 0 1 1 1 1 0 0) ?_).symm
+  rw [← h0]; simp only [e2b_T1D, P8Expr.sub, P8Expr.eval, lf_C_T1a, lf_C_T1b, lf_M2, lf_Qs1, lf_xi2_sq,
+    lf_Qs2, lf_Nxi, lf_ND1, p8_C_T1a, p8_C_T1b, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
+    List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one, Int.cast_neg,
+    Int.cast_ofNat, one_mul]; rw [← hmul]; ring
 
 def e_1px1 : P8Expr := .add (.leaf lf_one) (.leaf lf_xi1_sq)
 
@@ -237,19 +214,11 @@ private def e3a_NPt : P8Expr :=
 theorem sturm_NPt :
     evalPoly8 p8_M4_15 * (e_2tv1A_s.eval * e_1px1.eval + 2 * e_2tv1B_s.eval) =
       4 * X ^ 2 * evalPoly8 p8_NPt := by
-  have h0 : e3a_NPt.eval = 0 :=
-    P8Expr.eval_eq_zero_of_collect_nil e3a_NPt (by decide +kernel)
-  have hu : IsUnit (E30 3 0 (-1) 3 0 0 (-1) 0 * E30 1 0 (-1) (-5) 0 0 5 0) :=
-    (isUnit_E30 _ _ _ _ _ _ _ _).mul (isUnit_E30 _ _ _ _ _ _ _ _)
-  apply hu.mul_left_cancel
-  have he : e3a_NPt.eval = (E30 3 0 (-1) 3 0 0 (-1) 0 * E30 1 0 (-1) (-5) 0 0 5 0) *
-      (evalPoly8 p8_M4_15 * (e_2tv1A_s.eval * e_1px1.eval + 2 * e_2tv1B_s.eval) -
-        4 * X ^ 2 * evalPoly8 p8_NPt) := by
-    simp only [e3a_NPt, P8Expr.sub, P8Expr.eval, mkRaw, mkT, lf_M4_15, lf_invE15, lf_NPt,
-      p8_invE15, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-      add_zero, pow_zero, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
-  rw [he] at h0
-  linear_combination h0
+  have h0 : e3a_NPt.eval = 0 := P8Expr.eval_eq_zero_of_collect_nil e3a_NPt (by decide +kernel)
+  refine eq_of_unit_mul_sub_eq_zero ((isUnit_E30 3 0 (-1) 3 0 0 (-1) 0).mul (isUnit_E30 1 0 (-1) (-5) 0 0 5 0)) ?_
+  rw [← h0]; simp only [e3a_NPt, P8Expr.sub, P8Expr.eval, mkRaw, mkT, lf_M4_15, lf_invE15, lf_NPt,
+    p8_invE15, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    add_zero, pow_zero, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
 
 private def e3b_NQt : P8Expr :=
   .mul (mkRaw 1 3 0 (-1) 3 0 0 (-1) 0 0)
@@ -263,17 +232,10 @@ theorem sturm_NQt :
       4 * X ^ 2 * evalPoly8 p8_NQt := by
   have h0 : e3b_NQt.eval = 0 :=
     P8Expr.eval_eq_zero 6 (by decide) (by decide) e3b_NQt (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 3 0 (-1) 3 0 0 (-1) 0 * E30 1 0 (-1) (-5) 0 0 5 0) :=
-    (isUnit_E30 _ _ _ _ _ _ _ _).mul (isUnit_E30 _ _ _ _ _ _ _ _)
-  apply hu.mul_left_cancel
-  have he : e3b_NQt.eval = (E30 3 0 (-1) 3 0 0 (-1) 0 * E30 1 0 (-1) (-5) 0 0 5 0) *
-      (evalPoly8 p8_M4_15 * (e_2tv1B_s.eval * e_1px1.eval + 2 * e_2tv1A_s.eval * evalPoly8 p8_xi1_sq) -
-        4 * X ^ 2 * evalPoly8 p8_NQt) := by
-    simp only [e3b_NQt, P8Expr.sub, P8Expr.eval, mkRaw, mkT, lf_M4_15, lf_xi1_sq, lf_invE15, lf_NQt,
-      p8_invE15, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-      add_zero, pow_zero, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
-  rw [he] at h0
-  linear_combination h0
+  refine eq_of_unit_mul_sub_eq_zero ((isUnit_E30 3 0 (-1) 3 0 0 (-1) 0).mul (isUnit_E30 1 0 (-1) (-5) 0 0 5 0)) ?_
+  rw [← h0]; simp only [e3b_NQt, P8Expr.sub, P8Expr.eval, mkRaw, mkT, lf_M4_15, lf_xi1_sq, lf_invE15, lf_NQt,
+    p8_invE15, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    add_zero, pow_zero, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
 
 private def e4a_F2a : P8Expr :=
   .sub
@@ -295,23 +257,11 @@ theorem sturm_F2_a :
       18 * evalPoly8 p8_M2 ^ 2 * evalPoly8 p8_NQt * evalPoly8 p8_W_s * evalPoly8 p8_xi2_s := by
   have h0 : e4a_F2a.eval = 0 :=
     P8Expr.eval_eq_zero 10 (by decide) (by decide) e4a_F2a (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 (-1) 0 0 3 (-1) 0 3) := isUnit_E30 _ _ _ _ _ _ _ _
-  have he : e4a_F2a.eval = X * E30 0 (-1) 0 0 3 (-1) 0 3 *
-      (10 * X ^ 3 * evalPoly8 p8_M4_15 * evalPoly8 p8_NP2 * evalPoly8 p8_Nxi +
-        X * evalPoly8 p8_M4_15 * evalPoly8 p8_M2 * evalPoly8 p8_W_s * evalPoly8 p8_xi1_s * evalPoly8 p8_ND2 -
-       (-60 * X ^ 3 * evalPoly8 p8_M2 * evalPoly8 p8_NPt * evalPoly8 p8_Nxi +
-        18 * evalPoly8 p8_M2 ^ 2 * evalPoly8 p8_NQt * evalPoly8 p8_W_s * evalPoly8 p8_xi2_s)) := by
-    simp only [e4a_F2a, P8Expr.sub, P8Expr.eval, lf_C_F2_4, lf_C_F2_2, lf_C_F2_1, lf_M4_15, lf_NP2,
-      lf_Nxi, lf_M2, lf_W_s, lf_xi1_s, lf_ND2, lf_NPt, lf_NQt, lf_xi2_s, p8_C_F2_4, p8_C_F2_2,
-      p8_C_F2_1, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons,
-      List.sum_nil, add_zero, pow_one, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
-  rw [he] at h0
-  have h1 : X * (10 * X ^ 3 * evalPoly8 p8_M4_15 * evalPoly8 p8_NP2 * evalPoly8 p8_Nxi +
-        X * evalPoly8 p8_M4_15 * evalPoly8 p8_M2 * evalPoly8 p8_W_s * evalPoly8 p8_xi1_s * evalPoly8 p8_ND2 -
-       (-60 * X ^ 3 * evalPoly8 p8_M2 * evalPoly8 p8_NPt * evalPoly8 p8_Nxi +
-        18 * evalPoly8 p8_M2 ^ 2 * evalPoly8 p8_NQt * evalPoly8 p8_W_s * evalPoly8 p8_xi2_s)) = 0 := by
-    apply hu.mul_left_cancel; rw [mul_zero]; linear_combination h0
-  exact sub_eq_zero.mp (mul_left_cancel₀ (PowerSeries.X_ne_zero (R := ℤ)) (h1.trans (mul_zero _).symm))
+  refine eq_of_X_pow_mul_unit_mul_sub_eq_zero (k := 1) (isUnit_E30 0 (-1) 0 0 3 (-1) 0 3) ?_
+  rw [← h0]; simp only [e4a_F2a, P8Expr.sub, P8Expr.eval, lf_C_F2_4, lf_C_F2_2, lf_C_F2_1, lf_M4_15, lf_NP2,
+    lf_Nxi, lf_M2, lf_W_s, lf_xi1_s, lf_ND2, lf_NPt, lf_NQt, lf_xi2_s, p8_C_F2_4, p8_C_F2_2, p8_C_F2_1,
+    mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    add_zero, pow_one, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
 
 private def e4b_F2b : P8Expr :=
   .sub
@@ -333,23 +283,11 @@ theorem sturm_F2_b :
       540 * X ^ 3 * evalPoly8 p8_M2 ^ 2 * evalPoly8 p8_NQt * evalPoly8 p8_xi2_sq := by
   have h0 : e4b_F2b.eval = 0 :=
     P8Expr.eval_eq_zero 10 (by decide) (by decide) e4b_F2b (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 (-1) 0 0 3 (-1) 0 3) := isUnit_E30 _ _ _ _ _ _ _ _
-  have he : e4b_F2b.eval = X * E30 0 (-1) 0 0 3 (-1) 0 3 *
-      (3 * evalPoly8 p8_M4_15 * evalPoly8 p8_W_s * evalPoly8 p8_xi2_s * evalPoly8 p8_NP2 * evalPoly8 p8_Nxi +
-        10 * X ^ 3 * evalPoly8 p8_M4_15 * evalPoly8 p8_ND2 * evalPoly8 p8_Nxi -
-       (18 * evalPoly8 p8_M2 * evalPoly8 p8_NPt * evalPoly8 p8_Nxi * evalPoly8 p8_W_s * evalPoly8 p8_xi2_s -
-        540 * X ^ 3 * evalPoly8 p8_M2 ^ 2 * evalPoly8 p8_NQt * evalPoly8 p8_xi2_sq)) := by
-    simp only [e4b_F2b, P8Expr.sub, P8Expr.eval, lf_C_F2_1, lf_C_F2_4, lf_M4_15, lf_W_s, lf_xi2_s,
-      lf_NP2, lf_Nxi, lf_ND2, lf_M2, lf_NPt, lf_NQt, lf_xi2_sq, p8_C_F2_1, p8_C_F2_4, mkT,
-      evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
-      pow_one, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
-  rw [he] at h0
-  have h1 : X * (3 * evalPoly8 p8_M4_15 * evalPoly8 p8_W_s * evalPoly8 p8_xi2_s * evalPoly8 p8_NP2 * evalPoly8 p8_Nxi +
-        10 * X ^ 3 * evalPoly8 p8_M4_15 * evalPoly8 p8_ND2 * evalPoly8 p8_Nxi -
-       (18 * evalPoly8 p8_M2 * evalPoly8 p8_NPt * evalPoly8 p8_Nxi * evalPoly8 p8_W_s * evalPoly8 p8_xi2_s -
-        540 * X ^ 3 * evalPoly8 p8_M2 ^ 2 * evalPoly8 p8_NQt * evalPoly8 p8_xi2_sq)) = 0 := by
-    apply hu.mul_left_cancel; rw [mul_zero]; linear_combination h0
-  exact sub_eq_zero.mp (mul_left_cancel₀ (PowerSeries.X_ne_zero (R := ℤ)) (h1.trans (mul_zero _).symm))
+  refine eq_of_X_pow_mul_unit_mul_sub_eq_zero (k := 1) (isUnit_E30 0 (-1) 0 0 3 (-1) 0 3) ?_
+  rw [← h0]; simp only [e4b_F2b, P8Expr.sub, P8Expr.eval, lf_C_F2_1, lf_C_F2_4, lf_M4_15, lf_W_s, lf_xi2_s,
+    lf_NP2, lf_Nxi, lf_ND2, lf_M2, lf_NPt, lf_NQt, lf_xi2_sq, p8_C_F2_1, p8_C_F2_4, mkT,
+    evalPoly8, evalTerm8, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    add_zero, pow_one, Int.cast_one, Int.cast_neg, Int.cast_ofNat, one_mul]; ring
 
 def e_216A : P8Expr :=
   .add (.scale 3 (.mul (.leaf lf_NP1) (.mul (.leaf lf_NP2) (.leaf lf_xi2_sq))))
@@ -374,21 +312,13 @@ theorem sturm_FE_a :
         (150 * evalPoly8 p8_E4 * evalPoly8 p8_M4 - evalPoly8 p8_NPA) * evalPoly8 p8_xi2_sq := by
   have h0 : e5a_FEa.eval = 0 :=
     P8Expr.eval_eq_zero 10 (by decide) (by decide) e5a_FEa (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 1 0 0 1 1 0 1) := isUnit_E30 _ _ _ _ _ _ _ _
-  apply hu.mul_left_cancel
   have hmul : E30 0 1 0 0 1 1 0 1 * E30 (-3) (-2) 3 8 3 3 (-2) (-2) =
       E30 (-3) (-1) 3 8 4 4 (-2) (-1) := by rw [E30_mul]; norm_num
-  have he : e5a_FEa.eval = E30 0 1 0 0 1 1 0 1 *
-      (-5 * E30 (-3) (-2) 3 8 3 3 (-2) (-2) * evalPoly8 p8_xi2_s * (e_216B.eval - e_216A.eval) -
-        72 * X ^ 2 * evalPoly8 p8_MT1 * evalPoly8 p8_M2 *
-          (150 * evalPoly8 p8_E4 * evalPoly8 p8_M4 - evalPoly8 p8_NPA) * evalPoly8 p8_xi2_sq) := by
-    simp only [e5a_FEa, e_150E4M4, P8Expr.sub, P8Expr.eval, lf_C_FEa, lf_C_FEb, lf_xi2_s, lf_MT1,
-      lf_M2, lf_E4, lf_M4, lf_NPA, lf_xi2_sq, p8_C_FEa, p8_C_FEb, mkT, evalPoly8, evalTerm8,
-      List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, pow_zero, Int.cast_one,
-      Int.cast_neg, Int.cast_ofNat, one_mul]
-    rw [← hmul]; ring
-  rw [he] at h0
-  linear_combination h0
+  refine eq_of_unit_mul_sub_eq_zero (isUnit_E30 0 1 0 0 1 1 0 1) ?_
+  rw [← h0]; simp only [e5a_FEa, e_150E4M4, P8Expr.sub, P8Expr.eval, lf_C_FEa, lf_C_FEb, lf_xi2_s, lf_MT1,
+    lf_M2, lf_E4, lf_M4, lf_NPA, lf_xi2_sq, p8_C_FEa, p8_C_FEb, mkT, evalPoly8, evalTerm8,
+    List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, pow_zero, Int.cast_one,
+    Int.cast_neg, Int.cast_ofNat, one_mul]; rw [← hmul]; ring
 
 private def e5b_FEb : P8Expr :=
   .sub (.scale (-5) (.mul (.mul (.leaf lf_C_FEa) (.leaf lf_xi2_s))
@@ -402,21 +332,13 @@ theorem sturm_FE_b :
       -24 * X ^ 2 * evalPoly8 p8_MT1 * evalPoly8 p8_M2 * evalPoly8 p8_NQA * evalPoly8 p8_xi2_sq := by
   have h0 : e5b_FEb.eval = 0 :=
     P8Expr.eval_eq_zero 10 (by decide) (by decide) e5b_FEb (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 1 0 0 1 1 0 1) := isUnit_E30 _ _ _ _ _ _ _ _
-  apply hu.mul_left_cancel
   have hmul : E30 0 1 0 0 1 1 0 1 * E30 (-3) (-2) 3 8 3 3 (-2) (-2) =
       E30 (-3) (-1) 3 8 4 4 (-2) (-1) := by rw [E30_mul]; norm_num
-  have he : e5b_FEb.eval = E30 0 1 0 0 1 1 0 1 *
-      (-5 * E30 (-3) (-2) 3 8 3 3 (-2) (-2) * evalPoly8 p8_xi2_s *
-          (e_216A.eval - e_216B.eval * evalPoly8 p8_xi2_sq) -
-        -24 * X ^ 2 * evalPoly8 p8_MT1 * evalPoly8 p8_M2 * evalPoly8 p8_NQA * evalPoly8 p8_xi2_sq) := by
-    simp only [e5b_FEb, P8Expr.sub, P8Expr.eval, lf_C_FEa, lf_C_FEb, lf_xi2_s, lf_MT1, lf_M2,
-      lf_NQA, lf_xi2_sq, p8_C_FEa, p8_C_FEb, mkT, evalPoly8, evalTerm8, List.map_cons,
-      List.map_nil, List.sum_cons, List.sum_nil, add_zero, pow_zero, Int.cast_one, Int.cast_neg,
-      Int.cast_ofNat, one_mul]
-    rw [← hmul]; ring
-  rw [he] at h0
-  linear_combination h0
+  refine eq_of_unit_mul_sub_eq_zero (isUnit_E30 0 1 0 0 1 1 0 1) ?_
+  rw [← h0]; simp only [e5b_FEb, P8Expr.sub, P8Expr.eval, lf_C_FEa, lf_C_FEb, lf_xi2_s, lf_MT1, lf_M2,
+    lf_NQA, lf_xi2_sq, p8_C_FEa, p8_C_FEb, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
+    List.sum_cons, List.sum_nil, add_zero, pow_zero, Int.cast_one, Int.cast_neg, Int.cast_ofNat,
+    one_mul]; rw [← hmul]; ring
 
 /-! ### Section 3: Step 6 (`FA_QA` & `FA_PA`) via `ℤ/2`-Graded `χ₅`-Split `G4` -/
 
@@ -486,39 +408,32 @@ def g_t3b : G4 :=
 def g_4ct : G4 :=
   G4.scale (-1) (G4.add (G4.add (G4.mul g_t1a g_t1b) (G4.mul g_t2a g_t2b)) (G4.mul g_t3a g_t3b))
 
-lemma X_sq_mul_g0d : (X : ℤ⟦X⟧) ^ 2 * evalPoly8 p8_g0d = g_4ct.a0.eval := by
-  have heq : p8Collect (p8Add (p8DropShift2 g_4ct.a0.toPoly8) (p8Scale (-1) p8_g0d)) = [] := by
-    decide +kernel
-  have h0 : evalPoly8 (p8DropShift2 g_4ct.a0.toPoly8) - evalPoly8 p8_g0d = 0 := by
-    have h := congrArg evalPoly8 heq
-    rw [evalPoly8_p8Collect, evalPoly8_p8Add, evalPoly8_p8Scale] at h
-    simpa [evalPoly8, sub_eq_add_neg] using h
-  rw [← sub_eq_zero.mp h0, X_sq_mul_evalPoly8_dropShift2 _ (by decide +kernel),
-    P8Expr.evalPoly8_toPoly8]
+private lemma X_sq_mul_evalPoly8_of_drop2 {e : P8Expr} {p : Poly8}
+    (hdrop : e.toPoly8.all (fun t ↦ decide (2 ≤ t.shift)) = true)
+    (heq : p8Collect (p8Add (p8DropShift2 e.toPoly8) (p8Scale (-1) p)) = []) :
+    (X : ℤ⟦X⟧) ^ 2 * evalPoly8 p = e.eval := by
+  have h := congrArg evalPoly8 heq
+  rw [evalPoly8_p8Collect, evalPoly8_p8Add, evalPoly8_p8Scale] at h
+  have h0 : evalPoly8 (p8DropShift2 e.toPoly8) = evalPoly8 p :=
+    sub_eq_zero.mp (by simpa [evalPoly8, sub_eq_add_neg] using h)
+  rw [← h0, X_sq_mul_evalPoly8_dropShift2 _ hdrop, P8Expr.evalPoly8_toPoly8]
 
-lemma g1c_eq : evalPoly8 p8_g1c = g_4ct.a1.eval := by
-  have heq : p8Collect (p8Add g_4ct.a1.toPoly8 (p8Scale (-1) p8_g1c)) = [] := by decide +kernel
+private lemma evalPoly8_eq_of_collect {e : P8Expr} {p : Poly8}
+    (heq : p8Collect (p8Add e.toPoly8 (p8Scale (-1) p)) = []) :
+    evalPoly8 p = e.eval := by
   have h := congrArg evalPoly8 heq
   rw [evalPoly8_p8Collect, evalPoly8_p8Add, evalPoly8_p8Scale, P8Expr.evalPoly8_toPoly8] at h
-  have h0 : g_4ct.a1.eval - evalPoly8 p8_g1c = 0 := by simpa [evalPoly8, sub_eq_add_neg] using h
-  exact (sub_eq_zero.mp h0).symm
+  exact (sub_eq_zero.mp (by simpa [evalPoly8, sub_eq_add_neg] using h)).symm
 
-lemma X_sq_mul_g2d : (X : ℤ⟦X⟧) ^ 2 * evalPoly8 p8_g2d = g_4ct.b0.eval := by
-  have heq : p8Collect (p8Add (p8DropShift2 g_4ct.b0.toPoly8) (p8Scale (-1) p8_g2d)) = [] := by
-    decide +kernel
-  have h0 : evalPoly8 (p8DropShift2 g_4ct.b0.toPoly8) - evalPoly8 p8_g2d = 0 := by
-    have h := congrArg evalPoly8 heq
-    rw [evalPoly8_p8Collect, evalPoly8_p8Add, evalPoly8_p8Scale] at h
-    simpa [evalPoly8, sub_eq_add_neg] using h
-  rw [← sub_eq_zero.mp h0, X_sq_mul_evalPoly8_dropShift2 _ (by decide +kernel),
-    P8Expr.evalPoly8_toPoly8]
+lemma X_sq_mul_g0d : (X : ℤ⟦X⟧) ^ 2 * evalPoly8 p8_g0d = g_4ct.a0.eval :=
+  X_sq_mul_evalPoly8_of_drop2 (by decide +kernel) (by decide +kernel)
 
-lemma g3c_eq : evalPoly8 p8_g3c = g_4ct.b1.eval := by
-  have heq : p8Collect (p8Add g_4ct.b1.toPoly8 (p8Scale (-1) p8_g3c)) = [] := by decide +kernel
-  have h := congrArg evalPoly8 heq
-  rw [evalPoly8_p8Collect, evalPoly8_p8Add, evalPoly8_p8Scale, P8Expr.evalPoly8_toPoly8] at h
-  have h0 : g_4ct.b1.eval - evalPoly8 p8_g3c = 0 := by simpa [evalPoly8, sub_eq_add_neg] using h
-  exact (sub_eq_zero.mp h0).symm
+lemma g1c_eq : evalPoly8 p8_g1c = g_4ct.a1.eval := evalPoly8_eq_of_collect (by decide +kernel)
+
+lemma X_sq_mul_g2d : (X : ℤ⟦X⟧) ^ 2 * evalPoly8 p8_g2d = g_4ct.b0.eval :=
+  X_sq_mul_evalPoly8_of_drop2 (by decide +kernel) (by decide +kernel)
+
+lemma g3c_eq : evalPoly8 p8_g3c = g_4ct.b1.eval := evalPoly8_eq_of_collect (by decide +kernel)
 
 def e_2tv2A_s : P8Expr :=
   .add (.sub (.leaf lf_E30_s) (.scale 3 (.mul (.leaf lf_X2) (.leaf lf_S30_s))))
@@ -555,19 +470,13 @@ theorem sturm_FA_QA :
       4 * X ^ 3 * evalPoly8 p8_NQA * evalPoly8 p8_xi2_sq := by
   have h0 : e6a_FAQA.eval = 0 :=
     P8Expr.eval_eq_zero 10 (by decide) (by decide) e6a_FAQA (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 3 1 4 0 7 (-1) (-2)) := isUnit_E30 _ _ _ _ _ _ _ _
   have h1 : 225 * e_L0_ev.eval + 45 * e_L1_od.eval * evalPoly8 p8_xi2_s =
       4 * X * evalPoly8 p8_NQA * evalPoly8 p8_xi2_sq := by
-    apply hu.mul_left_cancel
-    have he : e6a_FAQA.eval = E30 0 3 1 4 0 7 (-1) (-2) *
-        (225 * e_L0_ev.eval + 45 * e_L1_od.eval * evalPoly8 p8_xi2_s -
-          4 * X * evalPoly8 p8_NQA * evalPoly8 p8_xi2_sq) := by
-      simp only [e6a_FAQA, P8Expr.sub, P8Expr.eval, lf_C_FA0, lf_C_FA1, lf_xi2_s, lf_NQA,
-        lf_xi2_sq, p8_C_FA0, p8_C_FA1, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one, Int.cast_neg,
-        Int.cast_ofNat, one_mul]; ring
-    rw [he] at h0
-    linear_combination h0
+    refine eq_of_unit_mul_sub_eq_zero (isUnit_E30 0 3 1 4 0 7 (-1) (-2)) ?_
+    rw [← h0]; simp only [e6a_FAQA, P8Expr.sub, P8Expr.eval, lf_C_FA0, lf_C_FA1, lf_xi2_s, lf_NQA,
+      lf_xi2_sq, p8_C_FA0, p8_C_FA1, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
+      List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one, Int.cast_neg,
+      Int.cast_ofNat, one_mul]; ring
   linear_combination X ^ 2 * h1
 
 private def e6b_FAPA : P8Expr :=
@@ -582,19 +491,13 @@ theorem sturm_FA_PA :
     4 * X ^ 3 * evalPoly8 p8_NPA * evalPoly8 p8_xi2_sq ^ 2 := by
   have h0 : e6b_FAPA.eval = 0 :=
     P8Expr.eval_eq_zero 10 (by decide) (by decide) e6b_FAPA (by decide +kernel) (by decide +kernel)
-  have hu : IsUnit (E30 0 3 1 4 0 7 (-1) (-2)) := isUnit_E30 _ _ _ _ _ _ _ _
   have h1 : 15 * e_L0_od.eval * evalPoly8 p8_xi2_s + 75 * e_L1_ev.eval * evalPoly8 p8_xi2_sq =
       4 * X * evalPoly8 p8_NPA * evalPoly8 p8_xi2_sq ^ 2 := by
-    apply hu.mul_left_cancel
-    have he : e6b_FAPA.eval = E30 0 3 1 4 0 7 (-1) (-2) *
-        (15 * e_L0_od.eval * evalPoly8 p8_xi2_s + 75 * e_L1_ev.eval * evalPoly8 p8_xi2_sq -
-          4 * X * evalPoly8 p8_NPA * evalPoly8 p8_xi2_sq ^ 2) := by
-      simp only [e6b_FAPA, P8Expr.sub, P8Expr.eval, lf_C_FA0, lf_C_FA1, lf_xi2_s, lf_xi2_sq,
-        lf_NPA, p8_C_FA0, p8_C_FA1, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one, Int.cast_neg,
-        Int.cast_ofNat, one_mul]; ring
-    rw [he] at h0
-    linear_combination h0
+    refine eq_of_unit_mul_sub_eq_zero (isUnit_E30 0 3 1 4 0 7 (-1) (-2)) ?_
+    rw [← h0]; simp only [e6b_FAPA, P8Expr.sub, P8Expr.eval, lf_C_FA0, lf_C_FA1, lf_xi2_s, lf_xi2_sq,
+      lf_NPA, p8_C_FA0, p8_C_FA1, mkT, evalPoly8, evalTerm8, List.map_cons, List.map_nil,
+      List.sum_cons, List.sum_nil, add_zero, pow_zero, pow_one, Int.cast_one, Int.cast_neg,
+      Int.cast_ofNat, one_mul]; ring
   linear_combination X ^ 2 * h1
 
 end LostNotebook.MockTheta.TenthOrder

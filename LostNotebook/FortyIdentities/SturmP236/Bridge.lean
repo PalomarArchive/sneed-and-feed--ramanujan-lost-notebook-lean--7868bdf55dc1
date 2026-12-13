@@ -39,14 +39,10 @@ theorem coe_etaSqCharUnit (γ : SL(2, ℤ)) : (etaSqCharUnit γ : ℂ) = etaSqCh
 
 theorem etaSqCharUnit_pow_twelve (γ : SL(2, ℤ)) : etaSqCharUnit γ ^ 12 = 1 := by
   apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Units.val_one, coe_etaSqCharUnit, etaSqChar, mul_pow]
-  have h1 : (zeta3 ^ (phi3SL γ).val) ^ 12 = 1 := by
-    rw [← pow_mul, show (phi3SL γ).val * 12 = 3 * (4 * (phi3SL γ).val) by ring, pow_mul,
-      zeta3_pow_three, one_pow]
-  have h2 : ((-Complex.I) ^ (phi4SL γ).val) ^ 12 = 1 := by
-    rw [← pow_mul, show (phi4SL γ).val * 12 = 4 * (3 * (phi4SL γ).val) by ring, pow_mul,
-      negI_pow_four, one_pow]
-  rw [h1, h2, mul_one]
+  rw [Units.val_pow_eq_pow_val, Units.val_one, coe_etaSqCharUnit, etaSqChar, mul_pow,
+    ← pow_mul, ← pow_mul, show (phi3SL γ).val * 12 = 3 * (4 * (phi3SL γ).val) by ring,
+    show (phi4SL γ).val * 12 = 4 * (3 * (phi4SL γ).val) by ring,
+    pow_mul, zeta3_pow_three, one_pow, one_mul, pow_mul, negI_pow_four, one_pow]
 
 /-- The 12th-root-of-unity `Γ₀(N)` multiplier character of `etaQuotient N (2 * m)`:
 `chiEven N m γ = ∏_{δ ∣ N} etaSqCharUnit (gamma0Conj γ hδ) ^ (m δ)`. -/
@@ -54,19 +50,15 @@ noncomputable def chiEven (N : ℕ) (m : ℕ → ℤ) : CongruenceSubgroup.Gamma
   toFun γ :=
     ∏ δ ∈ N.divisors.attach,
       etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1)
-  map_one' := by
-    refine Finset.prod_eq_one fun δ _ ↦ ?_
-    have h1 : gamma0Conj (1 : CongruenceSubgroup.Gamma0 N) (Nat.dvd_of_mem_divisors δ.2) = 1 :=
-      (gamma0ConjHom (Nat.dvd_of_mem_divisors δ.2)).map_one
-    rw [h1, map_one, _root_.one_zpow]
+  map_one' := Finset.prod_eq_one fun δ _ ↦ by
+    rw [show gamma0Conj (1 : CongruenceSubgroup.Gamma0 N) (Nat.dvd_of_mem_divisors δ.2) = 1 from
+      (gamma0ConjHom (Nat.dvd_of_mem_divisors δ.2)).map_one, map_one, _root_.one_zpow]
   map_mul' γ₁ γ₂ := by
     rw [← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun δ _ ↦ ?_
-    have hm : gamma0Conj (γ₁ * γ₂) (Nat.dvd_of_mem_divisors δ.2) =
-        gamma0Conj γ₁ (Nat.dvd_of_mem_divisors δ.2) *
-          gamma0Conj γ₂ (Nat.dvd_of_mem_divisors δ.2) :=
-      (gamma0ConjHom (Nat.dvd_of_mem_divisors δ.2)).map_mul γ₁ γ₂
-    rw [hm, map_mul, mul_zpow]
+    rw [show gamma0Conj (γ₁ * γ₂) (Nat.dvd_of_mem_divisors δ.2) =
+      gamma0Conj γ₁ (Nat.dvd_of_mem_divisors δ.2) * gamma0Conj γ₂ (Nat.dvd_of_mem_divisors δ.2) from
+        (gamma0ConjHom (Nat.dvd_of_mem_divisors δ.2)).map_mul γ₁ γ₂, map_mul, mul_zpow]
 
 theorem chiEven_pow_twelve (N : ℕ) (m : ℕ → ℤ) (γ : CongruenceSubgroup.Gamma0 N) :
     chiEven N m γ ^ 12 = 1 := by
@@ -82,44 +74,38 @@ theorem chiEven_T {N : ℕ} {m : ℕ → ℤ}
     chiEven N m ⟨ModularGroup.T, T_mem_gamma0 N⟩ = 1 := by
   apply Units.ext
   rw [Units.val_one]
-  change ((∏ δ ∈ N.divisors.attach,
-    etaSqCharUnit (gamma0Conj ⟨ModularGroup.T, T_mem_gamma0 N⟩ (Nat.dvd_of_mem_divisors δ.2)) ^
-      (m δ.1) : ℂˣ) : ℂ) = 1
-  rw [show ∀ (u : ℂˣ), (u : ℂ) = Units.coeHom ℂ u from fun _ ↦ rfl, map_prod]
+  change Units.coeHom ℂ (∏ δ ∈ N.divisors.attach,
+    etaSqCharUnit (gamma0Conj ⟨ModularGroup.T, T_mem_gamma0 N⟩ (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1)) = 1
+  rw [map_prod]
   have hfac : ∀ δ ∈ N.divisors.attach,
       Units.coeHom ℂ (etaSqCharUnit (gamma0Conj ⟨ModularGroup.T, T_mem_gamma0 N⟩
         (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1)) =
-      Complex.exp (2 * ↑Real.pi * Complex.I / 12 * (((δ.1 : ℤ) * m δ.1 : ℤ) : ℂ)) := by
-    intro δ _
+      Complex.exp (2 * ↑Real.pi * Complex.I / 12 * (((δ.1 : ℤ) * m δ.1 : ℤ) : ℂ)) := fun δ _ ↦ by
     change ((etaSqCharUnit (gamma0Conj ⟨ModularGroup.T, T_mem_gamma0 N⟩
         (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1) : ℂˣ) : ℂ) = _
     rw [Units.val_zpow_eq_zpow_val, coe_etaSqCharUnit, gamma0Conj_T,
-      show etaSqChar (ModularGroup.T ^ δ.1) = etaSqChar ModularGroup.T ^ δ.1 from by
-        have hpow := congrArg Units.val (etaSqCharUnit.map_pow ModularGroup.T δ.1)
-        simpa only [Units.val_pow_eq_pow_val, coe_etaSqCharUnit] using hpow,
+      show etaSqChar (ModularGroup.T ^ δ.1) = etaSqChar ModularGroup.T ^ δ.1 by
+        simpa only [Units.val_pow_eq_pow_val, coe_etaSqCharUnit] using
+          congrArg Units.val (etaSqCharUnit.map_pow ModularGroup.T δ.1),
       etaSqChar_T, ← Complex.exp_nat_mul, ← Complex.exp_int_mul]
     congr 1; push_cast; ring
   rw [Finset.prod_congr rfl hfac, ← Complex.exp_sum, ← Finset.mul_sum,
     Finset.sum_attach N.divisors (fun d ↦ (((d : ℤ) * m d : ℤ) : ℂ))]
   obtain ⟨q, hq⟩ := h1
-  have hsumC : (∑ d ∈ N.divisors, (((d : ℤ) * m d : ℤ) : ℂ)) = 12 * (q : ℂ) := by
-    exact_mod_cast hq
-  rw [hsumC, show 2 * ↑Real.pi * Complex.I / 12 * (12 * (q : ℂ)) =
-      (q : ℂ) * (2 * ↑Real.pi * Complex.I) by ring,
+  have hsumC : (∑ d ∈ N.divisors, (((d : ℤ) * m d : ℤ) : ℂ)) = 12 * (q : ℂ) := by exact_mod_cast hq
+  rw [hsumC, show 2 * ↑Real.pi * Complex.I / 12 * (12 * (q : ℂ)) = (q : ℂ) * (2 * ↑Real.pi * Complex.I) by ring,
     Complex.exp_int_mul, Complex.exp_two_pi_mul_I, _root_.one_zpow]
 
 theorem chiEven_add (N : ℕ) (m₁ m₂ : ℕ → ℤ) (γ : CongruenceSubgroup.Gamma0 N) :
     chiEven N (fun δ ↦ m₁ δ + m₂ δ) γ = chiEven N m₁ γ * chiEven N m₂ γ := by
   change (∏ δ ∈ N.divisors.attach,
       etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^ (m₁ δ.1 + m₂ δ.1)) = _
-  simp_rw [_root_.zpow_add]
-  exact Finset.prod_mul_distrib
+  simp_rw [_root_.zpow_add]; exact Finset.prod_mul_distrib
 
 theorem chiEven_sub (N : ℕ) (m₁ m₂ : ℕ → ℤ) (γ : CongruenceSubgroup.Gamma0 N) :
     chiEven N (fun δ ↦ m₁ δ - m₂ δ) γ = chiEven N m₁ γ * (chiEven N m₂ γ)⁻¹ := by
   have h := chiEven_add N (fun δ ↦ m₁ δ - m₂ δ) m₂ γ
-  have hfun : (fun δ ↦ m₁ δ - m₂ δ + m₂ δ) = m₁ := funext fun δ ↦ by ring
-  rw [hfun] at h
+  rw [show (fun δ ↦ m₁ δ - m₂ δ + m₂ δ) = m₁ from funext fun _ ↦ by ring] at h
   exact _root_.eq_mul_inv_of_mul_eq h.symm
 
 theorem etaQuotient_even_slash_chiEven {N : ℕ} [NeZero N] (m : ℕ → ℤ) {k : ℤ}
@@ -133,39 +119,28 @@ theorem etaQuotient_even_slash_chiEven {N : ℕ} [NeZero N] (m : ℕ → ℤ) {k
       ModularForm.eta ((δ.1 : ℂ) * ((γ.1 • τ : ℍ) : ℂ)) ^ (2 * m δ.1) =
         ((etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1) : ℂˣ) : ℂ) *
           (denom (mapGL ℝ γ.1) τ ^ (m δ.1)) *
-          ModularForm.eta ((δ.1 : ℂ) * (τ : ℂ)) ^ (2 * m δ.1) := by
-    intro δ _
+          ModularForm.eta ((δ.1 : ℂ) * (τ : ℂ)) ^ (2 * m δ.1) := fun δ _ ↦ by
     have hδpos : 0 < δ.1 := Nat.pos_of_mem_divisors δ.2
     have hδdvd : δ.1 ∣ N := Nat.dvd_of_mem_divisors δ.2
     have hslash := congrFun (etaSq_slash_SL2Z (gamma0Conj γ hδdvd)) (scalePoint hδpos τ)
     rw [SL_slash_apply, gamma0Conj_smul_scalePoint, Pi.smul_apply, smul_eq_mul,
       etaSq, etaSq, coe_scalePoint, coe_scalePoint] at hslash
-    have hden_eq : denom (mapGL ℝ (gamma0Conj γ hδdvd)) (scalePoint hδpos τ) =
-        denom (mapGL ℝ γ.1) τ := by
-      have hcN : (N : ℤ) ∣ γ.1 1 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ.2
-      have hc_eq : (δ.1 : ℂ) * ((((N / δ.1 : ℕ) : ℤ) * (γ.1 1 0 / N) : ℤ) : ℂ) = (γ.1 1 0 : ℂ) := by
-        have h1 : (δ.1 : ℤ) * ((N / δ.1 : ℕ) : ℤ) = (N : ℤ) := by
-          exact_mod_cast Nat.mul_div_cancel' hδdvd
-        have h2 : (N : ℤ) * (γ.1 1 0 / N) = γ.1 1 0 := Int.mul_ediv_cancel' hcN
-        have h3 : (δ.1 : ℤ) * (((N / δ.1 : ℕ) : ℤ) * (γ.1 1 0 / N)) = γ.1 1 0 := by
-          rw [← mul_assoc, h1, h2]
-        exact_mod_cast h3
-      change (((((N / δ.1 : ℕ) : ℤ) * (γ.1 1 0 / N) : ℤ) : ℝ) : ℂ) * ((δ.1 : ℂ) * (τ : ℂ)) +
-          ((γ.1 1 1 : ℝ) : ℂ) =
-        ((γ.1 1 0 : ℝ) : ℂ) * (τ : ℂ) + ((γ.1 1 1 : ℝ) : ℂ)
-      simp only [Complex.ofReal_intCast]
-      linear_combination (τ : ℂ) * hc_eq
-    have hden_eq' : denom (toGL ((SpecialLinearGroup.map (Int.castRingHom ℝ)) (gamma0Conj γ hδdvd)))
+    have hc_eq : (δ.1 : ℂ) * ((((N / δ.1 : ℕ) : ℤ) * (γ.1 1 0 / N) : ℤ) : ℂ) = (γ.1 1 0 : ℂ) := by
+      have h1 : (δ.1 : ℤ) * ((N / δ.1 : ℕ) : ℤ) = (N : ℤ) := by exact_mod_cast Nat.mul_div_cancel' hδdvd
+      have h2 : (N : ℤ) * (γ.1 1 0 / N) = γ.1 1 0 :=
+        Int.mul_ediv_cancel' ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp γ.2)
+      exact_mod_cast (by rw [← mul_assoc, h1, h2] : (δ.1 : ℤ) * (((N / δ.1 : ℕ) : ℤ) * (γ.1 1 0 / N)) = γ.1 1 0)
+    have hden_eq : denom (toGL ((SpecialLinearGroup.map (Int.castRingHom ℝ)) (gamma0Conj γ hδdvd)))
         ((δ.1 : ℂ) * (τ : ℂ)) = denom (mapGL ℝ γ.1) τ := by
-      rw [coe_scalePoint] at hden_eq
-      exact hden_eq
-    rw [hden_eq', _root_.zpow_neg_one] at hslash
+      change (((((N / δ.1 : ℕ) : ℤ) * (γ.1 1 0 / N) : ℤ) : ℝ) : ℂ) * ((δ.1 : ℂ) * (τ : ℂ)) +
+          ((γ.1 1 1 : ℝ) : ℂ) = ((γ.1 1 0 : ℝ) : ℂ) * (τ : ℂ) + ((γ.1 1 1 : ℝ) : ℂ)
+      simp only [Complex.ofReal_intCast]; linear_combination (τ : ℂ) * hc_eq
+    rw [hden_eq, _root_.zpow_neg_one] at hslash
     have hη2 : ModularForm.eta ((δ.1 : ℂ) * ((γ.1 • τ : ℍ) : ℂ)) ^ 2 =
         etaSqChar (gamma0Conj γ hδdvd) * denom (mapGL ℝ γ.1) τ *
           ModularForm.eta ((δ.1 : ℂ) * (τ : ℂ)) ^ 2 := by
       have := congrArg (· * denom (mapGL ℝ γ.1) τ) hslash
-      rw [mul_assoc, inv_mul_cancel₀ hden_ne, mul_one] at this
-      rw [this]; ring
+      rw [mul_assoc, inv_mul_cancel₀ hden_ne, mul_one] at this; rw [this]; ring
     rw [show (2 * m δ.1 : ℤ) = ((2 : ℕ) : ℤ) * m δ.1 by rfl, _root_.zpow_mul, zpow_natCast,
       hη2, mul_zpow, mul_zpow, ← zpow_natCast, ← _root_.zpow_mul]
     simp [Units.val_zpow_eq_zpow_val]
@@ -176,30 +151,20 @@ theorem etaQuotient_even_slash_chiEven {N : ℕ} [NeZero N] (m : ℕ → ℤ) {k
   have hchi : (∏ δ ∈ N.divisors.attach,
       ((etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1) : ℂˣ) : ℂ)) =
       (chiEven N m γ : ℂ) := by
-    change _ = ((∏ δ ∈ N.divisors.attach,
-      etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1) : ℂˣ) : ℂ)
-    rw [show ∀ (u : ℂˣ), (u : ℂ) = Units.coeHom ℂ u from fun _ ↦ rfl, map_prod]
-    rfl
+    change _ = Units.coeHom ℂ (∏ δ ∈ N.divisors.attach,
+      etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^ (m δ.1))
+    rw [map_prod]; rfl
   have hden_cancel : (∏ δ ∈ N.divisors.attach, denom (mapGL ℝ γ.1) τ ^ (m δ.1)) *
       denom (mapGL ℝ γ.1) τ ^ (-k) = 1 := by
-    have hprod_z : ∀ (s : Finset {x // x ∈ N.divisors}),
-        ∏ δ ∈ s, denom (mapGL ℝ γ.1) τ ^ (m δ.1) =
-          denom (mapGL ℝ γ.1) τ ^ (∑ δ ∈ s, m δ.1) := by
+    have hprod_z : ∀ s : Finset {x // x ∈ N.divisors},
+        ∏ δ ∈ s, denom (mapGL ℝ γ.1) τ ^ (m δ.1) = denom (mapGL ℝ γ.1) τ ^ (∑ δ ∈ s, m δ.1) := by
       classical
-      intro s
-      induction s using Finset.induction_on with
+      intro s; induction s using Finset.induction_on with
       | empty => simp
-      | insert a s ha ih =>
-        rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add₀ hden_ne]
+      | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add₀ hden_ne]
     rw [hprod_z, Finset.sum_attach N.divisors m, hk, ← zpow_add₀ hden_ne, add_neg_cancel, zpow_zero]
-  rw [hchi, Finset.prod_attach N.divisors (fun d ↦ ModularForm.eta ((d : ℂ) * (τ : ℂ)) ^ (2 * m d))]
-  calc (chiEven N m γ : ℂ) * (∏ δ ∈ N.divisors.attach, denom (mapGL ℝ γ.1) τ ^ m δ.1) *
-          etaQuotient N (fun δ ↦ 2 * m δ) τ * denom (mapGL ℝ γ.1) τ ^ (-k)
-      = (chiEven N m γ : ℂ) *
-          ((∏ δ ∈ N.divisors.attach, denom (mapGL ℝ γ.1) τ ^ m δ.1) *
-            denom (mapGL ℝ γ.1) τ ^ (-k)) *
-          etaQuotient N (fun δ ↦ 2 * m δ) τ := by ring
-    _ = (chiEven N m γ : ℂ) * etaQuotient N (fun δ ↦ 2 * m δ) τ := by rw [hden_cancel, mul_one]
+  rw [hchi, Finset.prod_attach N.divisors (fun d ↦ ModularForm.eta ((d : ℂ) * (τ : ℂ)) ^ (2 * m d)), etaQuotient]
+  linear_combination (chiEven N m γ : ℂ) * (∏ δ ∈ N.divisors, ModularForm.eta ((δ : ℂ) * (τ : ℂ)) ^ (2 * m δ)) * hden_cancel
 
 theorem chiEven_eq_one_of_newman {N : ℕ} [NeZero N] {m : ℕ → ℤ}
     (hk_even : (2 : ℤ) ∣ ∑ δ ∈ N.divisors, m δ)
@@ -208,39 +173,28 @@ theorem chiEven_eq_one_of_newman {N : ℕ} [NeZero N] {m : ℕ → ℤ}
     (γ : CongruenceSubgroup.Gamma0 N) :
     chiEven N m γ = 1 := by
   apply Units.ext
-  rw [Units.val_one]
-  have hev : Even (∑ δ ∈ N.divisors, m δ) := even_iff_two_dvd.mpr hk_even
-  have hslash1 := etaQuotient_even_slash_chiEven m rfl γ
-  have hslash2 := etaQuotient_even_slash_gamma0 rfl hev h1 h2 γ
-  have hI := congrFun (hslash1.symm.trans hslash2) UpperHalfPlane.I
-  simp only [Pi.smul_apply, smul_eq_mul] at hI
-  exact mul_right_cancel₀ (etaQuotient_ne_zero _ UpperHalfPlane.I) (by simpa [one_mul] using hI)
+  have hI := congrFun ((etaQuotient_even_slash_chiEven m rfl γ).symm.trans
+    (etaQuotient_even_slash_gamma0 rfl (even_iff_two_dvd.mpr hk_even) h1 h2 γ)) UpperHalfPlane.I
+  exact mul_right_cancel₀ (etaQuotient_ne_zero _ UpperHalfPlane.I) (by simpa using hI)
 
 theorem chiEven_eq_of_newman {N : ℕ} [NeZero N] {m₁ m₂ : ℕ → ℤ}
     (hsum : (2 : ℤ) ∣ ∑ δ ∈ N.divisors, (m₁ δ - m₂ δ))
     (h1 : (12 : ℤ) ∣ ∑ δ ∈ N.divisors, (δ : ℤ) * (m₁ δ - m₂ δ))
     (h2 : (12 : ℤ) ∣ ∑ δ ∈ N.divisors, ((N / δ : ℕ) : ℤ) * (m₁ δ - m₂ δ))
     (γ : CongruenceSubgroup.Gamma0 N) :
-    chiEven N m₁ γ = chiEven N m₂ γ := by
-  have hsub := chiEven_eq_one_of_newman hsum h1 h2 γ
-  rw [chiEven_sub] at hsub
-  exact eq_of_mul_inv_eq_one hsub
+    chiEven N m₁ γ = chiEven N m₂ γ :=
+  eq_of_mul_inv_eq_one (chiEven_sub N m₁ m₂ γ ▸ chiEven_eq_one_of_newman hsum h1 h2 γ)
 
 private lemma chiEven_point {N : ℕ} [NeZero N] {a : ℕ} (haN : a ∣ N) (e : ℤ)
     (γ : CongruenceSubgroup.Gamma0 N) :
-    chiEven N (fun δ ↦ if δ = a then e else 0) γ =
-      etaSqCharUnit (gamma0Conj γ haN) ^ e := by
+    chiEven N (fun δ ↦ if δ = a then e else 0) γ = etaSqCharUnit (gamma0Conj γ haN) ^ e := by
   have ha_mem : a ∈ N.divisors := Nat.mem_divisors.mpr ⟨haN, NeZero.ne N⟩
   change ∏ δ ∈ N.divisors.attach,
-      etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^
-        (if δ.1 = a then e else 0) = _
+      etaSqCharUnit (gamma0Conj γ (Nat.dvd_of_mem_divisors δ.2)) ^ (if δ.1 = a then e else 0) = _
   rw [Finset.prod_eq_single ⟨a, ha_mem⟩]
   · simp
-  · intro δ _ hne
-    have hne' : δ.1 ≠ a := fun h ↦ hne (Subtype.ext h)
-    simp [hne']
-  · intro hnot
-    exact absurd (Finset.mem_attach _ ⟨a, ha_mem⟩) hnot
+  · intro δ _ hne; rw [ite_eq_right fun h ↦ absurd (Subtype.ext h) hne, zpow_zero]
+  · intro hnot; exact absurd (Finset.mem_attach _ ⟨a, ha_mem⟩) hnot
 
 private lemma chiEven_rr_shift {N a b : ℕ} [NeZero N] (haN : a ∣ N) (hbN : b ∣ N)
     (p : ℕ) (m : ℕ → ℤ) (γ : CongruenceSubgroup.Gamma0 N) :
@@ -248,16 +202,35 @@ private lemma chiEven_rr_shift {N a b : ℕ} [NeZero N] (haN : a ∣ N) (hbN : b
       (chiEven N m γ : ℂ) =
     (chiEven N (fun δ ↦ m δ - (if δ = a then 5 * (p : ℤ) else 0) -
         (if δ = b then 5 * (p : ℤ) else 0)) γ : ℂ) := by
-  have hsplit : (fun δ ↦ m δ - (if δ = a then 5 * (p : ℤ) else 0) -
-      (if δ = b then 5 * (p : ℤ) else 0)) =
-      fun δ ↦ m δ + ((if δ = a then -(5 * (p : ℤ)) else 0) +
-        (if δ = b then -(5 * (p : ℤ)) else 0)) := by
-    ext δ; split_ifs <;> ring
-  rw [hsplit, chiEven_add, chiEven_add, chiEven_point haN, chiEven_point hbN]
+  rw [show (fun δ ↦ m δ - (if δ = a then 5 * (p : ℤ) else 0) - (if δ = b then 5 * (p : ℤ) else 0)) =
+      fun δ ↦ m δ + ((if δ = a then -(5 * (p : ℤ)) else 0) + (if δ = b then -(5 * (p : ℤ)) else 0)) by
+        ext δ; split_ifs <;> ring,
+    chiEven_add, chiEven_add, chiEven_point haN, chiEven_point hbN]
   simp only [Units.val_mul, Units.val_zpow_eq_zpow_val, coe_etaSqCharUnit]
-  rw [mul_pow, ← zpow_natCast _ p, ← zpow_natCast _ p, ← _root_.zpow_mul, ← _root_.zpow_mul]
-  have hneg : (-5 : ℤ) * (p : ℤ) = -(5 * (p : ℤ)) := by ring
-  rw [hneg]; ring
+  rw [mul_pow, ← zpow_natCast _ p, ← zpow_natCast _ p, ← _root_.zpow_mul, ← _root_.zpow_mul,
+    show (-5 : ℤ) * (p : ℤ) = -(5 * (p : ℤ)) by ring]; ring
+
+private lemma rr_eta_slash_chiEven_aux {N a b : ℕ} [NeZero N] {f : ℍ → ℂ}
+    (haN : a ∣ N) (hbN : b ∣ N) (p : ℕ) (m : ℕ → ℤ) {k : ℤ}
+    (hk : ∑ δ ∈ N.divisors, m δ = k) (γ : CongruenceSubgroup.Gamma0 N)
+    (hf : p = 0 ∨ f ∣[(0 : ℤ)] γ.1 =
+      (etaSqChar (gamma0Conj γ haN) ^ (-5 : ℤ) * etaSqChar (gamma0Conj γ hbN) ^ (-5 : ℤ)) • f) :
+    ((fun τ ↦ f τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ.1 =
+      (chiEven N (fun δ ↦ m δ - (if δ = a then 5 * (p : ℤ) else 0) -
+          (if δ = b then 5 * (p : ℤ) else 0)) γ : ℂ) •
+        ((fun τ ↦ f τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) := by
+  rcases hf with rfl | hslash
+  · rw [show (fun τ ↦ f τ ^ 0) * etaQuotient N (fun δ ↦ 2 * m δ) = etaQuotient N (fun δ ↦ 2 * m δ) by ext; simp,
+      show (fun δ ↦ m δ - (if δ = a then 5 * ((0 : ℕ) : ℤ) else 0) -
+        (if δ = b then 5 * ((0 : ℕ) : ℤ) else 0)) = m by ext; simp]
+    exact etaQuotient_even_slash_chiEven m hk γ
+  · ext τ
+    have hsplit : (((fun z ↦ f z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ.1) τ =
+        ((f ∣[(0 : ℤ)] γ.1) τ) ^ p * (etaQuotient N (fun δ ↦ 2 * m δ) ∣[k] γ.1) τ := by
+      simp [SL_slash_apply, mul_assoc]
+    rw [hsplit, hslash, etaQuotient_even_slash_chiEven m hk γ]
+    simp only [Pi.smul_apply, smul_eq_mul, Pi.mul_apply, mul_pow]
+    rw [← chiEven_rr_shift haN hbN p m γ]; ring
 
 theorem rrU_eta_slash_chiEven {N a b : ℕ} [NeZero N] (ha : 0 < a) (hb : 0 < b)
     (haN : a ∣ N) (hbN : b ∣ N) (p : ℕ)
@@ -267,21 +240,9 @@ theorem rrU_eta_slash_chiEven {N a b : ℕ} [NeZero N] (ha : 0 < a) (hb : 0 < b)
     ((fun τ ↦ rrU a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ.1 =
       (chiEven N (fun δ ↦ m δ - (if δ = a then 5 * (p : ℤ) else 0) -
           (if δ = b then 5 * (p : ℤ) else 0)) γ : ℂ) •
-        ((fun τ ↦ rrU a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) := by
-  rcases hp with rfl | ⟨hab1, hab2⟩
-  · have hfun : (fun τ ↦ rrU a b ha hb τ ^ 0) * etaQuotient N (fun δ ↦ 2 * m δ) =
-        etaQuotient N (fun δ ↦ 2 * m δ) := by ext τ; simp
-    have hm : (fun δ ↦ m δ - (if δ = a then 5 * ((0 : ℕ) : ℤ) else 0) -
-        (if δ = b then 5 * ((0 : ℕ) : ℤ) else 0)) = m := by ext δ; simp
-    rw [hfun, hm]
-    exact etaQuotient_even_slash_chiEven m hk γ
-  · ext τ
-    have hsplit : (((fun z ↦ rrU a b ha hb z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ.1) τ =
-        ((rrU a b ha hb ∣[(0 : ℤ)] γ.1) τ) ^ p * (etaQuotient N (fun δ ↦ 2 * m δ) ∣[k] γ.1) τ := by
-      simp [SL_slash_apply, mul_assoc]
-    rw [hsplit, rrU_slash_gamma0 ha hb haN hbN hab1 hab2 γ, etaQuotient_even_slash_chiEven m hk γ]
-    simp only [Pi.smul_apply, smul_eq_mul, Pi.mul_apply, mul_pow]
-    rw [← chiEven_rr_shift haN hbN p m γ]; ring
+        ((fun τ ↦ rrU a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) :=
+  rr_eta_slash_chiEven_aux haN hbN p m hk γ
+    (hp.imp_right fun ⟨h1, h2⟩ ↦ rrU_slash_gamma0 ha hb haN hbN h1 h2 γ)
 
 theorem rrV_eta_slash_chiEven {N a b : ℕ} [NeZero N] (ha : 0 < a) (hb : 0 < b)
     (haN : a ∣ N) (hbN : b ∣ N) (p : ℕ)
@@ -291,21 +252,9 @@ theorem rrV_eta_slash_chiEven {N a b : ℕ} [NeZero N] (ha : 0 < a) (hb : 0 < b)
     ((fun τ ↦ rrV a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ.1 =
       (chiEven N (fun δ ↦ m δ - (if δ = a then 5 * (p : ℤ) else 0) -
           (if δ = b then 5 * (p : ℤ) else 0)) γ : ℂ) •
-        ((fun τ ↦ rrV a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) := by
-  rcases hp with rfl | ⟨hab1, hab2⟩
-  · have hfun : (fun τ ↦ rrV a b ha hb τ ^ 0) * etaQuotient N (fun δ ↦ 2 * m δ) =
-        etaQuotient N (fun δ ↦ 2 * m δ) := by ext τ; simp
-    have hm : (fun δ ↦ m δ - (if δ = a then 5 * ((0 : ℕ) : ℤ) else 0) -
-        (if δ = b then 5 * ((0 : ℕ) : ℤ) else 0)) = m := by ext δ; simp
-    rw [hfun, hm]
-    exact etaQuotient_even_slash_chiEven m hk γ
-  · ext τ
-    have hsplit : (((fun z ↦ rrV a b ha hb z ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) ∣[k] γ.1) τ =
-        ((rrV a b ha hb ∣[(0 : ℤ)] γ.1) τ) ^ p * (etaQuotient N (fun δ ↦ 2 * m δ) ∣[k] γ.1) τ := by
-      simp [SL_slash_apply, mul_assoc]
-    rw [hsplit, rrV_slash_gamma0 ha hb haN hbN hab1 hab2 γ, etaQuotient_even_slash_chiEven m hk γ]
-    simp only [Pi.smul_apply, smul_eq_mul, Pi.mul_apply, mul_pow]
-    rw [← chiEven_rr_shift haN hbN p m γ]; ring
+        ((fun τ ↦ rrV a b ha hb τ ^ p) * etaQuotient N (fun δ ↦ 2 * m δ)) :=
+  rr_eta_slash_chiEven_aux haN hbN p m hk γ
+    (hp.imp_right fun ⟨h1, h2⟩ ↦ rrV_slash_gamma0 ha hb haN hbN h1 h2 γ)
 
 end CharacterBridge
 
@@ -496,14 +445,11 @@ theorem powerSeries_sum_eq_zero_of_rr_sturm_trunc {N k : ℕ} [NeZero N] {m_ref 
     {ds : List ℕ} (hnd : ds.Nodup) (hds : ds.toFinset = N.divisors)
     (ts : List (SturmTerm N k m_ref))
     (hzero : sturmListTrunc M ds ts = tZero M) :
-    (ts.map SturmTerm.formal).sum = 0 := by
-  refine powerSeries_sum_eq_zero_of_rr_sturm hm_ref ts fun i hi ↦ ?_
-  have h := agrees_sturmListTrunc hM65 hnd hds ts
-  rw [hzero] at h
-  have hiM : i < M := lt_of_le_of_lt hi hMB
-  have h1 := h i hiM
-  have h2 := agrees_zero M i hiM
-  rw [← h1, h2, map_zero]
+    (ts.map SturmTerm.formal).sum = 0 :=
+  powerSeries_sum_eq_zero_of_rr_sturm hm_ref ts fun i hi ↦ by
+    have hiM : i < M := lt_of_le_of_lt hi hMB
+    have h := hzero ▸ agrees_sturmListTrunc hM65 hnd hds ts
+    rw [← h i hiM, agrees_zero M i hiM, map_zero]
 
 end MasterSturm
 
@@ -523,27 +469,23 @@ theorem etaFormalProd_mul_prod_eulerProdPow (R : Type*) [CommRing R] {N : ℕ} [
   have h1 : ((eulerProdUnit R hδne ^ (r δ) : (R⟦X⟧)ˣ) : R⟦X⟧) * eulerProdPow R δ ^ e δ =
       ((eulerProdUnit R hδne ^ (r δ) * eulerProdUnit R hδne ^ ((e δ : ℤ)) : (R⟦X⟧)ˣ) : R⟦X⟧) := by
     rw [Units.val_mul, zpow_natCast, Units.val_pow_eq_pow_val, coe_eulerProdUnit]
-  have h2 : r δ + (e δ : ℤ) = (((r δ + (e δ : ℤ)).toNat : ℕ) : ℤ) :=
-    (Int.toNat_of_nonneg (hnn δ hδ)).symm
   conv_lhs =>
-    rw [h1, ← _root_.zpow_add, h2, zpow_natCast, Units.val_pow_eq_pow_val, coe_eulerProdUnit]
+    rw [h1, ← _root_.zpow_add, (Int.toNat_of_nonneg (hnn δ hδ)).symm, zpow_natCast,
+      Units.val_pow_eq_pow_val, coe_eulerProdUnit]
 
 /-- Expanded `χ(-q^d) * f(-q^{2d}) = f(-q^d)` for every `d ≠ 0`. -/
 theorem negSubst_ramanujanChi_expand_mul (R : Type*) [CommRing R] {d : ℕ} (hd : d ≠ 0) :
     (negSubst R (ramanujanChi R)).expand d hd * eulerProdPow R (2 * d) = eulerProdPow R d := by
   have h := congrArg (PowerSeries.expand d hd) (negSubst_ramanujanChi_mul_eulerProdPow_two R)
-  rw [map_mul, expand_eulerProdPow R (by decide) hd, ← eulerProdPow_eq_expand R hd] at h
-  exact h
+  rwa [map_mul, expand_eulerProdPow R (by decide) hd, ← eulerProdPow_eq_expand R hd] at h
 
 /-- Expanded `χ(q^d) * f(-q^d) * f(-q^{4d}) = f(-q^{2d})²` for every `d ≠ 0`. -/
 theorem ramanujanChi_expand_mul (R : Type*) [CommRing R] {d : ℕ} (hd : d ≠ 0) :
     (ramanujanChi R).expand d hd * eulerProdPow R d * eulerProdPow R (4 * d) =
       eulerProdPow R (2 * d) ^ 2 := by
-  have h := congrArg (PowerSeries.expand d hd)
-    (ramanujanChi_mul_eulerProd_mul_eulerProdPow_four R)
-  rw [map_mul, map_mul, map_pow, ← eulerProdPow_eq_expand R hd,
+  have h := congrArg (PowerSeries.expand d hd) (ramanujanChi_mul_eulerProd_mul_eulerProdPow_four R)
+  rwa [map_mul, map_mul, map_pow, ← eulerProdPow_eq_expand R hd,
     expand_eulerProdPow R (by decide) hd, expand_eulerProdPow R (by decide) hd] at h
-  exact h
 
 /-- `PowerSeries.map` of `formalU` to any `[CommRing R]`. -/
 theorem map_formalU (R : Type*) [CommRing R] {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
@@ -562,29 +504,18 @@ theorem map_formalV (R : Type*) [CommRing R] {a b : ℕ} (ha : a ≠ 0) (hb : b 
 /-- Sign disambiguation in the integral domain `ℤ⟦X⟧`: `A² = B²` and `coeff 0 A = coeff 0 B ≠ 0`
 implies `A = B`. -/
 theorem eq_of_sq_eq_of_coeff_zero {A B : ℤ⟦X⟧} (hsq : A ^ 2 = B ^ 2)
-    (h0 : A.coeff 0 = B.coeff 0) (hne : A.coeff 0 ≠ 0) : A = B := by
-  have hfac : (A - B) * (A + B) = 0 := by linear_combination hsq
-  rcases mul_eq_zero.mp hfac with hsub | hadd
-  · exact sub_eq_zero.mp hsub
-  · exfalso
-    have h0' := congrArg (PowerSeries.coeff 0) hadd
-    simp only [map_add, map_zero] at h0'
-    omega
+    (h0 : A.coeff 0 = B.coeff 0) (hne : A.coeff 0 ≠ 0) : A = B :=
+  sub_eq_zero.mp <| (mul_eq_zero.mp (by linear_combination hsq : (A - B) * (A + B) = 0)).resolve_right
+    fun h ↦ by have := congrArg (PowerSeries.coeff 0) h; simp only [map_add, map_zero] at this; omega
 
 /-- Nonvanishing witness in `ℤ⟦X⟧` from a single nonzero coefficient. -/
-theorem ne_zero_of_coeff_ne_zero {F : ℤ⟦X⟧} {n : ℕ} (hn : F.coeff n ≠ 0) : F ≠ 0 := by
-  intro h0; rw [h0, map_zero] at hn; exact hn rfl
+theorem ne_zero_of_coeff_ne_zero {F : ℤ⟦X⟧} {n : ℕ} (hn : F.coeff n ≠ 0) : F ≠ 0 :=
+  fun h0 ↦ hn (by rw [h0, map_zero])
 
 /-- Quartic factor cancellation in the integral domain `ℤ⟦X⟧`. -/
 theorem eq_zero_of_four_factors_eq_zero {P Q R S : ℤ⟦X⟧}
     (h : P * Q * R * S = 0) (hQ : Q ≠ 0) (hR : R ≠ 0) (hS : S ≠ 0) : P = 0 := by
-  rcases mul_eq_zero.mp h with hPQR | hS0
-  · rcases mul_eq_zero.mp hPQR with hPQ | hR0
-    · rcases mul_eq_zero.mp hPQ with hP0 | hQ0
-      · exact hP0
-      · exact absurd hQ0 hQ
-    · exact absurd hR0 hR
-  · exact absurd hS0 hS
+  simp only [mul_eq_zero, hQ, hR, hS, or_false] at h; exact h
 
 end AlgebraHelpers
 

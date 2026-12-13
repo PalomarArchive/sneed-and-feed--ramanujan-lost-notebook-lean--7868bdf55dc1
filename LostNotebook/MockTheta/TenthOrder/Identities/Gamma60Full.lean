@@ -74,102 +74,85 @@ private lemma divs60_eq : (60 : ℕ).divisors = {1, 2, 3, 4, 5, 6, 10, 12, 15, 2
 
 private lemma slash_r15_60 (γ : CongruenceSubgroup.Gamma0 60) :
     etaQuotient 60 r15_60 ∣[(2 : ℤ)] (γ : SL(2, ℤ)) = etaQuotient 60 r15_60 := by
-  have hfun : etaQuotient 60 r15_60 = etaQuotient 15 (fun _ ↦ 1) := by
-    ext τ; unfold etaQuotient
-    rw [divs60_eq, show (15 : ℕ).divisors = {1, 3, 5, 15} by decide]
-    simp [r15_60, e60]
-  rw [hfun, ← coe_eta15MF]
+  rw [show etaQuotient 60 r15_60 = (eta15MF : ℍ → ℂ) from by
+    ext τ; rw [coe_eta15MF]; unfold etaQuotient
+    rw [divs60_eq, show (15 : ℕ).divisors = {1, 3, 5, 15} by decide]; simp [r15_60, e60]]
   exact (restrictGamma0 (by decide : 15 ∣ 60) eta15MF).slash_action_eq'
     (Matrix.SpecialLinearGroup.mapGL ℝ γ.1) ⟨γ.1, γ.2, rfl⟩
 
 private lemma slash_r30_60 (γ : CongruenceSubgroup.Gamma0 60) :
     etaQuotient 60 r30_60 ∣[(2 : ℤ)] (γ : SL(2, ℤ)) = etaQuotient 60 r30_60 := by
-  have hfun : etaQuotient 60 r30_60 = (eta15DoubleMF : ℍ → ℂ) := by
-    ext τ
-    rw [eta15DoubleMF, scaleLevel_apply, coe_eta15MF]
-    unfold etaQuotient
+  rw [show etaQuotient 60 r30_60 = (eta15DoubleMF : ℍ → ℂ) from by
+    ext τ; rw [eta15DoubleMF, scaleLevel_apply, coe_eta15MF]; unfold etaQuotient
     rw [divs60_eq, show (15 : ℕ).divisors = {1, 3, 5, 15} by decide]
     simp only [r30_60, e60, Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton,
       Finset.prod_singleton, Nat.reduceEqDiff, or_self, not_false_eq_true, zpow_zero, zpow_one,
-      one_mul, mul_one, Nat.cast_one, Nat.cast_ofNat]
-    have h3 : (3 : ℂ) * (2 * (τ : ℂ)) = 6 * (τ : ℂ) := by ring
-    have h5 : (5 : ℂ) * (2 * (τ : ℂ)) = 10 * (τ : ℂ) := by ring
-    have h15 : (15 : ℂ) * (2 * (τ : ℂ)) = 30 * (τ : ℂ) := by ring
-    rw [h3, h5, h15]
-  rw [hfun]
+      one_mul, mul_one, Nat.cast_one, Nat.cast_ofNat,
+      show (3 : ℂ) * (2 * (τ : ℂ)) = 6 * τ by ring,
+      show (5 : ℂ) * (2 * (τ : ℂ)) = 10 * τ by ring,
+      show (15 : ℂ) * (2 * (τ : ℂ)) = 30 * τ by ring]]
   exact (restrictGamma0 (by decide : 30 ∣ 60) eta15DoubleMF).slash_action_eq'
     (Matrix.SpecialLinearGroup.mapGL ℝ γ.1) ⟨γ.1, γ.2, rfl⟩
 
 private lemma slash_r60_60 (γ : CongruenceSubgroup.Gamma0 60) :
     etaQuotient 60 r60_60 ∣[(2 : ℤ)] (γ : SL(2, ℤ)) = etaQuotient 60 r60_60 := by
-  have hfun : etaQuotient 60 r60_60 = (scaleLevel 2 eta15DoubleMF : ℍ → ℂ) := by
-    ext τ
-    rw [scaleLevel_apply, eta15DoubleMF, scaleLevel_apply, coe_eta15MF]
-    unfold etaQuotient
+  rw [show etaQuotient 60 r60_60 = (scaleLevel 2 eta15DoubleMF : ℍ → ℂ) from by
+    ext τ; rw [scaleLevel_apply, eta15DoubleMF, scaleLevel_apply, coe_eta15MF]; unfold etaQuotient
     rw [divs60_eq, show (15 : ℕ).divisors = {1, 3, 5, 15} by decide]
     simp only [r60_60, e60, Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton,
       Finset.prod_singleton, Nat.reduceEqDiff, or_self, not_false_eq_true, zpow_zero, zpow_one,
-      one_mul, Nat.cast_one, Nat.cast_ofNat]
-    have h1 : (2 : ℂ) * (2 * (τ : ℂ)) = 4 * (τ : ℂ) := by ring
-    have h3 : (3 : ℂ) * (4 * (τ : ℂ)) = 12 * (τ : ℂ) := by ring
-    have h5 : (5 : ℂ) * (4 * (τ : ℂ)) = 20 * (τ : ℂ) := by ring
-    have h15 : (15 : ℂ) * (4 * (τ : ℂ)) = 60 * (τ : ℂ) := by ring
-    rw [h1, h3, h5, h15]
-  rw [hfun]
+      one_mul, Nat.cast_one, Nat.cast_ofNat,
+      show (2 : ℂ) * (2 * (τ : ℂ)) = 4 * τ by ring,
+      show (3 : ℂ) * (4 * (τ : ℂ)) = 12 * τ by ring,
+      show (5 : ℂ) * (4 * (τ : ℂ)) = 20 * τ by ring,
+      show (15 : ℂ) * (4 * (τ : ℂ)) = 60 * τ by ring]]
   exact (scaleLevel 2 eta15DoubleMF).slash_action_eq'
     (Matrix.SpecialLinearGroup.mapGL ℝ γ.1) ⟨γ.1, γ.2, rfl⟩
 
 private lemma slash_r6_60 (γ : CongruenceSubgroup.Gamma0 60) :
     etaQuotient 60 r6_60 ∣[(2 : ℤ)] (γ : SL(2, ℤ)) = etaQuotient 60 r6_60 := by
-  have hfun : etaQuotient 60 r6_60 = (eta6MF : ℍ → ℂ) := by
+  rw [show etaQuotient 60 r6_60 = (eta6MF : ℍ → ℂ) from by
     ext τ; rw [coe_eta6MF]; unfold etaQuotient
-    rw [divs60_eq, show (6 : ℕ).divisors = {1, 2, 3, 6} by decide]
-    simp [r6_60, r6_gen, e60]
-  rw [hfun]
+    rw [divs60_eq, show (6 : ℕ).divisors = {1, 2, 3, 6} by decide]; simp [r6_60, r6_gen, e60]]
   exact (restrictGamma0 (by decide : 6 ∣ 60) eta6MF).slash_action_eq'
     (Matrix.SpecialLinearGroup.mapGL ℝ γ.1) ⟨γ.1, γ.2, rfl⟩
 
 private lemma slash_r12_60 (γ : CongruenceSubgroup.Gamma0 60) :
     etaQuotient 60 r12_60 ∣[(2 : ℤ)] (γ : SL(2, ℤ)) = etaQuotient 60 r12_60 := by
-  have hfun : etaQuotient 60 r12_60 = (scaleLevel 2 eta6MF : ℍ → ℂ) := by
+  rw [show etaQuotient 60 r12_60 = (scaleLevel 2 eta6MF : ℍ → ℂ) from by
     ext τ; rw [scaleLevel_apply, coe_eta6MF]; unfold etaQuotient
     rw [divs60_eq, show (6 : ℕ).divisors = {1, 2, 3, 6} by decide]
     simp only [r12_60, r6_gen, e60, Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton,
       Finset.prod_singleton, Nat.reduceEqDiff, or_self, not_false_eq_true, zpow_zero,
-      one_mul, mul_one, Nat.cast_one, Nat.cast_ofNat]
-    have h2 : (2 : ℂ) * (2 * (τ : ℂ)) = 4 * (τ : ℂ) := by ring
-    have h3 : (3 : ℂ) * (2 * (τ : ℂ)) = 6 * (τ : ℂ) := by ring
-    have h6 : (6 : ℂ) * (2 * (τ : ℂ)) = 12 * (τ : ℂ) := by ring
-    rw [h2, h3, h6]
-  rw [hfun]
+      one_mul, mul_one, Nat.cast_one, Nat.cast_ofNat,
+      show (2 : ℂ) * (2 * (τ : ℂ)) = 4 * τ by ring,
+      show (3 : ℂ) * (2 * (τ : ℂ)) = 6 * τ by ring,
+      show (6 : ℂ) * (2 * (τ : ℂ)) = 12 * τ by ring]]
   exact (restrictGamma0 (by decide : 12 ∣ 60) (scaleLevel 2 eta6MF)).slash_action_eq'
     (Matrix.SpecialLinearGroup.mapGL ℝ γ.1) ⟨γ.1, γ.2, rfl⟩
 
 private lemma slash_r36_60 (γ : CongruenceSubgroup.Gamma0 60) :
     etaQuotient 60 r36_60 ∣[(2 : ℤ)] (γ : SL(2, ℤ)) = etaQuotient 60 r36_60 := by
-  have hfun : etaQuotient 60 r36_60 = (eta30_p36MF : ℍ → ℂ) := by
+  rw [show etaQuotient 60 r36_60 = (eta30_p36MF : ℍ → ℂ) from by
     ext τ; rw [coe_eta30_p36MF]; unfold etaQuotient
     rw [divs60_eq, show (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} by decide]
-    simp [r36_60, r36_gen, e60, e30]
-  rw [hfun]
+    simp [r36_60, r36_gen, e60, e30]]
   exact (restrictGamma0 (by decide : 30 ∣ 60) eta30_p36MF).slash_action_eq'
     (Matrix.SpecialLinearGroup.mapGL ℝ γ.1) ⟨γ.1, γ.2, rfl⟩
 
 private lemma slash_r72_60 (γ : CongruenceSubgroup.Gamma0 60) :
     etaQuotient 60 r72_60 ∣[(2 : ℤ)] (γ : SL(2, ℤ)) = etaQuotient 60 r72_60 := by
-  have hfun : etaQuotient 60 r72_60 = (scaleLevel 2 eta30_p36MF : ℍ → ℂ) := by
+  rw [show etaQuotient 60 r72_60 = (scaleLevel 2 eta30_p36MF : ℍ → ℂ) from by
     ext τ; rw [scaleLevel_apply, coe_eta30_p36MF]; unfold etaQuotient
     rw [divs60_eq, show (30 : ℕ).divisors = {1, 2, 3, 5, 6, 10, 15, 30} by decide]
     simp only [r72_60, r36_gen, e60, e30, Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton,
       Finset.prod_singleton, Nat.reduceEqDiff, or_self, not_false_eq_true, ↓reduceIte, zpow_zero,
-      one_mul, Nat.cast_one, Nat.cast_ofNat]
-    have h2 : (2 : ℂ) * (2 * (τ : ℂ)) = 4 * (τ : ℂ) := by ring
-    have h3 : (3 : ℂ) * (2 * (τ : ℂ)) = 6 * (τ : ℂ) := by ring
-    have h6 : (6 : ℂ) * (2 * (τ : ℂ)) = 12 * (τ : ℂ) := by ring
-    have h15 : (15 : ℂ) * (2 * (τ : ℂ)) = 30 * (τ : ℂ) := by ring
-    have h30 : (30 : ℂ) * (2 * (τ : ℂ)) = 60 * (τ : ℂ) := by ring
-    rw [h2, h3, h6, h15, h30]
-  rw [hfun]
+      one_mul, Nat.cast_one, Nat.cast_ofNat,
+      show (2 : ℂ) * (2 * (τ : ℂ)) = 4 * τ by ring,
+      show (3 : ℂ) * (2 * (τ : ℂ)) = 6 * τ by ring,
+      show (6 : ℂ) * (2 * (τ : ℂ)) = 12 * τ by ring,
+      show (15 : ℂ) * (2 * (τ : ℂ)) = 30 * τ by ring,
+      show (30 : ℂ) * (2 * (τ : ℂ)) = 60 * τ by ring]]
   exact (scaleLevel 2 eta30_p36MF).slash_action_eq'
     (Matrix.SpecialLinearGroup.mapGL ℝ γ.1) ⟨γ.1, γ.2, rfl⟩
 
@@ -248,23 +231,13 @@ noncomputable def eta60FullMF (r : ℕ → ℤ) {k : ℤ}
     rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
     intro γ _
     have hsum_off : ∑ δ ∈ (60 : ℕ).divisors, fullOffset60 r δ = 2 * fullWeight60 r := by
-      unfold fullOffset60 fullWeight60
-      simp only [Finset.sum_add_distrib]
-      have h15 : (∑ δ ∈ (60 : ℕ).divisors, if r 5 % 2 ≠ 0 then r15_60 δ else 0) =
-          2 * (if r 5 % 2 ≠ 0 then 2 else 0) := by split_ifs <;> decide
-      have h60 : (∑ δ ∈ (60 : ℕ).divisors, if r 20 % 2 ≠ 0 then r60_60 δ else 0) =
-          2 * (if r 20 % 2 ≠ 0 then 2 else 0) := by split_ifs <;> decide
-      have h30 : (∑ δ ∈ (60 : ℕ).divisors, if r 10 % 2 ≠ 0 then r30_60 δ else 0) =
-          2 * (if r 10 % 2 ≠ 0 then 2 else 0) := by split_ifs <;> decide
-      have h36 : (∑ δ ∈ (60 : ℕ).divisors, if (r 15 + r 5) % 2 ≠ 0 then r36_60 δ else 0) =
-          2 * (if (r 15 + r 5) % 2 ≠ 0 then 2 else 0) := by split_ifs <;> decide
-      have h72 : (∑ δ ∈ (60 : ℕ).divisors, if (r 60 + r 20) % 2 ≠ 0 then r72_60 δ else 0) =
-          2 * (if (r 60 + r 20) % 2 ≠ 0 then 2 else 0) := by split_ifs <;> decide
-      have h6 : (∑ δ ∈ (60 : ℕ).divisors, if (r 3 + r 15) % 2 ≠ 0 then r6_60 δ else 0) =
-          2 * (if (r 3 + r 15) % 2 ≠ 0 then 2 else 0) := by split_ifs <;> decide
-      have h12 : (∑ δ ∈ (60 : ℕ).divisors, if (r 12 + r 60) % 2 ≠ 0 then r12_60 δ else 0) =
-          2 * (if (r 12 + r 60) % 2 ≠ 0 then 2 else 0) := by split_ifs <;> decide
-      linarith
+      have hcond : ∀ (P : Prop) [Decidable P] (g : ℕ → ℤ), ∑ δ ∈ (60 : ℕ).divisors, g δ = 4 →
+          (∑ δ ∈ (60 : ℕ).divisors, if P then g δ else 0) = 2 * (if P then 2 else 0) := by
+        intro P _ g hg; split_ifs <;> simp [hg]
+      unfold fullOffset60 fullWeight60; simp only [Finset.sum_add_distrib]
+      rw [hcond _ r15_60 (by decide), hcond _ r60_60 (by decide), hcond _ r30_60 (by decide),
+        hcond _ r36_60 (by decide), hcond _ r72_60 (by decide), hcond _ r6_60 (by decide),
+        hcond _ r12_60 (by decide)]; ring
     have hsum : ∑ δ ∈ (60 : ℕ).divisors, r δ = 2 * k := by
       have h1' : ∑ δ ∈ (60 : ℕ).divisors, r δ =
           ∑ δ ∈ (60 : ℕ).divisors, (fullOffset60 r δ + 2 * ((r δ - fullOffset60 r δ) / 2)) :=
@@ -379,40 +352,15 @@ lemma E60_mul (a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60
       E60 b1 b2 b3 b4 b5 b6 b10 b12 b15 b20 b30 b60 =
     E60 (a1 + b1) (a2 + b2) (a3 + b3) (a4 + b4) (a5 + b5) (a6 + b6)
       (a10 + b10) (a12 + b12) (a15 + b15) (a20 + b20) (a30 + b30) (a60 + b60) := by
-  unfold E60
-  rw [etaFormalProd60_mul]
-  unfold etaFormalProd
+  unfold E60; rw [etaFormalProd60_mul]; unfold etaFormalProd
   refine Finset.prod_congr rfl fun δ hδ ↦ ?_
-  rw [divs60_eq] at hδ
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_singleton.mp hδ with rfl; simp [e60]
+  rw [divs60_eq] at hδ; simp only [Finset.mem_insert, Finset.mem_singleton] at hδ
+  rcases hδ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [e60]
 
 lemma E60_zero : E60 0 0 0 0 0 0 0 0 0 0 0 0 = 1 := by
-  unfold E60 etaFormalProd
-  refine Finset.prod_eq_one fun δ hδ ↦ ?_
-  rw [divs60_eq] at hδ
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_insert.mp hδ with rfl | hδ; · simp [e60]
-  rcases Finset.mem_singleton.mp hδ with rfl; simp [e60]
+  unfold E60 etaFormalProd; refine Finset.prod_eq_one fun δ hδ ↦ ?_
+  rw [divs60_eq] at hδ; simp only [Finset.mem_insert, Finset.mem_singleton] at hδ
+  rcases hδ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [e60]
 
 lemma isUnit_E60 (a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60 : ℤ) :
     IsUnit (E60 a1 a2 a3 a4 a5 a6 a10 a12 a15 a20 a30 a60) :=

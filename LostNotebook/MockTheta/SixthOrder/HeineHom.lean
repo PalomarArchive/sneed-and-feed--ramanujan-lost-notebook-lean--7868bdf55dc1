@@ -43,13 +43,18 @@ lemma constantCoeff_qPochhammerHom_pow {t u q : R⟦X⟧}
       rw [h2, PowerSeries.coeff_zero_eq_constantCoeff, map_sub, map_mul, ht, hu, zero_mul,
         sub_self, mul_zero]
 
+private lemma coeff_qPochhammerHom_mul_eq_zero_of_lt {t u q A : R⟦X⟧}
+    (ht : t.constantCoeff = 0) (hu : u.constantCoeff = 0) {n d : ℕ} (hd : d < n) :
+    (qPochhammerHom t u q n * A).coeff d = 0 := by
+  rw [PowerSeries.coeff_mul]
+  exact Finset.sum_eq_zero fun kl hkl ↦ by
+    have := HasAntidiagonal.mem_antidiagonal.mp hkl
+    rw [constantCoeff_qPochhammerHom_pow ht hu n kl.1 (by omega), zero_mul]
+
 lemma coeff_qPochhammerHom_term_eq_zero_of_lt {t u q : R⟦X⟧}
     (ht : t.constantCoeff = 0) (hu : u.constantCoeff = 0) {n d : ℕ} (hd : d < n) :
-    (qPochhammerHom t u q n * PowerSeries.invOfUnit (qPochhammer q q n) 1).coeff d = 0 := by
-  rw [PowerSeries.coeff_mul]
-  refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-  have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-  rw [constantCoeff_qPochhammerHom_pow ht hu n kl.1 (by omega), zero_mul]
+    (qPochhammerHom t u q n * PowerSeries.invOfUnit (qPochhammer q q n) 1).coeff d = 0 :=
+  coeff_qPochhammerHom_mul_eq_zero_of_lt ht hu hd
 
 /-- Homogeneous `q`-binomial series `∑_{n ≥ 0} (∏_{k < n} (t - u q^k)) / (q; q)_n`. -/
 noncomputable def qBinomHomSeries (t u q : R⟦X⟧) : R⟦X⟧ :=
@@ -59,39 +64,22 @@ private lemma qBinomHomSeries_sub_shift_u {t u q : R⟦X⟧}
     (ht : t.constantCoeff = 0) (hu : u.constantCoeff = 0) (hq : q.constantCoeff = 0) :
     qBinomHomSeries t u q = (1 - u) * qBinomHomSeries t (u * q) q := by
   have huq : (u * q).constantCoeff = 0 := by simp [hu]
-  have hdiff : qBinomHomSeries t u q - qBinomHomSeries t (u * q) q =
-      -u * qBinomHomSeries t (u * q) q := by
-    unfold qBinomHomSeries
-    rw [← psSum_sub]
-    have hord : ∀ n d, d < n →
-        (qPochhammerHom t u q n * PowerSeries.invOfUnit (qPochhammer q q n) 1 -
-          qPochhammerHom t (u * q) q n * PowerSeries.invOfUnit (qPochhammer q q n) 1).coeff d = 0 := by
-      intro n d hd
+  suffices hdiff : qBinomHomSeries t u q - qBinomHomSeries t (u * q) q =
+      -u * qBinomHomSeries t (u * q) q by linear_combination hdiff
+  unfold qBinomHomSeries
+  rw [← psSum_sub, psSum_succ (fun n d hd ↦ by
       rw [map_sub, coeff_qPochhammerHom_term_eq_zero_of_lt ht hu hd,
-        coeff_qPochhammerHom_term_eq_zero_of_lt ht huq hd, sub_self]
-    rw [psSum_succ hord]
-    simp only [qPochhammerHom_zero, qPochhammer_zero, invOfUnit_one_eq_one, mul_one, sub_self,
-      zero_add]
-    rw [← psSum_mul_left (-u) (fun n d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt ht huq hd)]
-    refine psSum_congr fun m ↦ ?_
-    have h1 : qPochhammerHom t u q (m + 1) - qPochhammerHom t (u * q) q (m + 1) =
-        -u * (1 - q ^ (m + 1)) * qPochhammerHom t (u * q) q m := by
-      rw [qPochhammerHom_succ', qPochhammerHom_succ]
-      have hp : u * q * q ^ m = u * q ^ (m + 1) := by rw [pow_succ', mul_assoc]
-      rw [hp]; ring
-    have hcc1 : (qPochhammer q q m).constantCoeff = 1 := constantCoeff_qPochhammer_eq_one hq m
-    have hcc2 : (1 - q ^ (m + 1)).constantCoeff = 1 := by
-      simp [map_pow, zero_pow (Nat.succ_ne_zero m), hq]
-    have hpoch : qPochhammer q q (m + 1) = qPochhammer q q m * (1 - q ^ (m + 1)) := by
-      rw [qPochhammer_succ, ← pow_succ']
-    rw [← sub_mul, h1, hpoch, ← invOfUnit_mul_invOfUnit hcc1 hcc2]
-    have hcan := mul_invOfUnit_of_eq_one hcc2
-    calc -u * (1 - q ^ (m + 1)) * qPochhammerHom t (u * q) q m *
-          (PowerSeries.invOfUnit (qPochhammer q q m) 1 * PowerSeries.invOfUnit (1 - q ^ (m + 1)) 1)
-        = -u * ((1 - q ^ (m + 1)) * PowerSeries.invOfUnit (1 - q ^ (m + 1)) 1) *
-            (qPochhammerHom t (u * q) q m * PowerSeries.invOfUnit (qPochhammer q q m) 1) := by ring
-      _ = _ := by rw [hcan, mul_one]
-  linear_combination hdiff
+        coeff_qPochhammerHom_term_eq_zero_of_lt ht huq hd, sub_self])]
+  simp only [qPochhammerHom_zero, qPochhammer_zero, invOfUnit_one_eq_one, mul_one, sub_self, zero_add]
+  rw [← psSum_mul_left (-u) (fun n d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt ht huq hd)]
+  refine psSum_congr fun m ↦ ?_
+  have hcc2 : (1 - q ^ (m + 1)).constantCoeff = 1 := by simp [map_pow, zero_pow (Nat.succ_ne_zero m), hq]
+  have h1 : qPochhammerHom t u q (m + 1) - qPochhammerHom t (u * q) q (m + 1) =
+      -u * (1 - q ^ (m + 1)) * qPochhammerHom t (u * q) q m := by
+    rw [qPochhammerHom_succ', qPochhammerHom_succ, show u * q * q ^ m = u * q ^ (m + 1) by rw [pow_succ', mul_assoc]]; ring
+  rw [← sub_mul, h1, qPochhammer_succ, ← pow_succ', ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq m) hcc2]
+  linear_combination (-u * qPochhammerHom t (u * q) q m * PowerSeries.invOfUnit (qPochhammer q q m) 1) *
+    mul_invOfUnit_of_eq_one hcc2
 
 private lemma qBinomHomSeries_sub_shift_both {t u q : R⟦X⟧}
     (ht : t.constantCoeff = 0) (hu : u.constantCoeff = 0) (hq : q.constantCoeff = 0) :
@@ -100,34 +88,19 @@ private lemma qBinomHomSeries_sub_shift_both {t u q : R⟦X⟧}
   have htq : (t * q).constantCoeff = 0 := by simp [ht]
   have huq : (u * q).constantCoeff = 0 := by simp [hu]
   unfold qBinomHomSeries
-  rw [← psSum_sub]
-  have hord : ∀ n d, d < n →
-      (qPochhammerHom t u q n * PowerSeries.invOfUnit (qPochhammer q q n) 1 -
-        qPochhammerHom (t * q) (u * q) q n * PowerSeries.invOfUnit (qPochhammer q q n) 1).coeff d = 0 := by
-    intro n d hd
-    rw [map_sub, coeff_qPochhammerHom_term_eq_zero_of_lt ht hu hd,
-      coeff_qPochhammerHom_term_eq_zero_of_lt htq huq hd, sub_self]
-  rw [psSum_succ hord]
-  simp only [qPochhammerHom_zero, qPochhammer_zero, invOfUnit_one_eq_one, mul_one, sub_self,
-    zero_add]
+  rw [← psSum_sub, psSum_succ (fun n d hd ↦ by
+      rw [map_sub, coeff_qPochhammerHom_term_eq_zero_of_lt ht hu hd,
+        coeff_qPochhammerHom_term_eq_zero_of_lt htq huq hd, sub_self])]
+  simp only [qPochhammerHom_zero, qPochhammer_zero, invOfUnit_one_eq_one, mul_one, sub_self, zero_add]
   rw [← psSum_mul_left (t - u) (fun n d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt ht huq hd)]
   refine psSum_congr fun m ↦ ?_
-  have hscale : qPochhammerHom (t * q) (u * q) q (m + 1) =
-      q ^ (m + 1) * qPochhammerHom t u q (m + 1) := by
+  have hcc2 : (1 - q ^ (m + 1)).constantCoeff = 1 := by simp [map_pow, zero_pow (Nat.succ_ne_zero m), hq]
+  have hscale : qPochhammerHom (t * q) (u * q) q (m + 1) = q ^ (m + 1) * qPochhammerHom t u q (m + 1) := by
     simpa [mul_comm] using qPochhammerHom_scale q t u q (m + 1)
-  have hcc1 : (qPochhammer q q m).constantCoeff = 1 := constantCoeff_qPochhammer_eq_one hq m
-  have hcc2 : (1 - q ^ (m + 1)).constantCoeff = 1 := by
-    simp [map_pow, zero_pow (Nat.succ_ne_zero m), hq]
-  have hpoch : qPochhammer q q (m + 1) = qPochhammer q q m * (1 - q ^ (m + 1)) := by
-    rw [qPochhammer_succ, ← pow_succ']
-  rw [← sub_mul, hscale, hpoch, ← invOfUnit_mul_invOfUnit hcc1 hcc2]
-  have hcan := mul_invOfUnit_of_eq_one hcc2
-  calc (qPochhammerHom t u q (m + 1) - q ^ (m + 1) * qPochhammerHom t u q (m + 1)) *
-        (PowerSeries.invOfUnit (qPochhammer q q m) 1 * PowerSeries.invOfUnit (1 - q ^ (m + 1)) 1)
-      = ((1 - q ^ (m + 1)) * PowerSeries.invOfUnit (1 - q ^ (m + 1)) 1) *
-          (qPochhammerHom t u q (m + 1) * PowerSeries.invOfUnit (qPochhammer q q m) 1) := by ring
-    _ = (t - u) * (qPochhammerHom t (u * q) q m * PowerSeries.invOfUnit (qPochhammer q q m) 1) := by
-          rw [hcan, one_mul, qPochhammerHom_succ']; ring
+  rw [← sub_mul, hscale, qPochhammer_succ, ← pow_succ',
+    ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq m) hcc2, qPochhammerHom_succ']
+  linear_combination ((t - u) * qPochhammerHom t (u * q) q m * PowerSeries.invOfUnit (qPochhammer q q m) 1) *
+    mul_invOfUnit_of_eq_one hcc2
 
 /-- **Homogeneous `q`-Binomial Theorem** (division-free over any `CommRing R`):
 `(t; q)_∞ · ∑_{n ≥ 0} (∏_{k < n} (t - u q^k)) / (q; q)_n = (u; q)_∞`. -/
@@ -139,58 +112,83 @@ theorem qBinom_hom {t u q : R⟦X⟧}
     intro t' u' ht' hu'
     have h1 := qBinomHomSeries_sub_shift_u ht' hu' hq
     have h2 := qBinomHomSeries_sub_shift_both ht' hu' hq
-    have h3 : qBinomHomSeries (t' * q) (u' * q) q = (1 - t') * qBinomHomSeries t' (u' * q) q := by
-      linear_combination h1 - h2
-    calc (1 - t') * qBinomHomSeries t' u' q
-        = (1 - t') * ((1 - u') * qBinomHomSeries t' (u' * q) q) := by rw [h1]
-      _ = (1 - u') * ((1 - t') * qBinomHomSeries t' (u' * q) q) := by ring
-      _ = (1 - u') * qBinomHomSeries (t' * q) (u' * q) q := by rw [← h3]
+    linear_combination (1 - t') * h1 - (1 - u') * (h1 - h2)
   have hiter : ∀ N : ℕ,
       qPochhammer t q N * qBinomHomSeries t u q =
         qPochhammer u q N * qBinomHomSeries (t * q ^ N) (u * q ^ N) q := by
-    intro N
-    induction N with
+    intro N; induction N with
     | zero => simp
     | succ N ih =>
-      rw [qPochhammer_succ, qPochhammer_succ, mul_assoc, mul_comm (1 - t * q ^ N), ← mul_assoc, ih]
-      have htN : (t * q ^ N).constantCoeff = 0 := by simp [ht]
-      have huN : (u * q ^ N).constantCoeff = 0 := by simp [hu]
-      have hs := hstep (t * q ^ N) (u * q ^ N) htN huN
-      have htp : t * q ^ N * q = t * q ^ (N + 1) := by rw [pow_succ, mul_assoc]
-      have hup : u * q ^ N * q = u * q ^ (N + 1) := by rw [pow_succ, mul_assoc]
-      rw [htp, hup] at hs
-      calc qPochhammer u q N * qBinomHomSeries (t * q ^ N) (u * q ^ N) q * (1 - t * q ^ N)
-          = qPochhammer u q N * ((1 - t * q ^ N) * qBinomHomSeries (t * q ^ N) (u * q ^ N) q) := by ring
-        _ = qPochhammer u q N * ((1 - u * q ^ N) * qBinomHomSeries (t * q ^ (N + 1)) (u * q ^ (N + 1)) q) := by
-              rw [hs]
-        _ = _ := by ring
-  ext d
-  set N := d + 1
+      rw [qPochhammer_succ, qPochhammer_succ]
+      have hs := hstep (t * q ^ N) (u * q ^ N) (by simp [ht]) (by simp [hu])
+      rw [show t * q ^ N * q = t * q ^ (N + 1) by rw [pow_succ, mul_assoc],
+        show u * q ^ N * q = u * q ^ (N + 1) by rw [pow_succ, mul_assoc]] at hs
+      linear_combination (1 - t * q ^ N) * ih + qPochhammer u q N * hs
+  ext d; set N := d + 1
   have h1 : (qPochhammerInf t q * qBinomHomSeries t u q).coeff d =
       (qPochhammer t q N * qBinomHomSeries t u q).coeff d :=
     coeff_mul_eq_of_forall_coeff_eq
-      (fun s hs ↦ (coeff_qPochhammer_eq_coeff_qPochhammerInf hq (by omega)).symm)
-      (fun _ _ ↦ rfl)
+      (fun s hs ↦ (coeff_qPochhammer_eq_coeff_qPochhammerInf hq (by omega)).symm) (fun _ _ ↦ rfl)
   have h2 : ∀ s ≤ d, (qBinomHomSeries (t * q ^ N) (u * q ^ N) q).coeff s = (1 : R⟦X⟧).coeff s := by
-    intro s hs
-    unfold qBinomHomSeries
+    intro s hs; unfold qBinomHomSeries
     rw [coeff_psSum, map_sum, Finset.sum_eq_single 0]
     · simp [invOfUnit_one_eq_one]
     · intro k _ hk0
-      have hre : qPochhammerHom (t * q ^ N) (u * q ^ N) q k *
-            PowerSeries.invOfUnit (qPochhammer q q k) 1 =
-          (qPochhammerHom t u q k * PowerSeries.invOfUnit (qPochhammer q q k) 1) * (q ^ N) ^ k := by
-        rw [show qPochhammerHom (t * q ^ N) (u * q ^ N) q k =
-              (q ^ N) ^ k * qPochhammerHom t u q k by
-            simpa [mul_comm] using qPochhammerHom_scale (q ^ N) t u q k]
-        ring
-      rw [hre, ← pow_mul]
-      exact coeff_mul_pow_eq_zero_of_lt hq (by
-        have : N ≤ N * k := Nat.le_mul_of_pos_right N (Nat.pos_of_ne_zero hk0)
-        omega)
-    · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.succ_pos s)) hnot
+      rw [show qPochhammerHom (t * q ^ N) (u * q ^ N) q k * PowerSeries.invOfUnit (qPochhammer q q k) 1 =
+          (qPochhammerHom t u q k * PowerSeries.invOfUnit (qPochhammer q q k) 1) * q ^ (N * k) by
+        rw [pow_mul, show qPochhammerHom (t * q ^ N) (u * q ^ N) q k =
+            (q ^ N) ^ k * qPochhammerHom t u q k by simpa [mul_comm] using qPochhammerHom_scale (q ^ N) t u q k]; ring]
+      exact coeff_mul_pow_eq_zero_of_lt hq (by have := Nat.le_mul_of_pos_right N (Nat.pos_of_ne_zero hk0); omega)
+    · intro hnot; exact (hnot (Finset.mem_range.mpr (Nat.succ_pos s))).elim
   rw [h1, hiter N, coeff_mul_eq_of_forall_coeff_eq (fun _ _ ↦ rfl) h2, mul_one,
     coeff_qPochhammer_eq_coeff_qPochhammerInf hq (Nat.lt_succ_self d)]
+
+private lemma qPochhammerInf_mul_qBinom_shift {a b q W D : R⟦X⟧}
+    (ha : a.constantCoeff = 0) (hb : b.constantCoeff = 0) (hq : q.constantCoeff = 0)
+    (hD : D.constantCoeff = 1) (k : ℕ) :
+    qPochhammerInf a q * (W * PowerSeries.invOfUnit D 1 * qBinomHomSeries (a * q ^ k) (b * q ^ k) q) =
+      qPochhammerInf b q * (W * qPochhammer a q k * PowerSeries.invOfUnit (D * qPochhammer b q k) 1) := by
+  have hak : (a * q ^ k).constantCoeff = 0 := by simp [ha]
+  have hbk : (b * q ^ k).constantCoeff = 0 := by simp [hb]
+  have hcc_b : (qPochhammer b q k).constantCoeff = 1 := constantCoeff_qPochhammer_eq_one hb k
+  have hcc_ak : (qPochhammerInf (a * q ^ k) q).constantCoeff = 1 := constantCoeff_qPochhammerInf_eq_one hak
+  rw [← invOfUnit_mul_invOfUnit hD hcc_b]
+  apply (isUnit_of_constantCoeff_eq_one hcc_b).mul_left_cancel
+  have hqb := qBinom_hom hak hbk hq
+  have hsa := qPochhammerInf_eq_qPochhammer_mul_shift (a := a) hq k
+  have hsb := qPochhammerInf_eq_qPochhammer_mul_shift (a := b) hq k
+  have hcan := mul_invOfUnit_of_eq_one hcc_b
+  calc qPochhammer b q k * (qPochhammerInf a q * (W * PowerSeries.invOfUnit D 1 * qBinomHomSeries (a * q ^ k) (b * q ^ k) q))
+      = qPochhammer a q k * qPochhammer b q k * W * PowerSeries.invOfUnit D 1 *
+          (qPochhammerInf (a * q ^ k) q * qBinomHomSeries (a * q ^ k) (b * q ^ k) q) := by rw [hsa]; ring
+    _ = qPochhammer a q k * (qPochhammer b q k * qPochhammerInf (b * q ^ k) q) *
+          (W * PowerSeries.invOfUnit D 1) := by rw [hqb]; ring
+    _ = qPochhammerInf b q * (W * qPochhammer a q k * PowerSeries.invOfUnit D 1 *
+          (qPochhammer b q k * PowerSeries.invOfUnit (qPochhammer b q k) 1)) := by rw [← hsb, hcan, mul_one]; ring
+    _ = _ := by ring
+
+private lemma psSum_scale_qBinomHom {a b q W s : R⟦X⟧}
+    (ha : a.constantCoeff = 0) (hb : b.constantCoeff = 0) :
+    psSum (fun m ↦ W * (qPochhammerHom a b q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 * s ^ m)) =
+      W * qBinomHomSeries (a * s) (b * s) q := by
+  have has : (a * s).constantCoeff = 0 := by simp [ha]
+  have hbs : (b * s).constantCoeff = 0 := by simp [hb]
+  rw [qBinomHomSeries, ← psSum_mul_left W (fun m d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt has hbs hd)]
+  refine psSum_congr fun m ↦ ?_
+  rw [show qPochhammerHom (a * s) (b * s) q m = s ^ m * qPochhammerHom a b q m by
+    simpa [mul_comm] using qPochhammerHom_scale s a b q m]; ring
+
+private lemma coeff_double_hom_eq_zero {t u q₁ b c q₂ A : R⟦X⟧}
+    (ht : t.constantCoeff = 0) (hu : u.constantCoeff = 0)
+    (hb : b.constantCoeff = 0) (hc : c.constantCoeff = 0) {n m d : ℕ} (hd : d < n + m) :
+    (A * (qPochhammerHom t u q₁ n * qPochhammerHom b c q₂ m)).coeff d = 0 := by
+  refine coeff_mul_eq_zero_of_right_forall_le fun j hj ↦ ?_
+  rw [PowerSeries.coeff_mul]
+  exact Finset.sum_eq_zero fun kl hkl ↦ by
+    have := HasAntidiagonal.mem_antidiagonal.mp hkl
+    by_cases h1 : kl.1 < n
+    · rw [constantCoeff_qPochhammerHom_pow ht hu n kl.1 h1, zero_mul]
+    · rw [constantCoeff_qPochhammerHom_pow hb hc m kl.2 (by omega), mul_zero]
 
 /-- **Homogeneous Andrews `A₃` Transformation** (Lovejoy 2009, Eq. (1.9), division-free):
 `(c; q)_∞ (t; q²)_∞ · ∑_{n ≥ 0} (∏_{k < n} (t - u q^{2k})) (b; q)_{2n} / ((q²; q²)_n (c; q)_{2n})`
@@ -207,168 +205,48 @@ theorem andrews_heine_A3_hom {b c q t u : R⟦X⟧}
   have hq2 : (q ^ 2).constantCoeff = 0 := by simp [hq]
   let F : ℕ → ℕ → R⟦X⟧ := fun n m ↦
     qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-      qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 *
-      q ^ (2 * n * m)
-  have hF_ord : ∀ n m d, d < n + m → (F n m).coeff d = 0 := by
-    intro n m d hd
-    dsimp only [F]
-    have hre : qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-          qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (2 * n * m) =
-        (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-          PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (2 * n * m)) *
-          (qPochhammerHom t u (q ^ 2) n * qPochhammerHom b c q m) := by ring
-    rw [hre]
-    refine coeff_mul_eq_zero_of_right_forall_le fun j hj ↦ ?_
-    rw [PowerSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-    have hsum : kl.1 + kl.2 = j := HasAntidiagonal.mem_antidiagonal.mp hkl
-    by_cases h1 : kl.1 < n
-    · rw [constantCoeff_qPochhammerHom_pow ht hu n kl.1 h1, zero_mul]
-    · rw [constantCoeff_qPochhammerHom_pow hb hc m kl.2 (by omega), mul_zero]
-  have hord_LHS : ∀ n d, d < n →
-      (qPochhammerHom t u (q ^ 2) n * qPochhammer b q (2 * n) *
-        PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q (2 * n)) 1).coeff d = 0 := by
-    intro n d hd
-    rw [mul_assoc, PowerSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-    have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-    rw [constantCoeff_qPochhammerHom_pow ht hu n kl.1 (by omega), zero_mul]
-  have hord_RHS : ∀ m d, d < m →
-      (qPochhammerHom b c q m * qPochhammer t (q ^ 2) m *
-        PowerSeries.invOfUnit (qPochhammer q q m * qPochhammer u (q ^ 2) m) 1).coeff d = 0 := by
-    intro m d hd
-    rw [mul_assoc, PowerSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-    have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-    rw [constantCoeff_qPochhammerHom_pow hb hc m kl.1 (by omega), zero_mul]
+      qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (2 * n * m)
+  have hF_ord : ∀ n m d, d < n + m → (F n m).coeff d = 0 := fun n m d hd ↦ by
+    rw [show F n m = (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
+        PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (2 * n * m)) *
+        (qPochhammerHom t u (q ^ 2) n * qPochhammerHom b c q m) by dsimp [F]; ring]
+    exact coeff_double_hom_eq_zero ht hu hb hc hd
   have hLHS : qPochhammerInf c q *
       psSum (fun n ↦ qPochhammerHom t u (q ^ 2) n * qPochhammer b q (2 * n) *
         PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q (2 * n)) 1) =
       qPochhammerInf b q * psSum (fun n ↦ psSum (fun m ↦ F n m)) := by
-    rw [← psSum_mul_left (qPochhammerInf c q) hord_LHS, ← psSum_mul_left (qPochhammerInf b q)]
-    · refine psSum_congr fun n ↦ ?_
-      have hbn : (b * q ^ (2 * n)).constantCoeff = 0 := by simp [hb]
-      have hcn : (c * q ^ (2 * n)).constantCoeff = 0 := by simp [hc]
-      have hqb := qBinom_hom hbn hcn hq
-      have hshift_b := qPochhammerInf_eq_qPochhammer_mul_shift (a := b) hq (2 * n)
-      have hshift_c := qPochhammerInf_eq_qPochhammer_mul_shift (a := c) hq (2 * n)
-      have hinner : psSum (fun m ↦ F n m) =
-          qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-            qBinomHomSeries (b * q ^ (2 * n)) (c * q ^ (2 * n)) q := by
-        rw [qBinomHomSeries, ← psSum_mul_left _ (fun m d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt hbn hcn hd)]
-        refine psSum_congr fun m ↦ ?_
-        dsimp only [F]
-        have hsc : qPochhammerHom (b * q ^ (2 * n)) (c * q ^ (2 * n)) q m =
-            q ^ (2 * n * m) * qPochhammerHom b c q m := by
-          have hexp : (q ^ (2 * n)) ^ m = q ^ (2 * n * m) := (pow_mul q (2 * n) m).symm
-          rw [← hexp]
-          simpa [mul_comm] using qPochhammerHom_scale (q ^ (2 * n)) b c q m
-        rw [hsc]; ring
-      rw [hinner]
-      have hcc_bn : (qPochhammerInf (b * q ^ (2 * n)) q).constantCoeff = 1 :=
-        constantCoeff_qPochhammerInf_eq_one hbn
-      have hinv_bn : qBinomHomSeries (b * q ^ (2 * n)) (c * q ^ (2 * n)) q =
-          qPochhammerInf (c * q ^ (2 * n)) q *
-            PowerSeries.invOfUnit (qPochhammerInf (b * q ^ (2 * n)) q) 1 := by
-        apply (isUnit_of_constantCoeff_eq_one hcc_bn).mul_left_cancel
-        rw [hqb, mul_left_comm, mul_invOfUnit_of_eq_one hcc_bn, mul_one]
-      rw [hinv_bn, ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq2 n)
-        (constantCoeff_qPochhammer_eq_one hc (2 * n))]
-      have hc1 := mul_invOfUnit_of_eq_one (constantCoeff_qPochhammer_eq_one (q := q) hc (2 * n))
-      have hc2 := mul_invOfUnit_of_eq_one hcc_bn
-      calc qPochhammerInf c q *
-            (qPochhammerHom t u (q ^ 2) n * qPochhammer b q (2 * n) *
-              (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-                PowerSeries.invOfUnit (qPochhammer c q (2 * n)) 1))
-          = (qPochhammer c q (2 * n) * PowerSeries.invOfUnit (qPochhammer c q (2 * n)) 1) *
-              qPochhammerInf (c * q ^ (2 * n)) q * qPochhammer b q (2 * n) *
-              (qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1) := by
-              rw [hshift_c]; ring
-        _ = qPochhammer b q (2 * n) *
-              (qPochhammerInf (b * q ^ (2 * n)) q *
-                PowerSeries.invOfUnit (qPochhammerInf (b * q ^ (2 * n)) q) 1) *
-              qPochhammerInf (c * q ^ (2 * n)) q *
-              (qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1) := by
-              rw [hc1, one_mul, hc2, mul_one]; ring
-        _ = (qPochhammer b q (2 * n) * qPochhammerInf (b * q ^ (2 * n)) q) *
-              (qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-                (qPochhammerInf (c * q ^ (2 * n)) q *
-                  PowerSeries.invOfUnit (qPochhammerInf (b * q ^ (2 * n)) q) 1)) := by ring
-        _ = _ := by rw [← hshift_b]
-    · intro n d hd
-      rw [coeff_psSum, map_sum]
-      exact Finset.sum_eq_zero fun m _ ↦ hF_ord n m d (by omega)
+    rw [← psSum_mul_left (qPochhammerInf c q) (fun n d hd ↦ by
+        rw [mul_assoc]; exact coeff_qPochhammerHom_mul_eq_zero_of_lt ht hu hd),
+      ← psSum_mul_left (qPochhammerInf b q) (fun n d hd ↦ by
+        rw [coeff_psSum, map_sum]; exact Finset.sum_eq_zero fun m _ ↦ hF_ord n m d (by omega))]
+    refine psSum_congr fun n ↦ ?_
+    have hinner : psSum (fun m ↦ F n m) =
+        qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
+          qBinomHomSeries (b * q ^ (2 * n)) (c * q ^ (2 * n)) q := by
+      rw [← psSum_scale_qBinomHom hb hc]
+      exact psSum_congr fun m ↦ by dsimp [F]; rw [← pow_mul]; ring
+    rw [hinner]
+    exact (qPochhammerInf_mul_qBinom_shift hb hc hq (constantCoeff_qPochhammer_eq_one hq2 n) (2 * n)).symm
   have hRHS : qPochhammerInf t (q ^ 2) * psSum (fun m ↦ psSum (fun n ↦ F n m)) =
       qPochhammerInf u (q ^ 2) *
         psSum (fun m ↦ qPochhammerHom b c q m * qPochhammer t (q ^ 2) m *
           PowerSeries.invOfUnit (qPochhammer q q m * qPochhammer u (q ^ 2) m) 1) := by
-    rw [← psSum_mul_left (qPochhammerInf u (q ^ 2)) hord_RHS,
-      ← psSum_mul_left (qPochhammerInf t (q ^ 2))]
-    · refine psSum_congr fun m ↦ ?_
-      have htm : (t * (q ^ 2) ^ m).constantCoeff = 0 := by simp [ht]
-      have hum : (u * (q ^ 2) ^ m).constantCoeff = 0 := by simp [hu]
-      have hqb := qBinom_hom htm hum hq2
-      have hshift_t := qPochhammerInf_eq_qPochhammer_mul_shift (a := t) hq2 m
-      have hshift_u := qPochhammerInf_eq_qPochhammer_mul_shift (a := u) hq2 m
-      have hinner : psSum (fun n ↦ F n m) =
-          qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 *
-            qBinomHomSeries (t * (q ^ 2) ^ m) (u * (q ^ 2) ^ m) (q ^ 2) := by
-        rw [qBinomHomSeries, ← psSum_mul_left _ (fun n d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt htm hum hd)]
-        refine psSum_congr fun n ↦ ?_
-        dsimp only [F]
-        have hsc : qPochhammerHom (t * (q ^ 2) ^ m) (u * (q ^ 2) ^ m) (q ^ 2) n =
-            q ^ (2 * n * m) * qPochhammerHom t u (q ^ 2) n := by
-          have hexp : ((q ^ 2) ^ m) ^ n = q ^ (2 * n * m) := by
-            rw [← pow_mul, ← pow_mul]; congr 1; ring
-          rw [← hexp]
-          simpa [mul_comm] using qPochhammerHom_scale ((q ^ 2) ^ m) t u (q ^ 2) n
-        rw [hsc]; ring
-      rw [hinner]
-      have hcc_tm : (qPochhammerInf (t * (q ^ 2) ^ m) (q ^ 2)).constantCoeff = 1 :=
-        constantCoeff_qPochhammerInf_eq_one htm
-      have hinv_tm : qBinomHomSeries (t * (q ^ 2) ^ m) (u * (q ^ 2) ^ m) (q ^ 2) =
-          qPochhammerInf (u * (q ^ 2) ^ m) (q ^ 2) *
-            PowerSeries.invOfUnit (qPochhammerInf (t * (q ^ 2) ^ m) (q ^ 2)) 1 := by
-        apply (isUnit_of_constantCoeff_eq_one hcc_tm).mul_left_cancel
-        rw [hqb, mul_left_comm, mul_invOfUnit_of_eq_one hcc_tm, mul_one]
-      rw [hinv_tm, ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq m)
-        (constantCoeff_qPochhammer_eq_one hu m)]
-      have hc1 := mul_invOfUnit_of_eq_one (constantCoeff_qPochhammer_eq_one (q := q ^ 2) hu m)
-      have hc2 := mul_invOfUnit_of_eq_one hcc_tm
-      calc qPochhammerInf t (q ^ 2) *
-            (qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 *
-              (qPochhammerInf (u * (q ^ 2) ^ m) (q ^ 2) *
-                PowerSeries.invOfUnit (qPochhammerInf (t * (q ^ 2) ^ m) (q ^ 2)) 1))
-          = qPochhammer t (q ^ 2) m *
-              (qPochhammerInf (t * (q ^ 2) ^ m) (q ^ 2) *
-                PowerSeries.invOfUnit (qPochhammerInf (t * (q ^ 2) ^ m) (q ^ 2)) 1) *
-              qPochhammerInf (u * (q ^ 2) ^ m) (q ^ 2) *
-              (qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1) := by
-              rw [hshift_t]; ring
-        _ = qPochhammer t (q ^ 2) m *
-              (qPochhammer u (q ^ 2) m * PowerSeries.invOfUnit (qPochhammer u (q ^ 2) m) 1) *
-              qPochhammerInf (u * (q ^ 2) ^ m) (q ^ 2) *
-              (qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1) := by
-              rw [hc2, mul_one, hc1, mul_one]
-        _ = (qPochhammer u (q ^ 2) m * qPochhammerInf (u * (q ^ 2) ^ m) (q ^ 2)) *
-              (qPochhammerHom b c q m * qPochhammer t (q ^ 2) m *
-                (PowerSeries.invOfUnit (qPochhammer q q m) 1 *
-                  PowerSeries.invOfUnit (qPochhammer u (q ^ 2) m) 1)) := by ring
-        _ = _ := by rw [← hshift_u]
-    · intro m d hd
-      rw [coeff_psSum, map_sum]
-      exact Finset.sum_eq_zero fun n _ ↦ hF_ord n m d (by omega)
-  calc qPochhammerInf c q * qPochhammerInf t (q ^ 2) *
-        psSum (fun n ↦ qPochhammerHom t u (q ^ 2) n * qPochhammer b q (2 * n) *
-          PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q (2 * n)) 1)
-      = qPochhammerInf t (q ^ 2) * (qPochhammerInf c q *
-          psSum (fun n ↦ qPochhammerHom t u (q ^ 2) n * qPochhammer b q (2 * n) *
-            PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q (2 * n)) 1)) := by ring
-    _ = qPochhammerInf b q * (qPochhammerInf t (q ^ 2) * psSum (fun n ↦ psSum (fun m ↦ F n m))) := by
-          rw [hLHS]; ring
-    _ = qPochhammerInf b q * (qPochhammerInf t (q ^ 2) * psSum (fun m ↦ psSum (fun n ↦ F n m))) := by
-          rw [psSum_swap]
-    _ = _ := by rw [hRHS]; ring
+    rw [← psSum_mul_left (qPochhammerInf u (q ^ 2)) (fun m d hd ↦ by
+        rw [mul_assoc]; exact coeff_qPochhammerHom_mul_eq_zero_of_lt hb hc hd),
+      ← psSum_mul_left (qPochhammerInf t (q ^ 2)) (fun m d hd ↦ by
+        rw [coeff_psSum, map_sum]; exact Finset.sum_eq_zero fun n _ ↦ hF_ord n m d (by omega))]
+    refine psSum_congr fun m ↦ ?_
+    have hinner : psSum (fun n ↦ F n m) =
+        qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 *
+          qBinomHomSeries (t * (q ^ 2) ^ m) (u * (q ^ 2) ^ m) (q ^ 2) := by
+      rw [← psSum_scale_qBinomHom ht hu]
+      exact psSum_congr fun n ↦ by
+        dsimp [F]; rw [← pow_mul, ← pow_mul, show 2 * (m * n) = 2 * n * m by ring]; ring
+    rw [hinner]
+    exact qPochhammerInf_mul_qBinom_shift ht hu hq2 (constantCoeff_qPochhammer_eq_one hq m) m
+  have hsw := psSum_swap F
+  linear_combination qPochhammerInf t (q ^ 2) * hLHS + qPochhammerInf b q * hRHS +
+    qPochhammerInf b q * qPochhammerInf t (q ^ 2) * hsw
 
 /-- Splitting a `psSum` into even and odd indices (`∑_{m ≥ 0} f m = ∑_{k ≥ 0} f (2k) + ∑_{k ≥ 0} f (2k+1)`). -/
 lemma psSum_even_odd (f : ℕ → R⟦X⟧) (hf : ∀ m d, d < m → (f m).coeff d = 0) :
@@ -381,13 +259,11 @@ lemma psSum_even_odd (f : ℕ → R⟦X⟧) (hf : ∀ m d, d < m → (f m).coeff
   congr 1
   suffices hM : ∀ M : ℕ, ∑ n ∈ Finset.range (2 * M), f n =
       ∑ k ∈ Finset.range M, (f (2 * k) + f (2 * k + 1)) from hM (d + 1)
-  intro M
-  induction M with
+  intro M; induction M with
   | zero => simp
   | succ N ih =>
     rw [show 2 * (N + 1) = 2 * N + 1 + 1 by ring, Finset.sum_range_succ, Finset.sum_range_succ,
-      ih, Finset.sum_range_succ]
-    ring
+      ih, Finset.sum_range_succ]; ring
 
 /-- **Homogeneous Andrews `A₁` Transformation** (Lovejoy 2009, Eq. (1.10), division-free):
 splits the inner sum by parity of `m`, turning `q^{n m}` into `(q²)^{n k}` and `q^n (q²)^{n k}`. -/
@@ -408,234 +284,69 @@ theorem andrews_heine_A1_hom {b c q t u : R⟦X⟧}
   have huq : (u * q).constantCoeff = 0 := by simp [hu]
   let F : ℕ → ℕ → R⟦X⟧ := fun n m ↦
     qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-      qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 *
-      q ^ (n * m)
-  have hF_ord : ∀ n m d, d < n + m → (F n m).coeff d = 0 := by
-    intro n m d hd
-    dsimp only [F]
-    have hre : qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-          qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (n * m) =
-        (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-          PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (n * m)) *
-          (qPochhammerHom t u (q ^ 2) n * qPochhammerHom b c q m) := by ring
-    rw [hre]
-    refine coeff_mul_eq_zero_of_right_forall_le fun j hj ↦ ?_
-    rw [PowerSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-    have hsum : kl.1 + kl.2 = j := HasAntidiagonal.mem_antidiagonal.mp hkl
-    by_cases h1 : kl.1 < n
-    · rw [constantCoeff_qPochhammerHom_pow ht hu n kl.1 h1, zero_mul]
-    · rw [constantCoeff_qPochhammerHom_pow hb hc m kl.2 (by omega), mul_zero]
-  have hord_LHS : ∀ n d, d < n →
-      (qPochhammerHom t u (q ^ 2) n * qPochhammer b q n *
-        PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q n) 1).coeff d = 0 := by
-    intro n d hd
-    rw [mul_assoc, PowerSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-    have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-    rw [constantCoeff_qPochhammerHom_pow ht hu n kl.1 (by omega), zero_mul]
-  have hord_m : ∀ m d, d < m → (psSum fun n ↦ F n m).coeff d = 0 := by
-    intro m d hd
-    rw [coeff_psSum, map_sum]
-    exact Finset.sum_eq_zero fun n _ ↦ hF_ord n m d (by omega)
-  have hord_ev : ∀ k d, d < k →
-      (qPochhammerHom b c q (2 * k) * qPochhammer t (q ^ 2) k *
-        PowerSeries.invOfUnit (qPochhammer q q (2 * k) * qPochhammer u (q ^ 2) k) 1).coeff d = 0 := by
-    intro k d hd
-    rw [mul_assoc, PowerSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-    have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-    rw [constantCoeff_qPochhammerHom_pow hb hc (2 * k) kl.1 (by omega), zero_mul]
-  have hord_od : ∀ k d, d < k →
-      (qPochhammerHom b c q (2 * k + 1) * qPochhammer (t * q) (q ^ 2) k *
-        PowerSeries.invOfUnit (qPochhammer q q (2 * k + 1) * qPochhammer (u * q) (q ^ 2) k) 1).coeff d = 0 := by
-    intro k d hd
-    rw [mul_assoc, PowerSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-    have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-    rw [constantCoeff_qPochhammerHom_pow hb hc (2 * k + 1) kl.1 (by omega), zero_mul]
+      qPochhammerHom b c q m * PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (n * m)
+  have hF_ord : ∀ n m d, d < n + m → (F n m).coeff d = 0 := fun n m d hd ↦ by
+    rw [show F n m = (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
+        PowerSeries.invOfUnit (qPochhammer q q m) 1 * q ^ (n * m)) *
+        (qPochhammerHom t u (q ^ 2) n * qPochhammerHom b c q m) by dsimp [F]; ring]
+    exact coeff_double_hom_eq_zero ht hu hb hc hd
+  have hord_m : ∀ m d, d < m → (psSum fun n ↦ F n m).coeff d = 0 := fun m d hd ↦ by
+    rw [coeff_psSum, map_sum]; exact Finset.sum_eq_zero fun n _ ↦ hF_ord n m d (by omega)
   have hLHS : qPochhammerInf c q *
       psSum (fun n ↦ qPochhammerHom t u (q ^ 2) n * qPochhammer b q n *
         PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q n) 1) =
       qPochhammerInf b q * psSum (fun n ↦ psSum (fun m ↦ F n m)) := by
-    rw [← psSum_mul_left (qPochhammerInf c q) hord_LHS, ← psSum_mul_left (qPochhammerInf b q)]
-    · refine psSum_congr fun n ↦ ?_
-      have hbn : (b * q ^ n).constantCoeff = 0 := by simp [hb]
-      have hcn : (c * q ^ n).constantCoeff = 0 := by simp [hc]
-      have hqb := qBinom_hom hbn hcn hq
-      have hshift_b := qPochhammerInf_eq_qPochhammer_mul_shift (a := b) hq n
-      have hshift_c := qPochhammerInf_eq_qPochhammer_mul_shift (a := c) hq n
-      have hinner : psSum (fun m ↦ F n m) =
-          qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-            qBinomHomSeries (b * q ^ n) (c * q ^ n) q := by
-        rw [qBinomHomSeries, ← psSum_mul_left _ (fun m d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt hbn hcn hd)]
-        refine psSum_congr fun m ↦ ?_
-        dsimp only [F]
-        have hsc : qPochhammerHom (b * q ^ n) (c * q ^ n) q m =
-            q ^ (n * m) * qPochhammerHom b c q m := by
-          rw [pow_mul]
-          simpa [mul_comm] using qPochhammerHom_scale (q ^ n) b c q m
-        rw [hsc]; ring
-      rw [hinner]
-      have hcc_bn : (qPochhammerInf (b * q ^ n) q).constantCoeff = 1 :=
-        constantCoeff_qPochhammerInf_eq_one hbn
-      have hinv_bn : qBinomHomSeries (b * q ^ n) (c * q ^ n) q =
-          qPochhammerInf (c * q ^ n) q * PowerSeries.invOfUnit (qPochhammerInf (b * q ^ n) q) 1 := by
-        apply (isUnit_of_constantCoeff_eq_one hcc_bn).mul_left_cancel
-        rw [hqb, mul_left_comm, mul_invOfUnit_of_eq_one hcc_bn, mul_one]
-      rw [hinv_bn, ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq2 n)
-        (constantCoeff_qPochhammer_eq_one hc n)]
-      have hc1 := mul_invOfUnit_of_eq_one (constantCoeff_qPochhammer_eq_one (q := q) hc n)
-      have hc2 := mul_invOfUnit_of_eq_one hcc_bn
-      calc qPochhammerInf c q *
-            (qPochhammerHom t u (q ^ 2) n * qPochhammer b q n *
-              (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-                PowerSeries.invOfUnit (qPochhammer c q n) 1))
-          = (qPochhammer c q n * PowerSeries.invOfUnit (qPochhammer c q n) 1) *
-              qPochhammerInf (c * q ^ n) q * qPochhammer b q n *
-              (qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1) := by
-              rw [hshift_c]; ring
-        _ = qPochhammer b q n *
-              (qPochhammerInf (b * q ^ n) q * PowerSeries.invOfUnit (qPochhammerInf (b * q ^ n) q) 1) *
-              qPochhammerInf (c * q ^ n) q *
-              (qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1) := by
-              rw [hc1, one_mul, hc2, mul_one]; ring
-        _ = (qPochhammer b q n * qPochhammerInf (b * q ^ n) q) *
-              (qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
-                (qPochhammerInf (c * q ^ n) q * PowerSeries.invOfUnit (qPochhammerInf (b * q ^ n) q) 1)) := by ring
-        _ = _ := by rw [← hshift_b]
-    · intro n d hd
-      rw [coeff_psSum, map_sum]
-      exact Finset.sum_eq_zero fun m _ ↦ hF_ord n m d (by omega)
+    rw [← psSum_mul_left (qPochhammerInf c q) (fun n d hd ↦ by
+        rw [mul_assoc]; exact coeff_qPochhammerHom_mul_eq_zero_of_lt ht hu hd),
+      ← psSum_mul_left (qPochhammerInf b q) (fun n d hd ↦ by
+        rw [coeff_psSum, map_sum]; exact Finset.sum_eq_zero fun m _ ↦ hF_ord n m d (by omega))]
+    refine psSum_congr fun n ↦ ?_
+    have hinner : psSum (fun m ↦ F n m) =
+        qPochhammerHom t u (q ^ 2) n * PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n) 1 *
+          qBinomHomSeries (b * q ^ n) (c * q ^ n) q := by
+      rw [← psSum_scale_qBinomHom hb hc]
+      exact psSum_congr fun m ↦ by dsimp [F]; rw [← pow_mul]; ring
+    rw [hinner]
+    exact (qPochhammerInf_mul_qBinom_shift hb hc hq (constantCoeff_qPochhammer_eq_one hq2 n) n).symm
   have hEven : qPochhammerInf t (q ^ 2) * psSum (fun k ↦ psSum (fun n ↦ F n (2 * k))) =
       qPochhammerInf u (q ^ 2) *
         psSum (fun k ↦ qPochhammerHom b c q (2 * k) * qPochhammer t (q ^ 2) k *
           PowerSeries.invOfUnit (qPochhammer q q (2 * k) * qPochhammer u (q ^ 2) k) 1) := by
-    rw [← psSum_mul_left (qPochhammerInf u (q ^ 2)) hord_ev,
+    rw [← psSum_mul_left (qPochhammerInf u (q ^ 2)) (fun k d hd ↦ by
+        rw [mul_assoc]; exact coeff_qPochhammerHom_mul_eq_zero_of_lt hb hc (by omega)),
       ← psSum_mul_left (qPochhammerInf t (q ^ 2)) (fun k d hd ↦ hord_m (2 * k) d (by omega))]
     refine psSum_congr fun k ↦ ?_
-    have htk : (t * (q ^ 2) ^ k).constantCoeff = 0 := by simp [ht]
-    have huk : (u * (q ^ 2) ^ k).constantCoeff = 0 := by simp [hu]
-    have hqb := qBinom_hom htk huk hq2
-    have hshift_t := qPochhammerInf_eq_qPochhammer_mul_shift (a := t) hq2 k
-    have hshift_u := qPochhammerInf_eq_qPochhammer_mul_shift (a := u) hq2 k
     have hinner : psSum (fun n ↦ F n (2 * k)) =
         qPochhammerHom b c q (2 * k) * PowerSeries.invOfUnit (qPochhammer q q (2 * k)) 1 *
           qBinomHomSeries (t * (q ^ 2) ^ k) (u * (q ^ 2) ^ k) (q ^ 2) := by
-      rw [qBinomHomSeries, ← psSum_mul_left _ (fun n d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt htk huk hd)]
-      refine psSum_congr fun n ↦ ?_
-      dsimp only [F]
-      have hsc : qPochhammerHom (t * (q ^ 2) ^ k) (u * (q ^ 2) ^ k) (q ^ 2) n =
-          q ^ (n * (2 * k)) * qPochhammerHom t u (q ^ 2) n := by
-        have hexp : ((q ^ 2) ^ k) ^ n = q ^ (n * (2 * k)) := by
-          rw [← pow_mul, ← pow_mul]; congr 1; ring
-        rw [← hexp]
-        simpa [mul_comm] using qPochhammerHom_scale ((q ^ 2) ^ k) t u (q ^ 2) n
-      rw [hsc]; ring
+      rw [← psSum_scale_qBinomHom ht hu]
+      exact psSum_congr fun n ↦ by
+        dsimp [F]; rw [← pow_mul, ← pow_mul, show 2 * (k * n) = n * (2 * k) by ring]; ring
     rw [hinner]
-    have hcc_tk : (qPochhammerInf (t * (q ^ 2) ^ k) (q ^ 2)).constantCoeff = 1 :=
-      constantCoeff_qPochhammerInf_eq_one htk
-    have hinv_tk : qBinomHomSeries (t * (q ^ 2) ^ k) (u * (q ^ 2) ^ k) (q ^ 2) =
-        qPochhammerInf (u * (q ^ 2) ^ k) (q ^ 2) *
-          PowerSeries.invOfUnit (qPochhammerInf (t * (q ^ 2) ^ k) (q ^ 2)) 1 := by
-      apply (isUnit_of_constantCoeff_eq_one hcc_tk).mul_left_cancel
-      rw [hqb, mul_left_comm, mul_invOfUnit_of_eq_one hcc_tk, mul_one]
-    rw [hinv_tk, ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq (2 * k))
-      (constantCoeff_qPochhammer_eq_one hu k)]
-    have hc1 := mul_invOfUnit_of_eq_one (constantCoeff_qPochhammer_eq_one (q := q ^ 2) hu k)
-    have hc2 := mul_invOfUnit_of_eq_one hcc_tk
-    calc qPochhammerInf t (q ^ 2) *
-          (qPochhammerHom b c q (2 * k) * PowerSeries.invOfUnit (qPochhammer q q (2 * k)) 1 *
-            (qPochhammerInf (u * (q ^ 2) ^ k) (q ^ 2) *
-              PowerSeries.invOfUnit (qPochhammerInf (t * (q ^ 2) ^ k) (q ^ 2)) 1))
-        = qPochhammer t (q ^ 2) k *
-            (qPochhammerInf (t * (q ^ 2) ^ k) (q ^ 2) *
-              PowerSeries.invOfUnit (qPochhammerInf (t * (q ^ 2) ^ k) (q ^ 2)) 1) *
-            qPochhammerInf (u * (q ^ 2) ^ k) (q ^ 2) *
-            (qPochhammerHom b c q (2 * k) * PowerSeries.invOfUnit (qPochhammer q q (2 * k)) 1) := by
-            rw [hshift_t]; ring
-      _ = qPochhammer t (q ^ 2) k *
-            (qPochhammer u (q ^ 2) k * PowerSeries.invOfUnit (qPochhammer u (q ^ 2) k) 1) *
-            qPochhammerInf (u * (q ^ 2) ^ k) (q ^ 2) *
-            (qPochhammerHom b c q (2 * k) * PowerSeries.invOfUnit (qPochhammer q q (2 * k)) 1) := by
-            rw [hc2, mul_one, hc1, mul_one]
-      _ = (qPochhammer u (q ^ 2) k * qPochhammerInf (u * (q ^ 2) ^ k) (q ^ 2)) *
-            (qPochhammerHom b c q (2 * k) * qPochhammer t (q ^ 2) k *
-              (PowerSeries.invOfUnit (qPochhammer q q (2 * k)) 1 *
-                PowerSeries.invOfUnit (qPochhammer u (q ^ 2) k) 1)) := by ring
-      _ = _ := by rw [← hshift_u]
+    exact qPochhammerInf_mul_qBinom_shift ht hu hq2 (constantCoeff_qPochhammer_eq_one hq (2 * k)) k
   have hOdd : qPochhammerInf (t * q) (q ^ 2) * psSum (fun k ↦ psSum (fun n ↦ F n (2 * k + 1))) =
       qPochhammerInf (u * q) (q ^ 2) *
         psSum (fun k ↦ qPochhammerHom b c q (2 * k + 1) * qPochhammer (t * q) (q ^ 2) k *
           PowerSeries.invOfUnit (qPochhammer q q (2 * k + 1) * qPochhammer (u * q) (q ^ 2) k) 1) := by
-    rw [← psSum_mul_left (qPochhammerInf (u * q) (q ^ 2)) hord_od,
+    rw [← psSum_mul_left (qPochhammerInf (u * q) (q ^ 2)) (fun k d hd ↦ by
+        rw [mul_assoc]; exact coeff_qPochhammerHom_mul_eq_zero_of_lt hb hc (by omega)),
       ← psSum_mul_left (qPochhammerInf (t * q) (q ^ 2)) (fun k d hd ↦ hord_m (2 * k + 1) d (by omega))]
     refine psSum_congr fun k ↦ ?_
-    have htk : (t * q * (q ^ 2) ^ k).constantCoeff = 0 := by simp [htq]
-    have huk : (u * q * (q ^ 2) ^ k).constantCoeff = 0 := by simp [huq]
-    have hqb := qBinom_hom htk huk hq2
-    have hshift_t := qPochhammerInf_eq_qPochhammer_mul_shift (a := t * q) hq2 k
-    have hshift_u := qPochhammerInf_eq_qPochhammer_mul_shift (a := u * q) hq2 k
     have hinner : psSum (fun n ↦ F n (2 * k + 1)) =
         qPochhammerHom b c q (2 * k + 1) * PowerSeries.invOfUnit (qPochhammer q q (2 * k + 1)) 1 *
           qBinomHomSeries (t * q * (q ^ 2) ^ k) (u * q * (q ^ 2) ^ k) (q ^ 2) := by
-      rw [qBinomHomSeries, ← psSum_mul_left _ (fun n d hd ↦ coeff_qPochhammerHom_term_eq_zero_of_lt htk huk hd)]
-      refine psSum_congr fun n ↦ ?_
-      dsimp only [F]
-      have hsc : qPochhammerHom (t * q * (q ^ 2) ^ k) (u * q * (q ^ 2) ^ k) (q ^ 2) n =
-          q ^ (n * (2 * k + 1)) * qPochhammerHom t u (q ^ 2) n := by
-        have hexp : (q * (q ^ 2) ^ k) ^ n = q ^ (n * (2 * k + 1)) := by
-          rw [← pow_mul, ← pow_succ', ← pow_mul]; congr 1; ring
-        rw [← hexp, mul_assoc t, mul_assoc u]
-        simpa [mul_comm] using qPochhammerHom_scale (q * (q ^ 2) ^ k) t u (q ^ 2) n
-      rw [hsc]; ring
+      rw [mul_assoc t, mul_assoc u, ← psSum_scale_qBinomHom ht hu]
+      exact psSum_congr fun n ↦ by
+        dsimp [F]; rw [show (q * (q ^ 2) ^ k) ^ n = q ^ (n * (2 * k + 1)) by
+          rw [← pow_mul, ← pow_succ', ← pow_mul]; congr 1; ring]; ring
     rw [hinner]
-    have hcc_tk : (qPochhammerInf (t * q * (q ^ 2) ^ k) (q ^ 2)).constantCoeff = 1 :=
-      constantCoeff_qPochhammerInf_eq_one htk
-    have hinv_tk : qBinomHomSeries (t * q * (q ^ 2) ^ k) (u * q * (q ^ 2) ^ k) (q ^ 2) =
-        qPochhammerInf (u * q * (q ^ 2) ^ k) (q ^ 2) *
-          PowerSeries.invOfUnit (qPochhammerInf (t * q * (q ^ 2) ^ k) (q ^ 2)) 1 := by
-      apply (isUnit_of_constantCoeff_eq_one hcc_tk).mul_left_cancel
-      rw [hqb, mul_left_comm, mul_invOfUnit_of_eq_one hcc_tk, mul_one]
-    rw [hinv_tk, ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq (2 * k + 1))
-      (constantCoeff_qPochhammer_eq_one huq k)]
-    have hc1 := mul_invOfUnit_of_eq_one (constantCoeff_qPochhammer_eq_one (q := q ^ 2) huq k)
-    have hc2 := mul_invOfUnit_of_eq_one hcc_tk
-    calc qPochhammerInf (t * q) (q ^ 2) *
-          (qPochhammerHom b c q (2 * k + 1) * PowerSeries.invOfUnit (qPochhammer q q (2 * k + 1)) 1 *
-            (qPochhammerInf (u * q * (q ^ 2) ^ k) (q ^ 2) *
-              PowerSeries.invOfUnit (qPochhammerInf (t * q * (q ^ 2) ^ k) (q ^ 2)) 1))
-        = qPochhammer (t * q) (q ^ 2) k *
-            (qPochhammerInf (t * q * (q ^ 2) ^ k) (q ^ 2) *
-              PowerSeries.invOfUnit (qPochhammerInf (t * q * (q ^ 2) ^ k) (q ^ 2)) 1) *
-            qPochhammerInf (u * q * (q ^ 2) ^ k) (q ^ 2) *
-            (qPochhammerHom b c q (2 * k + 1) * PowerSeries.invOfUnit (qPochhammer q q (2 * k + 1)) 1) := by
-            rw [hshift_t]; ring
-      _ = qPochhammer (t * q) (q ^ 2) k *
-            (qPochhammer (u * q) (q ^ 2) k * PowerSeries.invOfUnit (qPochhammer (u * q) (q ^ 2) k) 1) *
-            qPochhammerInf (u * q * (q ^ 2) ^ k) (q ^ 2) *
-            (qPochhammerHom b c q (2 * k + 1) * PowerSeries.invOfUnit (qPochhammer q q (2 * k + 1)) 1) := by
-            rw [hc2, mul_one, hc1, mul_one]
-      _ = (qPochhammer (u * q) (q ^ 2) k * qPochhammerInf (u * q * (q ^ 2) ^ k) (q ^ 2)) *
-            (qPochhammerHom b c q (2 * k + 1) * qPochhammer (t * q) (q ^ 2) k *
-              (PowerSeries.invOfUnit (qPochhammer q q (2 * k + 1)) 1 *
-                PowerSeries.invOfUnit (qPochhammer (u * q) (q ^ 2) k) 1)) := by ring
-      _ = _ := by rw [← hshift_u]
-  calc qPochhammerInf c q * qPochhammerInf t (q ^ 2) * qPochhammerInf (t * q) (q ^ 2) *
-        psSum (fun n ↦ qPochhammerHom t u (q ^ 2) n * qPochhammer b q n *
-          PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q n) 1)
-      = qPochhammerInf t (q ^ 2) * qPochhammerInf (t * q) (q ^ 2) *
-          (qPochhammerInf c q * psSum (fun n ↦ qPochhammerHom t u (q ^ 2) n * qPochhammer b q n *
-            PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer c q n) 1)) := by ring
-    _ = qPochhammerInf b q * qPochhammerInf t (q ^ 2) * qPochhammerInf (t * q) (q ^ 2) *
-          psSum (fun m ↦ psSum (fun n ↦ F n m)) := by
-          rw [hLHS, psSum_swap]; ring
-    _ = qPochhammerInf b q * qPochhammerInf (t * q) (q ^ 2) *
-          (qPochhammerInf t (q ^ 2) * psSum (fun k ↦ psSum (fun n ↦ F n (2 * k)))) +
-        qPochhammerInf b q * qPochhammerInf t (q ^ 2) *
-          (qPochhammerInf (t * q) (q ^ 2) * psSum (fun k ↦ psSum (fun n ↦ F n (2 * k + 1)))) := by
-          rw [psSum_even_odd _ hord_m]; ring
-    _ = _ := by rw [hEven, hOdd]; ring
+    exact qPochhammerInf_mul_qBinom_shift htq huq hq2 (constantCoeff_qPochhammer_eq_one hq (2 * k + 1)) k
+  have hsw := psSum_swap F
+  have hsp := psSum_even_odd (fun m ↦ psSum fun n ↦ F n m) hord_m
+  linear_combination qPochhammerInf t (q ^ 2) * qPochhammerInf (t * q) (q ^ 2) * hLHS +
+    qPochhammerInf b q * qPochhammerInf t (q ^ 2) * qPochhammerInf (t * q) (q ^ 2) * (hsw.trans hsp) +
+    qPochhammerInf b q * qPochhammerInf (t * q) (q ^ 2) * hEven +
+    qPochhammerInf b q * qPochhammerInf t (q ^ 2) * hOdd
 
 end HomogeneousHeine
 
