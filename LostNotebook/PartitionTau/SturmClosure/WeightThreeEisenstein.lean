@@ -84,7 +84,7 @@ theorem map_lambertMod7Type2 {R S : Type*} [CommRing R] [CommRing S] (φ : R →
 theorem constantCoeff_eulerProd' (R : Type*) [CommRing R] :
     (eulerProd R).constantCoeff = 1 := by
   have h := congrArg PowerSeries.constantCoeff (eulerProd_mul_partitionGenFun R)
-  simp [constantCoeff_partitionGenFun] at h
+  rw [map_mul, constantCoeff_partitionGenFun, mul_one, map_one] at h
   exact h
 
 /-- Constant coefficient of `eulerProdPow R δ` is `1` for `δ ≠ 0`. -/
@@ -146,7 +146,7 @@ theorem summable_and_hasSum_divisor_series (g : ℕ → ℕ → ℂ)
         (∑' a : ℕ+, ∑' b : ℕ+, g a b * q ^ ((a : ℕ) * (b : ℕ))) := by
   let f : ℕ+ × ℕ+ → ℂ := fun p ↦ g p.1 p.2 * q ^ ((p.1 : ℕ) * (p.2 : ℕ))
   let proj : ℕ+ × ℕ+ → ℕ := fun p ↦ (p.1 : ℕ) * (p.2 : ℕ)
-  haveI : ∀ m : ℕ, Fintype {p : ℕ+ × ℕ+ // proj p = m} :=
+  have : ∀ m : ℕ, Fintype {p : ℕ+ × ℕ+ // proj p = m} :=
     fun m ↦ Fintype.ofEquiv m.divisors (mulFiberEquivDivisors m).symm
   have hfiber_sum : ∀ m : ℕ,
       ∑' x : {p : ℕ+ × ℕ+ // proj p = m}, f x.1 = (∑ d ∈ m.divisors, g d (m / d)) * q ^ m := by
@@ -171,7 +171,8 @@ theorem summable_and_hasSum_divisor_series (g : ℕ → ℕ → ℂ)
         ≤ ∑ _d : m.divisors, ((m : ℝ) ^ 2 * ‖q‖ ^ m) := by
           refine Finset.sum_le_sum fun ⟨d, hd⟩ _ ↦ ?_
           have hmul : d * (m / d) = m := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd)
-          simp only [f, mulFiberEquivDivisors, norm_mul, norm_pow]
+          change ‖g d (m / d) * q ^ (d * (m / d))‖ ≤ (m : ℝ) ^ 2 * ‖q‖ ^ m
+          rw [hmul, norm_mul, norm_pow]
           exact mul_le_mul_of_nonneg_right (by simpa [hmul] using hg d (m / d))
             (pow_nonneg (norm_nonneg q) m)
       _ = (m.divisors.card : ℝ) * ((m : ℝ) ^ 2 * ‖q‖ ^ m) := by simp
@@ -201,7 +202,7 @@ theorem summable_and_hasSum_divisor_series (g : ℕ → ℕ → ℂ)
     rw [hf_sigma.tsum_sigma]
     exact hs.hasSum
   rw [hf_prod.tsum_prod] at h1
-  simpa [hfiber_sum] using h1
+  simpa only [hfiber_sum] using h1
 
 theorem qExpansion_eq_of_hasSum {F : ℍ → ℂ} {S : ℂ⟦X⟧}
     (han : AnalyticAt ℂ (cuspFunction 1 F) 0)
@@ -276,9 +277,9 @@ theorem E3Type1_eq_L3_mul_sum {N : ℕ} [NeZero N] {χ : ZMod N → ℂ}
     refine tsum_congr fun r ↦ ?_
     rcases eq_or_ne r 0 with rfl | hr
     · simp only [Nat.cast_zero, hχ0, zero_mul]
+      simp_rw [gammaSetDivGcdSigmaEquiv_symm_eq]
       have hz : ∀ v : gammaSet 1 0 0,
-          χ ((gammaSetDivGcdSigmaEquiv.symm ⟨0, v⟩) 0 : ZMod N) *
-            eisSummand 3 (gammaSetDivGcdSigmaEquiv.symm ⟨0, v⟩) τ = 0 := by
+          χ (v.1 0 : ZMod N) * eisSummand 3 v.1 τ = 0 := by
         intro v
         have hv0 : v.1 0 = 0 := (Int.gcd_eq_zero_iff.mp v.2.2).1
         simp [hv0, hχ0]
@@ -339,15 +340,10 @@ theorem E3Type2_eq_L3_mul_sum {N : ℕ} [NeZero N] (hN : N.Prime) {χ : ZMod N �
     refine tsum_congr fun r ↦ ?_
     rcases eq_or_ne r 0 with rfl | hr
     · simp only [Nat.cast_zero, hχ0, zero_mul]
-      have hz : ∀ v : gammaSet 1 0 0,
-          (if (N : ℤ) ∣ (gammaSetDivGcdSigmaEquiv.symm ⟨0, v⟩) 0 then
-            χ ((gammaSetDivGcdSigmaEquiv.symm ⟨0, v⟩) 1 : ZMod N) *
-              eisSummand 3 (gammaSetDivGcdSigmaEquiv.symm ⟨0, v⟩) τ
-          else 0) = 0 := by
-        intro v
-        have hv1 : v.1 1 = 0 := (Int.gcd_eq_zero_iff.mp v.2.2).2
-        simp [hv1, hχ0]
-      simp [hz]
+      refine (tsum_congr fun v ↦ ?_).trans tsum_zero
+      change (if (N : ℤ) ∣ v.1 0 then χ (v.1 1 : ZMod N) * eisSummand 3 v.1 τ else 0) = 0
+      have hv1 : v.1 1 = 0 := (Int.gcd_eq_zero_iff.mp v.2.2).2
+      simp [hv1, hχ0]
     · have : NeZero r := ⟨hr⟩
       have hterm : ∀ v : gammaSet 1 r 0,
           (if (N : ℤ) ∣ (gammaSetDivGcdSigmaEquiv.symm ⟨r, v⟩) 0 then
@@ -504,18 +500,15 @@ theorem E3Type1_slash_gamma0 {N : ℕ} [NeZero N] {χ : ZMod N → ℂ}
   ext τ
   rw [SL_slash_apply, Pi.smul_apply, smul_eq_mul, E3Type1, E3Type1, ← tsum_mul_right,
     ← tsum_mul_left]
-  let g : SL(2, ℤ) := γ.1
+  have hmul1 : (γ.1 : Matrix (Fin 2) (Fin 2) ℤ) * ((γ.1⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) = 1 :=
+    congrArg Subtype.val (mul_inv_cancel γ.1)
+  have hmul2 : ((γ.1⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * (γ.1 : Matrix (Fin 2) (Fin 2) ℤ) = 1 :=
+    congrArg Subtype.val (inv_mul_cancel γ.1)
   let e : (Fin 2 → ℤ) ≃ (Fin 2 → ℤ) :=
-    { toFun := fun v ↦ v ᵥ* (g : Matrix (Fin 2) (Fin 2) ℤ)
-      invFun := fun v ↦ v ᵥ* (g⁻¹ : Matrix (Fin 2) (Fin 2) ℤ)
-      left_inv := fun v ↦ by
-        dsimp only
-        rw [vecMul_vecMul, ← SpecialLinearGroup.coe_mul, mul_inv_cancel,
-          SpecialLinearGroup.coe_one, vecMul_one]
-      right_inv := fun v ↦ by
-        dsimp only
-        rw [vecMul_vecMul, ← SpecialLinearGroup.coe_mul, inv_mul_cancel,
-          SpecialLinearGroup.coe_one, vecMul_one] }
+    { toFun := fun v ↦ v ᵥ* (γ.1 : Matrix (Fin 2) (Fin 2) ℤ)
+      invFun := fun v ↦ v ᵥ* ((γ.1⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)
+      left_inv := fun v ↦ by dsimp only; rw [vecMul_vecMul, hmul1, vecMul_one]
+      right_inv := fun v ↦ by dsimp only; rw [vecMul_vecMul, hmul2, vecMul_one] }
   conv_rhs => rw [← e.tsum_eq]
   refine tsum_congr fun v ↦ ?_
   have hden_ne : denom (mapGL ℝ γ.1) τ ≠ 0 := denom_ne_zero γ.1 τ
@@ -612,7 +605,9 @@ theorem E3Type1_hasSum_qExpansion {N : ℕ} {χ : ZMod N → ℂ}
             Function.Periodic.qParam 1 τ ^ ((a : ℕ) * (b : ℕ)) := by
       rw [← tsum_mul_left]
       refine tsum_congr fun a ↦ ?_
-      rw [← tsum_mul_left, ← tsum_mul_left]
+      rw [← mul_assoc, mul_comm (χ (a : ZMod N)), mul_assoc]
+      congr 1
+      rw [← tsum_mul_left]
       refine tsum_congr fun b ↦ by ring
     rw [hpull, ← mul_assoc, hconst]
   rw [hval]
@@ -652,12 +647,13 @@ noncomputable def E3Norm_sq_modularForm {N : ℕ} [NeZero N] {χ : ZMod N → �
       have h3 : E3Norm N χ ∣[(3 : ℤ)] γ = χ (γ 1 1 : ZMod N) • E3Norm N χ := by
         change ((8 * (Real.pi : ℂ) ^ 3 * Complex.I)⁻¹ • E3Type1 N χ) ∣[(3 : ℤ)] γ = _
         rw [SL_smul_slash, E3Type1_slash_gamma0 hχ_mul ⟨γ, hγ⟩, smul_comm]
+        rfl
       have hunit : IsUnit (γ 1 1 : ZMod N) := by
         have hc0 : (γ 1 0 : ZMod N) = 0 := CongruenceSubgroup.Gamma0_mem.mp hγ
         have hdet : (γ 0 0 : ZMod N) * (γ 1 1 : ZMod N) = 1 := by
           have h1 : (γ.1.det : ZMod N) = 1 := by simp [γ.2]
           rw [Matrix.det_fin_two] at h1; simpa [hc0] using h1
-        exact isUnit_of_mul_eq_one_right _ _ hdet
+        exact isUnit_iff_exists_inv'.mpr ⟨(γ 0 0 : ZMod N), hdet⟩
       rw [show (6 : ℤ) = (2 : ℕ) * (3 : ℤ) by decide, pow_slash_SL2 2 3 (E3Norm N χ) γ, h3]
       ext τ
       simp only [Pi.pow_apply, Pi.smul_apply, smul_eq_mul, mul_pow, hχ_quad _ hunit, one_mul]
@@ -699,7 +695,10 @@ theorem E3Norm_qExpansion {N : ℕ} [NeZero N] {χ : ZMod N → ℂ}
       simp only [Function.comp_apply, ofComplex_apply_of_im_pos hz, ofComplex_apply_of_im_pos hz1]
       have h1 := congrFun hT ⟨z, hz⟩
       rw [SL_slash_apply, modular_T_smul] at h1
-      have hden : denom (mapGL ℝ ModularGroup.T) z = 1 := by simp [denom, ModularGroup.T]
+      change E3Norm N χ ((1 : ℝ) +ᵥ (⟨z, hz⟩ : ℍ)) *
+          denom (mapGL ℝ ModularGroup.T) (⟨z, hz⟩ : ℍ) ^ (-3 : ℤ) = E3Norm N χ ⟨z, hz⟩ at h1
+      have hden : denom (mapGL ℝ ModularGroup.T) (⟨z, hz⟩ : ℍ) = 1 := by
+        simp [denom, ModularGroup.T]
       rw [hden, _root_.one_zpow, mul_one] at h1
       have hv : ((1 : ℝ) +ᵥ (⟨z, hz⟩ : ℍ)) = ⟨z + 1, hz1⟩ := by ext; simp [add_comm]
       rwa [hv] at h1
@@ -793,7 +792,10 @@ theorem eulerProdPow3_pow9_eq_mul_lambertMod3Weight3_int :
         simp only [Function.comp_apply, ofComplex_apply_of_im_pos hz, ofComplex_apply_of_im_pos hz1]
         have h1 := congrFun hAT ⟨z, hz⟩
         rw [SL_slash_apply, modular_T_smul] at h1
-        have hden : denom (mapGL ℝ ModularGroup.T) z = 1 := by simp [denom, ModularGroup.T]
+        change A_fn ((1 : ℝ) +ᵥ (⟨z, hz⟩ : ℍ)) *
+            denom (mapGL ℝ ModularGroup.T) (⟨z, hz⟩ : ℍ) ^ (-3 : ℤ) = A_fn ⟨z, hz⟩ at h1
+        have hden : denom (mapGL ℝ ModularGroup.T) (⟨z, hz⟩ : ℍ) = 1 := by
+          simp [denom, ModularGroup.T]
         rw [hden, _root_.one_zpow, mul_one] at h1
         have hv : ((1 : ℝ) +ᵥ (⟨z, hz⟩ : ℍ)) = ⟨z + 1, hz1⟩ := by ext; simp [add_comm]
         rwa [hv] at h1
@@ -826,7 +828,7 @@ theorem eulerProdPow3_pow9_eq_mul_lambertMod3Weight3_int :
     rw [etaFormalProd, map_prod]
     refine Finset.prod_eq_one fun δ hδ ↦ ?_
     have hδne : δ ≠ 0 := (Nat.pos_of_mem_divisors hδ).ne'
-    rw [dif_neg hδne]
+    rw [dite_eq_right hδne]
     have hunit1 : Units.map PowerSeries.constantCoeff.toMonoidHom (eulerProdUnit ℂ hδne) = 1 := by
       apply Units.ext
       change (eulerProdPow ℂ δ).constantCoeff = 1
@@ -834,13 +836,13 @@ theorem eulerProdPow3_pow9_eq_mul_lambertMod3Weight3_int :
     have hmap : PowerSeries.constantCoeff ((eulerProdUnit ℂ hδne ^ r_eq12_2 δ : (ℂ⟦X⟧)ˣ) : ℂ⟦X⟧) =
         ((Units.map PowerSeries.constantCoeff.toMonoidHom (eulerProdUnit ℂ hδne) ^ r_eq12_2 δ : ℂˣ) : ℂ) := by
       rw [← map_zpow]; rfl
-    rw [hmap, hunit1, one_zpow, Units.val_one]
+    rw [hmap, hunit1, _root_.one_zpow, Units.val_one]
   have hL0 : (lambertMod3Weight3 ℂ).coeff 0 = 0 := by simp [lambertMod3Weight3]
   have hL1 : (lambertMod3Weight3 ℂ).coeff 1 = 1 := by simp [lambertMod3Weight3, legendre3]
   have hdiff_zero : A_sq - E_sq = 0 := by
     refine eq_zero_of_gamma0_sturm (N := 3) (k := 6) (f := A_sq - E_sq) ?_
     intro n hn
-    have hpsi : dedekindPsi 3 = 4 := by decide
+    have hpsi : dedekindPsi 3 = 4 := dedekindPsi_three
     rw [hpsi] at hn
     have hn2 : n ≤ 2 := by omega
     have han_G3 : ∀ g : ModularForm (CongruenceSubgroup.Gamma0 3) 6,
@@ -850,14 +852,17 @@ theorem eulerProdPow3_pow9_eq_mul_lambertMod3Weight3_int :
     rw [UpperHalfPlane.qExpansion_sub (han_G3 A_sq) (han_G3 E_sq), map_sub, hq_Asq, hq_Esq,
       hA_q, pow_one, mul_pow, sub_eq_zero]
     interval_cases n
-    · rw [PowerSeries.coeff_X_pow_mul', if_neg (by decide), sq, PowerSeries.coeff_mul]
+    · rw [PowerSeries.coeff_X_pow_mul', ite_eq_right (by decide), sq, PowerSeries.coeff_mul]
       simp [hL0]
-    · rw [PowerSeries.coeff_X_pow_mul', if_neg (by decide), sq, PowerSeries.coeff_mul,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ]
+    · rw [PowerSeries.coeff_X_pow_mul', ite_eq_right (by decide), sq, PowerSeries.coeff_mul,
+        Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j ↦
+          (lambertMod3Weight3 ℂ).coeff i * (lambertMod3Weight3 ℂ).coeff j)]
       simp [Finset.sum_range_succ, hL0]
-    · rw [PowerSeries.coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self,
+    · rw [PowerSeries.coeff_X_pow_mul', ite_eq_left le_rfl, Nat.sub_self,
         PowerSeries.coeff_zero_eq_constantCoeff, map_pow, hA_cc, one_pow,
-        sq, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ]
+        sq, PowerSeries.coeff_mul,
+        Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j ↦
+          (lambertMod3Weight3 ℂ).coeff i * (lambertMod3Weight3 ℂ).coeff j)]
       simp [Finset.sum_range_succ, hL0, hL1]
   have hsq_q : (qExpansion 1 A_fn) ^ 2 = (lambertMod3Weight3 ℂ) ^ 2 := by
     have h0 := congrArg (fun g : ModularForm (CongruenceSubgroup.Gamma0 3) 6 ↦
@@ -882,7 +887,7 @@ theorem eulerProdPow3_pow9_eq_mul_lambertMod3Weight3_int :
     rw [← hq_eq, hA_q, pow_one, etaFormalProd]
     have hdiv : (3 : ℕ).divisors = {1, 3} := by decide
     rw [hdiv, Finset.prod_pair (by decide : (1 : ℕ) ≠ 3)]
-    simp only [dif_neg (by decide : (1 : ℕ) ≠ 0), dif_neg (by decide : (3 : ℕ) ≠ 0), r_eq12_2,
+    simp only [dite_eq_right (by decide : (1 : ℕ) ≠ 0), dite_eq_right (by decide : (3 : ℕ) ≠ 0), r_eq12_2,
       ↓reduceIte, show (3 : ℕ) ≠ 1 by decide]
     have hu1 : (eulerProd ℂ) ^ 3 * ((eulerProdUnit ℂ (by decide : (1 : ℕ) ≠ 0) ^ (-3 : ℤ) : (ℂ⟦X⟧)ˣ) : ℂ⟦X⟧) = 1 := by
       have h1 : (eulerProd ℂ) ^ 3 = ((eulerProdUnit ℂ (by decide : (1 : ℕ) ≠ 0) ^ (3 : ℤ) : (ℂ⟦X⟧)ˣ) : ℂ⟦X⟧) := by

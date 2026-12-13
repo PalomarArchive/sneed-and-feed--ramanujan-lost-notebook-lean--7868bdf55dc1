@@ -47,63 +47,71 @@ variable {R : Type*} [CommRing R]
 
 private lemma eq_mul_invOfUnit_of_mul_eq {u a b : R⟦X⟧} (hu : u.constantCoeff = 1)
     (h : u * a = b) : a = b * PowerSeries.invOfUnit u 1 := by
-  apply (isUnit_of_constantCoeff_eq_one hu).mul_left_cancel
-  calc u * a = b := h
-    _ = b * (u * PowerSeries.invOfUnit u 1) := by rw [mul_invOfUnit_of_eq_one hu, mul_one]
-    _ = u * (b * PowerSeries.invOfUnit u 1) := by ring
+  rw [← h, mul_comm u, mul_assoc, mul_invOfUnit_of_eq_one hu, mul_one]
 
-private lemma qPochhammer_mul_neg (a q : R⟦X⟧) (n : ℕ) :
-    qPochhammer a q n * qPochhammer (-a) q n = qPochhammer (a ^ 2) (q ^ 2) n := by
-  unfold qPochhammer
-  rw [← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun k _ ↦ ?_
-  have h2 : a ^ 2 * (q ^ 2) ^ k = (a * q ^ k) ^ 2 := by
-    rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm 2 k]
-  rw [neg_mul, sub_neg_eq_add, h2]
-  ring
+private lemma invOfUnit_mul_cancel {u a : R⟦X⟧} (hu : u.constantCoeff = 1) :
+    a * PowerSeries.invOfUnit u 1 * u = a := by
+  rw [mul_assoc, invOfUnit_mul_of_eq_one hu, mul_one]
 
-private lemma qPochhammer_even_odd_split (a q : R⟦X⟧) (n : ℕ) :
-    qPochhammer a q (2 * n) = qPochhammer a (q ^ 2) n * qPochhammer (a * q) (q ^ 2) n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, qPochhammer_succ, qPochhammer_succ, ih,
-      qPochhammer_succ, qPochhammer_succ, ← pow_mul]
-    have h1 : a * q * q ^ (2 * n) = a * q ^ (2 * n + 1) := by rw [pow_succ']; ring
-    rw [h1]
-    ring
+private lemma invOfUnit_mul_of_eq {u v w : R⟦X⟧} (hu : u.constantCoeff = 1)
+    (hv : v.constantCoeff = 1) (h : u * v = w) :
+    PowerSeries.invOfUnit u 1 * PowerSeries.invOfUnit v 1 = PowerSeries.invOfUnit w 1 := by
+  rw [invOfUnit_mul_invOfUnit hu hv, h]
 
 private lemma qPochhammer_neg_X_denom (n : ℕ) :
     qPochhammer (-X : R⟦X⟧) X (2 * n) * qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n =
       qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n := by
-  have h1 := qPochhammer_even_odd_split (-X : R⟦X⟧) X n
-  have h2 := qPochhammer_mul_neg ((X : R⟦X⟧) ^ 2) ((X : R⟦X⟧) ^ 2) n
+  have h1 := qPochhammer_mul_two (-X : R⟦X⟧) X n
+  have h2 := qPochhammer_neg_mul ((X : R⟦X⟧) ^ 2) ((X : R⟦X⟧) ^ 2) n
   rw [show (-X : R⟦X⟧) * X = -((X : R⟦X⟧) ^ 2) by ring] at h1
   rw [show ((X : R⟦X⟧) ^ 2) ^ 2 = (X : R⟦X⟧) ^ 4 by ring] at h2
-  rw [h1, ← h2]
-  ring
+  rw [h1, ← h2]; ring
 
-private lemma qPochhammer_neg_X_denom_succ (n : ℕ) :
-    (1 + (X : R⟦X⟧)) * qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n) *
-        qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n =
-      qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n := by
+private lemma inv_neg_X_denom (n : ℕ) :
+    PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) X (2 * n)) 1 *
+        PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1 =
+      PowerSeries.invOfUnit
+        (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 :=
+  invOfUnit_mul_of_eq (constantCoeff_qPochhammer_eq_one (by simp) _)
+    (constantCoeff_qPochhammer_eq_one (by simp) _) (qPochhammer_neg_X_denom n)
+
+private lemma inv_neg_X_denom_succ (n : ℕ) :
+    PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
+        PowerSeries.invOfUnit (qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n)) 1 *
+        PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1 =
+      PowerSeries.invOfUnit
+        (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 := by
+  have h1 : (qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n)).constantCoeff = 1 :=
+    constantCoeff_qPochhammer_eq_one (by simp) _
+  rw [invOfUnit_mul_invOfUnit (by simp) h1]
+  refine invOfUnit_mul_of_eq (by simp [h1]) (constantCoeff_qPochhammer_eq_one (by simp) _) ?_
   have h0 : (1 + (X : R⟦X⟧)) * qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n) =
       qPochhammer (-X : R⟦X⟧) X (2 * n + 1) := by
-    have h := qPochhammer_succ' (-X : R⟦X⟧) X (2 * n)
-    rw [sub_neg_eq_add, show (-X : R⟦X⟧) * X = -((X : R⟦X⟧) ^ 2) by ring] at h
-    exact h.symm
-  have h1 : qPochhammer (-X : R⟦X⟧) X (2 * n + 1) =
-      qPochhammer (-X : R⟦X⟧) X (2 * n) * (1 + (X : R⟦X⟧) ^ (2 * n + 1)) := by
-    rw [qPochhammer_succ, neg_mul, sub_neg_eq_add, ← pow_succ']
-  have h2 : qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) =
-      qPochhammer (-X : R⟦X⟧) (X ^ 2) n * (1 + (X : R⟦X⟧) ^ (2 * n + 1)) := by
-    rw [qPochhammer_succ, neg_mul, sub_neg_eq_add, ← pow_mul, ← pow_succ']
-  rw [h0, h1, h2]
-  calc qPochhammer (-X : R⟦X⟧) X (2 * n) * (1 + (X : R⟦X⟧) ^ (2 * n + 1)) *
-        qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n
-      = (qPochhammer (-X : R⟦X⟧) X (2 * n) * qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) *
-          (1 + (X : R⟦X⟧) ^ (2 * n + 1)) := by ring
-    _ = _ := by rw [qPochhammer_neg_X_denom]; ring
+    simpa [show (-X : R⟦X⟧) * X = -((X : R⟦X⟧) ^ 2) by ring] using
+      (qPochhammer_succ' (-X : R⟦X⟧) X (2 * n)).symm
+  rw [h0, qPochhammer_succ, qPochhammer_succ, neg_mul, sub_neg_eq_add, ← pow_mul, ← pow_succ']
+  linear_combination (1 + (X : R⟦X⟧) ^ (2 * n + 1)) * qPochhammer_neg_X_denom (R := R) n
+
+private lemma one_sub_sq_mul_inv_add_mul_inv_sub :
+    (1 - (X : R⟦X⟧) ^ 2) *
+      (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1) = 1 := by
+  rw [invOfUnit_mul_of_eq (by simp) (by simp) (show (1 + (X : R⟦X⟧)) * (1 - X) = 1 - X ^ 2 by ring),
+    mul_invOfUnit_of_eq_one (by simp)]
+
+private lemma sum_range_sum_range_swap {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → ℕ → M) :
+    ∑ k ∈ Finset.range (n + 1), ∑ r ∈ Finset.range (k + 1), f k r =
+      ∑ r ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n - r + 1), f (r + m) r := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih]; symm
+    rw [Finset.sum_range_succ, Nat.sub_self, Finset.sum_range_one, add_zero,
+      Finset.sum_range_succ (fun r ↦ f (n + 1) r), ← add_assoc]
+    congr 1; rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun r hr ↦ ?_
+    have hrn : r ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
+    rw [show n + 1 - r = n - r + 1 by omega, Finset.sum_range_succ,
+      show r + (n - r + 1) = n + 1 by omega]
 
 /-- Finite kernel identity for **Bressoud's Change-of-Base Lemma** (`(a, q) → (a², q²)`):
 for any `A` and `q` with `q.constantCoeff = 0`,
@@ -117,190 +125,99 @@ theorem bressoud_change_base_kernel (A : R⟦X⟧) {q : R⟦X⟧} (hq : q.consta
       qPochhammer (-A * q ^ (N + 1)) q N *
         PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) N * qPochhammer (A * q) q N) 1 := by
   have hq2 : (q ^ 2).constantCoeff = 0 := by simp [hq]
+  let S : ℕ → ℕ → R⟦X⟧ := fun N m ↦ (-1 : R⟦X⟧) ^ (N - m) * q ^ ((N - m) * (N - m))
+  let D : R⟦X⟧ → ℕ → ℕ → R⟦X⟧ := fun A N m ↦
+    qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m * qPochhammer (A * q) q m
+  let T : R⟦X⟧ → ℕ → ℕ → R⟦X⟧ := fun A N m ↦ S N m * PowerSeries.invOfUnit (D A N m) 1
+  have hD : ∀ A N m, (D A N m).constantCoeff = 1 := fun A N m ↦ by
+    simp [D, constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_eq_one hq,
+      constantCoeff_qPochhammer_mul_eq_one hq]
+  change ∑ m ∈ Finset.range (N + 1), T A N m = _
   induction N generalizing A with
-  | zero => simp [invOfUnit_one_eq_one]
+  | zero => simp [T, S, D, invOfUnit_one_eq_one]
   | succ N ih =>
     have hfac_cc : ((1 - q ^ (2 * (N + 1))) * (1 - A * q)).constantCoeff = 1 := by
       simp [map_pow, zero_pow (by omega : 2 * (N + 1) ≠ 0), hq]
     apply (isUnit_of_constantCoeff_eq_one hfac_cc).mul_left_cancel
     rw [Finset.mul_sum]
     have hsplit : ∀ m ∈ Finset.range (N + 2),
-        ((1 - q ^ (2 * (N + 1))) * (1 - A * q)) *
-          ((-1 : R⟦X⟧) ^ (N + 1 - m) * q ^ ((N + 1 - m) * (N + 1 - m)) *
-            PowerSeries.invOfUnit
-              (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-                qPochhammer (A * q) q m) 1) =
-        (if m ≤ N then
-            (-q ^ (2 * N + 1 - m)) * (1 - A * q ^ (m + 1)) *
-              ((-1 : R⟦X⟧) ^ (N - m) * q ^ ((N - m) * (N - m)) *
-                PowerSeries.invOfUnit
-                  (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m *
-                    qPochhammer (A * q * q) q m) 1)
-          else 0) +
-        (if 1 ≤ m then
-            (1 + q ^ (2 * N + 2 - m)) *
-              ((-1 : R⟦X⟧) ^ (N + 1 - m) * q ^ ((N + 1 - m) * (N + 1 - m)) *
-                PowerSeries.invOfUnit
-                  (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q (m - 1) *
-                    qPochhammer (A * q * q) q (m - 1)) 1)
-          else 0) := by
+        ((1 - q ^ (2 * (N + 1))) * (1 - A * q)) * T A (N + 1) m =
+        (if m ≤ N then (-q ^ (2 * N + 1 - m)) * (1 - A * q ^ (m + 1)) * T (A * q) N m else 0) +
+        (if 1 ≤ m then (1 + q ^ (2 * N + 2 - m)) * T (A * q) N (m - 1) else 0) := by
       intro m hm
       have hmle : m ≤ N + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
-      have hD_cc : (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-          qPochhammer (A * q) q m).constantCoeff = 1 := by
-        simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_eq_one hq,
-          constantCoeff_qPochhammer_mul_eq_one hq]
-      apply (isUnit_of_constantCoeff_eq_one hD_cc).mul_right_cancel
-      have hinvD := invOfUnit_mul_of_eq_one hD_cc
-      have hLHS_mul : ((1 - q ^ (2 * (N + 1))) * (1 - A * q)) *
-            ((-1 : R⟦X⟧) ^ (N + 1 - m) * q ^ ((N + 1 - m) * (N + 1 - m)) *
-              PowerSeries.invOfUnit
-                (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-                  qPochhammer (A * q) q m) 1) *
-            (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-              qPochhammer (A * q) q m) =
-          (1 - q ^ (2 * (N + 1))) * (1 - A * q) * (-1 : R⟦X⟧) ^ (N + 1 - m) *
-            q ^ ((N + 1 - m) * (N + 1 - m)) := by
-        calc _ = (1 - q ^ (2 * (N + 1))) * (1 - A * q) * (-1 : R⟦X⟧) ^ (N + 1 - m) *
-                q ^ ((N + 1 - m) * (N + 1 - m)) *
-                (PowerSeries.invOfUnit
-                    (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-                      qPochhammer (A * q) q m) 1 *
-                  (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-                    qPochhammer (A * q) q m)) := by ring
-          _ = _ := by rw [hinvD, mul_one]
-      rw [hLHS_mul, add_mul]
-      have hA : (if m ≤ N then
-            (-q ^ (2 * N + 1 - m)) * (1 - A * q ^ (m + 1)) *
-              ((-1 : R⟦X⟧) ^ (N - m) * q ^ ((N - m) * (N - m)) *
-                PowerSeries.invOfUnit
-                  (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m *
-                    qPochhammer (A * q * q) q m) 1)
-          else 0) *
-            (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-              qPochhammer (A * q) q m) =
-          q ^ m * (1 - q ^ (2 * (N + 1 - m))) * (1 - A * q) * (-1 : R⟦X⟧) ^ (N + 1 - m) *
-            q ^ ((N + 1 - m) * (N + 1 - m)) := by
+      apply (isUnit_of_constantCoeff_eq_one (hD A (N + 1) m)).mul_right_cancel
+      rw [mul_assoc, invOfUnit_mul_cancel (hD A (N + 1) m), add_mul]
+      have hA : (if m ≤ N then (-q ^ (2 * N + 1 - m)) * (1 - A * q ^ (m + 1)) * T (A * q) N m
+            else 0) * D A (N + 1) m =
+          q ^ m * (1 - q ^ (2 * (N + 1 - m))) * (1 - A * q) * S (N + 1) m := by
         by_cases hle : m ≤ N
         · rw [ite_eq_left hle]
           have hsub : N + 1 - m = (N - m) + 1 := by omega
-          have hD' : (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m *
-              qPochhammer (A * q * q) q m).constantCoeff = 1 := by
-            simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_eq_one hq,
-              constantCoeff_qPochhammer_mul_eq_one hq]
-          have hinv' := invOfUnit_mul_of_eq_one hD'
-          have hpq2 : qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) =
-              qPochhammer (q ^ 2) (q ^ 2) (N - m) * (1 - q ^ (2 * (N + 1 - m))) := by
-            conv_lhs => rw [hsub]
-            rw [qPochhammer_succ, ← pow_succ', ← pow_mul, ← hsub]
-          have hAq : (1 - A * q ^ (m + 1)) * qPochhammer (A * q) q m =
-              (1 - A * q) * qPochhammer (A * q * q) q m := by
-            have h1 : qPochhammer (A * q) q (m + 1) =
-                qPochhammer (A * q) q m * (1 - A * q ^ (m + 1)) := by
-              rw [qPochhammer_succ, mul_assoc, ← pow_succ']
-            rw [mul_comm, ← h1, qPochhammer_succ']
-          have hsgn : -((-1 : R⟦X⟧) ^ (N - m)) = (-1 : R⟦X⟧) ^ (N + 1 - m) := by
-            rw [hsub, pow_succ]; ring
-          have hexp : (2 * N + 1 - m) + (N - m) * (N - m) =
-              m + (N + 1 - m) * (N + 1 - m) := by
-            have h1 : (N + 1 - m) * (N + 1 - m) = (N - m) * (N - m) + 2 * (N - m) + 1 := by
-              rw [hsub]; ring
-            omega
-          have hqpow : q ^ (2 * N + 1 - m) * q ^ ((N - m) * (N - m)) =
-              q ^ m * q ^ ((N + 1 - m) * (N + 1 - m)) := by
-            rw [← pow_add, ← pow_add, hexp]
-          calc (-q ^ (2 * N + 1 - m)) * (1 - A * q ^ (m + 1)) *
-                ((-1 : R⟦X⟧) ^ (N - m) * q ^ ((N - m) * (N - m)) *
-                  PowerSeries.invOfUnit
-                    (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m *
-                      qPochhammer (A * q * q) q m) 1) *
-                (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-                  qPochhammer (A * q) q m)
-              = (1 - q ^ (2 * (N + 1 - m))) * (-((-1 : R⟦X⟧) ^ (N - m))) *
-                  (q ^ (2 * N + 1 - m) * q ^ ((N - m) * (N - m))) *
-                  ((1 - A * q ^ (m + 1)) * qPochhammer (A * q) q m) *
-                  (PowerSeries.invOfUnit
-                      (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m *
-                        qPochhammer (A * q * q) q m) 1 *
-                    (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m)) := by
-                  rw [hpq2]; ring
-            _ = q ^ m * (1 - q ^ (2 * (N + 1 - m))) * (1 - A * q) * (-1 : R⟦X⟧) ^ (N + 1 - m) *
-                  q ^ ((N + 1 - m) * (N + 1 - m)) *
-                  (PowerSeries.invOfUnit
-                      (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m *
-                        qPochhammer (A * q * q) q m) 1 *
-                    (qPochhammer (q ^ 2) (q ^ 2) (N - m) * qPochhammer q q m *
-                      qPochhammer (A * q * q) q m)) := by
-                  rw [hsgn, hqpow, hAq]; ring
-            _ = _ := by rw [hinv', mul_one]
+          have hDm : (1 - A * q ^ (m + 1)) * D A (N + 1) m =
+              (1 - q ^ (2 * (N + 1 - m))) * (1 - A * q) * D (A * q) N m := by
+            have hp : qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) =
+                qPochhammer (q ^ 2) (q ^ 2) (N - m) * (1 - q ^ (2 * (N + 1 - m))) := by
+              conv_lhs => rw [hsub]
+              rw [qPochhammer_succ, ← pow_succ', ← pow_mul, ← hsub]
+            have ha : (1 - A * q ^ (m + 1)) * qPochhammer (A * q) q m =
+                (1 - A * q) * qPochhammer (A * q * q) q m := by
+              rw [← qPochhammer_succ', qPochhammer_succ, mul_assoc, ← pow_succ']; ring
+            dsimp only [D]; rw [hp]
+            linear_combination qPochhammer (q ^ 2) (q ^ 2) (N - m) *
+              (1 - q ^ (2 * (N + 1 - m))) * qPochhammer q q m * ha
+          have hS : (-q ^ (2 * N + 1 - m)) * S N m = q ^ m * S (N + 1) m := by
+            dsimp only [S]
+            have hqp : q ^ (2 * N + 1 - m) * q ^ ((N - m) * (N - m)) =
+                q ^ m * q ^ ((N + 1 - m) * (N + 1 - m)) := by
+              rw [← pow_add, ← pow_add]; congr 1
+              have : (N + 1 - m) * (N + 1 - m) = (N - m) * (N - m) + 2 * (N - m) + 1 := by
+                rw [hsub]; ring
+              omega
+            rw [hsub, pow_succ (-1 : R⟦X⟧), ← hsub]
+            linear_combination -((-1 : R⟦X⟧) ^ (N - m)) * hqp
+          calc (-q ^ (2 * N + 1 - m)) * (1 - A * q ^ (m + 1)) * T (A * q) N m * D A (N + 1) m
+              = (1 - q ^ (2 * (N + 1 - m))) * (1 - A * q) * (-q ^ (2 * N + 1 - m)) *
+                  (T (A * q) N m * D (A * q) N m) := by
+                  linear_combination (-q ^ (2 * N + 1 - m)) * T (A * q) N m * hDm
+            _ = _ := by
+                  rw [invOfUnit_mul_cancel (hD (A * q) N m)]
+                  linear_combination (1 - q ^ (2 * (N + 1 - m))) * (1 - A * q) * hS
         · have hmeq : m = N + 1 := by omega
-          rw [ite_eq_right hle, hmeq, Nat.sub_self, mul_zero, pow_zero, sub_self]; simp
-      have hB : (if 1 ≤ m then
-            (1 + q ^ (2 * N + 2 - m)) *
-              ((-1 : R⟦X⟧) ^ (N + 1 - m) * q ^ ((N + 1 - m) * (N + 1 - m)) *
-                PowerSeries.invOfUnit
-                  (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q (m - 1) *
-                    qPochhammer (A * q * q) q (m - 1)) 1)
-          else 0) *
-            (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - m) * qPochhammer q q m *
-              qPochhammer (A * q) q m) =
-          (1 + q ^ (2 * N + 2 - m)) * (1 - q ^ m) * (1 - A * q) * (-1 : R⟦X⟧) ^ (N + 1 - m) *
-            q ^ ((N + 1 - m) * (N + 1 - m)) := by
+          simp [hmeq]
+      have hB : (if 1 ≤ m then (1 + q ^ (2 * N + 2 - m)) * T (A * q) N (m - 1) else 0) *
+            D A (N + 1) m =
+          (1 + q ^ (2 * N + 2 - m)) * (1 - q ^ m) * (1 - A * q) * S (N + 1) m := by
         by_cases h1 : 1 ≤ m
         · rw [ite_eq_left h1]
           obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h1
-          simp only [Nat.add_sub_cancel]
-          have hD' : (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - (k + 1)) * qPochhammer q q k *
-              qPochhammer (A * q * q) q k).constantCoeff = 1 := by
-            simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_eq_one hq,
-              constantCoeff_qPochhammer_mul_eq_one hq]
-          have hinv' := invOfUnit_mul_of_eq_one hD'
-          have hpq : qPochhammer q q (k + 1) = qPochhammer q q k * (1 - q ^ (k + 1)) := by
-            rw [qPochhammer_succ, ← pow_succ']
-          have hAq : qPochhammer (A * q) q (k + 1) = (1 - A * q) * qPochhammer (A * q * q) q k :=
-            qPochhammer_succ' (A * q) q k
-          calc _ = (1 + q ^ (2 * N + 2 - (k + 1))) * (1 - q ^ (k + 1)) * (1 - A * q) *
-                  (-1 : R⟦X⟧) ^ (N + 1 - (k + 1)) * q ^ ((N + 1 - (k + 1)) * (N + 1 - (k + 1))) *
-                  (PowerSeries.invOfUnit
-                      (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - (k + 1)) * qPochhammer q q k *
-                        qPochhammer (A * q * q) q k) 1 *
-                    (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - (k + 1)) * qPochhammer q q k *
-                      qPochhammer (A * q * q) q k)) := by
-                  rw [hpq, hAq]; ring
-            _ = _ := by rw [hinv', mul_one]
+          have hDm : D A (N + 1) (k + 1) = (1 - q ^ (k + 1)) * (1 - A * q) * D (A * q) N k := by
+            dsimp only [D]
+            rw [Nat.succ_sub_succ_eq_sub, qPochhammer_succ q q k, ← pow_succ',
+              qPochhammer_succ' (A * q) q k]; ring
+          calc (1 + q ^ (2 * N + 2 - (k + 1))) * T (A * q) N (k + 1 - 1) * D A (N + 1) (k + 1)
+              = (1 + q ^ (2 * N + 2 - (k + 1))) * (1 - q ^ (k + 1)) * (1 - A * q) *
+                  (T (A * q) N k * D (A * q) N k) := by
+                  simp only [Nat.add_sub_cancel]; rw [hDm]; ring
+            _ = _ := by
+                  rw [invOfUnit_mul_cancel (hD (A * q) N k)]
+                  simp only [S, Nat.succ_sub_succ_eq_sub]
         · have hm0 : m = 0 := by omega
-          rw [ite_eq_right h1, hm0, pow_zero, sub_self]; simp
+          simp [hm0]
       rw [hA, hB]
       have hp1 : q ^ m * q ^ (2 * (N + 1 - m)) = q ^ (2 * N + 2 - m) := by
         rw [← pow_add]; congr 1; omega
       have hp2 : q ^ (2 * N + 2 - m) * q ^ m = q ^ (2 * (N + 1)) := by
         rw [← pow_add]; congr 1; omega
-      have hpoly : 1 - q ^ (2 * (N + 1)) =
-          q ^ m * (1 - q ^ (2 * (N + 1 - m))) + (1 + q ^ (2 * N + 2 - m)) * (1 - q ^ m) := by
-        symm
-        calc q ^ m * (1 - q ^ (2 * (N + 1 - m))) + (1 + q ^ (2 * N + 2 - m)) * (1 - q ^ m)
-            = q ^ m - q ^ m * q ^ (2 * (N + 1 - m)) + 1 - q ^ m + q ^ (2 * N + 2 - m) -
-                q ^ (2 * N + 2 - m) * q ^ m := by ring
-          _ = 1 - q ^ (2 * (N + 1)) := by rw [hp1, hp2]; ring
-      linear_combination hpoly *
-        ((1 - A * q) * (-1 : R⟦X⟧) ^ (N + 1 - m) * q ^ ((N + 1 - m) * (N + 1 - m)))
+      linear_combination (hp1 + hp2) * ((1 - A * q) * S (N + 1) m)
     rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
     conv_lhs => arg 1; rw [Finset.sum_range_succ, ite_eq_right (by omega), add_zero]
     conv_lhs => arg 2; rw [Finset.sum_range_succ', ite_eq_right (by omega), add_zero]
     rw [← Finset.sum_add_distrib]
     have hcomb : ∑ k ∈ Finset.range (N + 1),
-        ((if k ≤ N then (-q ^ (2 * N + 1 - k)) * (1 - A * q ^ (k + 1)) *
-            ((-1 : R⟦X⟧) ^ (N - k) * q ^ ((N - k) * (N - k)) *
-              PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (N - k) * qPochhammer q q k *
-                qPochhammer (A * q * q) q k) 1) else 0) +
-         (if 1 ≤ k + 1 then (1 + q ^ (2 * N + 2 - (k + 1))) *
-            ((-1 : R⟦X⟧) ^ (N + 1 - (k + 1)) * q ^ ((N + 1 - (k + 1)) * (N + 1 - (k + 1))) *
-              PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (N + 1 - (k + 1)) *
-                qPochhammer q q (k + 1 - 1) * qPochhammer (A * q * q) q (k + 1 - 1)) 1) else 0)) =
-        (1 + A * q ^ (2 * N + 2)) *
-          ∑ k ∈ Finset.range (N + 1), (-1 : R⟦X⟧) ^ (N - k) * q ^ ((N - k) * (N - k)) *
-            PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (N - k) * qPochhammer q q k *
-              qPochhammer (A * q * q) q k) 1 := by
+        ((if k ≤ N then (-q ^ (2 * N + 1 - k)) * (1 - A * q ^ (k + 1)) * T (A * q) N k else 0) +
+         (if 1 ≤ k + 1 then (1 + q ^ (2 * N + 2 - (k + 1))) * T (A * q) N (k + 1 - 1) else 0)) =
+        (1 + A * q ^ (2 * N + 2)) * ∑ k ∈ Finset.range (N + 1), T (A * q) N k := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k hk ↦ ?_
       have hkle : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -308,49 +225,28 @@ theorem bressoud_change_base_kernel (A : R⟦X⟧) {q : R⟦X⟧} (hq : q.consta
       simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero]
       have hqp : q ^ (2 * N + 1 - k) * q ^ (k + 1) = q ^ (2 * N + 2) := by
         rw [← pow_add]; congr 1; omega
-      have hcoeff : (-q ^ (2 * N + 1 - k)) * (1 - A * q ^ (k + 1)) + (1 + q ^ (2 * N + 1 - k)) =
-          1 + A * q ^ (2 * N + 2) := by linear_combination A * hqp
-      linear_combination hcoeff * ((-1 : R⟦X⟧) ^ (N - k) * q ^ ((N - k) * (N - k)) *
-        PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (N - k) * qPochhammer q q k *
-          qPochhammer (A * q * q) q k) 1)
+      linear_combination A * T (A * q) N k * hqp
     rw [hcomb, ih (A * q)]
-    have hD1_cc : (qPochhammer (q ^ 2) (q ^ 2) (N + 1) * qPochhammer (A * q) q (N + 1)).constantCoeff = 1 := by
+    have hD1 : (qPochhammer (q ^ 2) (q ^ 2) (N + 1) * qPochhammer (A * q) q (N + 1)).constantCoeff = 1 := by
       simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_mul_eq_one hq]
-    have hD0_cc : (qPochhammer (q ^ 2) (q ^ 2) N * qPochhammer (A * q * q) q N).constantCoeff = 1 := by
+    have hD0 : (qPochhammer (q ^ 2) (q ^ 2) N * qPochhammer (A * q * q) q N).constantCoeff = 1 := by
       simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_mul_eq_one hq]
-    apply (isUnit_of_constantCoeff_eq_one hD1_cc).mul_right_cancel
-    have hinv1 := invOfUnit_mul_of_eq_one hD1_cc
-    have hinv0 := invOfUnit_mul_of_eq_one hD0_cc
-    have hpq2 : qPochhammer (q ^ 2) (q ^ 2) (N + 1) =
-        qPochhammer (q ^ 2) (q ^ 2) N * (1 - q ^ (2 * (N + 1))) := by
-      rw [qPochhammer_succ, ← pow_succ', ← pow_mul]
-    have hAq : qPochhammer (A * q) q (N + 1) = (1 - A * q) * qPochhammer (A * q * q) q N :=
-      qPochhammer_succ' (A * q) q N
+    apply (isUnit_of_constantCoeff_eq_one hD1).mul_right_cancel
+    have hDrel : qPochhammer (q ^ 2) (q ^ 2) (N + 1) * qPochhammer (A * q) q (N + 1) =
+        (1 - q ^ (2 * (N + 1))) * (1 - A * q) *
+          (qPochhammer (q ^ 2) (q ^ 2) N * qPochhammer (A * q * q) q N) := by
+      rw [qPochhammer_succ (q ^ 2), ← pow_succ', ← pow_mul, qPochhammer_succ' (A * q)]; ring
     have hnum : qPochhammer (-(A * q) * q ^ (N + 1)) q N * (1 + A * q ^ (2 * N + 2)) =
         qPochhammer (-A * q ^ (N + 1 + 1)) q (N + 1) := by
-      have harg : -(A * q) * q ^ (N + 1) = -A * q ^ (N + 1 + 1) := by rw [pow_succ]; ring
-      rw [harg, qPochhammer_succ]
-      congr 1
-      have h2 : -A * q ^ (N + 1 + 1) * q ^ N = -(A * q ^ (2 * N + 2)) := by
-        have hexp : N + 1 + 1 + N = 2 * N + 2 := by omega
-        rw [neg_mul, neg_mul, mul_assoc, ← pow_add, hexp]
-      rw [h2, sub_neg_eq_add]
-    calc (1 + A * q ^ (2 * N + 2)) *
-          (qPochhammer (-(A * q) * q ^ (N + 1)) q N *
-            PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) N * qPochhammer (A * q * q) q N) 1) *
-          (qPochhammer (q ^ 2) (q ^ 2) (N + 1) * qPochhammer (A * q) q (N + 1))
-        = (1 - q ^ (2 * (N + 1))) * (1 - A * q) *
-            (qPochhammer (-(A * q) * q ^ (N + 1)) q N * (1 + A * q ^ (2 * N + 2))) *
-            (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) N * qPochhammer (A * q * q) q N) 1 *
-              (qPochhammer (q ^ 2) (q ^ 2) N * qPochhammer (A * q * q) q N)) := by
-            rw [hpq2, hAq]; ring
-      _ = (1 - q ^ (2 * (N + 1))) * (1 - A * q) * qPochhammer (-A * q ^ (N + 1 + 1)) q (N + 1) := by
-            rw [hinv0, mul_one, hnum]
-      _ = (1 - q ^ (2 * (N + 1))) * (1 - A * q) * qPochhammer (-A * q ^ (N + 1 + 1)) q (N + 1) *
-            (PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (N + 1) * qPochhammer (A * q) q (N + 1)) 1 *
-              (qPochhammer (q ^ 2) (q ^ 2) (N + 1) * qPochhammer (A * q) q (N + 1))) := by
-            rw [hinv1, mul_one]
-      _ = _ := by ring
+      rw [show -(A * q) * q ^ (N + 1) = -A * q ^ (N + 1 + 1) by rw [pow_succ]; ring,
+        qPochhammer_succ, show -A * q ^ (N + 1 + 1) * q ^ N = -(A * q ^ (2 * N + 2)) by
+          rw [neg_mul, neg_mul, mul_assoc, ← pow_add, show N + 1 + 1 + N = 2 * N + 2 by omega],
+        sub_neg_eq_add]
+    rw [mul_assoc ((1 - q ^ (2 * (N + 1))) * (1 - A * q)), invOfUnit_mul_cancel hD1, hDrel]
+    linear_combination
+      (1 - q ^ (2 * (N + 1))) * (1 - A * q) * qPochhammer (-(A * q) * q ^ (N + 1)) q N *
+        (1 + A * q ^ (2 * N + 2)) * invOfUnit_mul_of_eq_one hD0 +
+      (1 - q ^ (2 * (N + 1))) * (1 - A * q) * hnum
 
 /-- Special case `A = 0` of `bressoud_change_base_kernel`:
 `∑_{m=0}^N (-1)^{N-m} q^{(N-m)²} / ((q²; q²)_{N-m} (q; q)_m) = 1 / (q²; q²)_N`. -/
@@ -374,61 +270,16 @@ theorem bressoud_change_base {a q : R⟦X⟧} (hq : q.constantCoeff = 0) {α β 
             PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - k)) 1 * β k) := by
   have hq2 : (q ^ 2).constantCoeff = 0 := by simp [hq]
   have hnaq : (-(a * q)).constantCoeff = 0 := by simp [hq]
-  have ha2q2 : (a ^ 2 * q ^ 2).constantCoeff = 0 := by simp [hq]
-  intro n
-  dsimp only
-  have hsub : ∑ k ∈ Finset.range (n + 1),
-      (-1 : R⟦X⟧) ^ (n - k) * q ^ ((n - k) * (n - k)) *
-        PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - k)) 1 * β k =
-      ∑ k ∈ Finset.range (n + 1), ∑ r ∈ Finset.range (n + 1),
-        if r ≤ k then
-          α r * ((-1 : R⟦X⟧) ^ (n - k) * q ^ ((n - k) * (n - k)) *
-            PowerSeries.invOfUnit
-              (qPochhammer (q ^ 2) (q ^ 2) (n - k) * qPochhammer q q (k - r) *
-                qPochhammer (a * q) q (k + r)) 1)
-        else 0 := by
-    refine Finset.sum_congr rfl fun k hk ↦ ?_
-    have hkle : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    rw [hpair k, Finset.mul_sum]
-    rw [← Finset.sum_subset (Finset.range_mono (by omega : k + 1 ≤ n + 1))]
-    · refine Finset.sum_congr rfl fun r hr ↦ ?_
-      rw [ite_eq_left (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr))]
-      have hinv : PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - k)) 1 *
-          PowerSeries.invOfUnit (qPochhammer q q (k - r) * qPochhammer (a * q) q (k + r)) 1 =
-          PowerSeries.invOfUnit
-            (qPochhammer (q ^ 2) (q ^ 2) (n - k) * qPochhammer q q (k - r) *
-              qPochhammer (a * q) q (k + r)) 1 := by
-        rw [invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq2 _)
-          (by simp [constantCoeff_qPochhammer_eq_one hq, constantCoeff_qPochhammer_mul_eq_one hq])]
-        congr 1; ring
-      rw [← hinv]; ring
-    · intro r _ hnot
-      rw [Finset.mem_range, not_lt] at hnot
-      rw [ite_eq_right (by omega)]
-  rw [hsub, Finset.sum_comm, Finset.mul_sum]
+  intro n; dsimp only
+  rw [Finset.sum_congr rfl (fun k _ ↦ by rw [hpair k, Finset.mul_sum]),
+    sum_range_sum_range_swap, Finset.mul_sum]
   refine Finset.sum_congr rfl fun r hr ↦ ?_
   have hrle : r ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
-  have hfilter : ∑ k ∈ Finset.range (n + 1),
-      (if r ≤ k then
-        α r * ((-1 : R⟦X⟧) ^ (n - k) * q ^ ((n - k) * (n - k)) *
-          PowerSeries.invOfUnit
-            (qPochhammer (q ^ 2) (q ^ 2) (n - k) * qPochhammer q q (k - r) *
-              qPochhammer (a * q) q (k + r)) 1)
-      else 0) =
-      ∑ k ∈ Finset.Ico r (n + 1),
-        α r * ((-1 : R⟦X⟧) ^ (n - k) * q ^ ((n - k) * (n - k)) *
-          PowerSeries.invOfUnit
-            (qPochhammer (q ^ 2) (q ^ 2) (n - k) * qPochhammer q q (k - r) *
-              qPochhammer (a * q) q (k + r)) 1) := by
-    rw [← Finset.sum_filter]
-    refine Finset.sum_congr ?_ fun _ _ ↦ rfl
-    ext k; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]; omega
-  rw [hfilter, Finset.sum_Ico_eq_sum_range, show n + 1 - r = n - r + 1 by omega]
   have hreindex : ∑ m ∈ Finset.range (n - r + 1),
-      α r * ((-1 : R⟦X⟧) ^ (n - (r + m)) * q ^ ((n - (r + m)) * (n - (r + m))) *
-        PowerSeries.invOfUnit
-          (qPochhammer (q ^ 2) (q ^ 2) (n - (r + m)) * qPochhammer q q (r + m - r) *
-            qPochhammer (a * q) q (r + m + r)) 1) =
+      (-1 : R⟦X⟧) ^ (n - (r + m)) * q ^ ((n - (r + m)) * (n - (r + m))) *
+        PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - (r + m))) 1 *
+        (α r * PowerSeries.invOfUnit
+          (qPochhammer q q (r + m - r) * qPochhammer (a * q) q (r + m + r)) 1) =
       (α r * PowerSeries.invOfUnit (qPochhammer (a * q) q (2 * r)) 1) *
         ∑ m ∈ Finset.range (n - r + 1),
           (-1 : R⟦X⟧) ^ (n - r - m) * q ^ ((n - r - m) * (n - r - m)) *
@@ -437,88 +288,87 @@ theorem bressoud_change_base {a q : R⟦X⟧} (hq : q.constantCoeff = 0) {α β 
                 qPochhammer (a * q ^ (2 * r) * q) q m) 1 := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun m _ ↦ ?_
-    have h1 : n - (r + m) = n - r - m := by omega
-    have h2 : r + m - r = m := by omega
-    have h3 : r + m + r = 2 * r + m := by omega
-    have hpoch_aq : qPochhammer (a * q) q (2 * r + m) =
+    have hpoch : qPochhammer (a * q) q (2 * r + m) =
         qPochhammer (a * q) q (2 * r) * qPochhammer (a * q ^ (2 * r) * q) q m := by
       rw [qPochhammer_add]; congr 2; ring
-    have hinv : PowerSeries.invOfUnit (qPochhammer (a * q) q (2 * r)) 1 *
-        PowerSeries.invOfUnit
-          (qPochhammer (q ^ 2) (q ^ 2) (n - r - m) * qPochhammer q q m *
-            qPochhammer (a * q ^ (2 * r) * q) q m) 1 =
-        PowerSeries.invOfUnit
-          (qPochhammer (q ^ 2) (q ^ 2) (n - r - m) * qPochhammer q q m *
-            qPochhammer (a * q) q (2 * r + m)) 1 := by
-      rw [invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_mul_eq_one hq _)
-        (by simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_eq_one hq,
-          constantCoeff_qPochhammer_mul_eq_one hq])]
-      congr 1; rw [hpoch_aq]; ring
-    rw [h1, h2, h3, ← hinv]; ring
+    have hinv : PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - r - m)) 1 *
+          PowerSeries.invOfUnit (qPochhammer q q m * qPochhammer (a * q) q (2 * r + m)) 1 =
+        PowerSeries.invOfUnit (qPochhammer (a * q) q (2 * r)) 1 *
+          PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - r - m) * qPochhammer q q m *
+            qPochhammer (a * q ^ (2 * r) * q) q m) 1 := by
+      rw [invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hq2 _)
+          (by simp [constantCoeff_qPochhammer_eq_one hq, constantCoeff_qPochhammer_mul_eq_one hq]),
+        invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_mul_eq_one hq _)
+          (by simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_eq_one hq,
+            constantCoeff_qPochhammer_mul_eq_one hq])]
+      congr 1; rw [hpoch]; ring
+    rw [show n - (r + m) = n - r - m by omega, show r + m - r = m by omega,
+      show r + m + r = 2 * r + m by omega]
+    linear_combination α r * (-1 : R⟦X⟧) ^ (n - r - m) * q ^ ((n - r - m) * (n - r - m)) * hinv
   rw [hreindex, bressoud_change_base_kernel (a * q ^ (2 * r)) hq (n - r)]
-  -- Combine `(-a q; q)_{2n}⁻¹ * (-a q^{n+r+1}; q)_{n-r} = (-a q; q)_{n+r}⁻¹`
-  have hpoch_neg : qPochhammer (-(a * q)) q (2 * n) =
-      qPochhammer (-(a * q)) q (n + r) * qPochhammer (-(a * q ^ (2 * r)) * q ^ (n - r + 1)) q (n - r) := by
-    have hadd : 2 * n = (n + r) + (n - r) := by omega
-    conv_lhs => rw [hadd, qPochhammer_add]
-    congr 2
-    have hexp : 2 * r + (n - r + 1) = n + r + 1 := by omega
-    calc -(a * q) * q ^ (n + r) = -a * q ^ (n + r + 1) := by rw [pow_succ']; ring
-      _ = -(a * q ^ (2 * r)) * q ^ (n - r + 1) := by rw [← hexp, pow_add]; ring
-  have hpoch_aq : qPochhammer (a * q) q (n + r) =
-      qPochhammer (a * q) q (2 * r) * qPochhammer (a * q ^ (2 * r) * q) q (n - r) := by
-    have hadd : n + r = 2 * r + (n - r) := by omega
-    rw [hadd, qPochhammer_add]; congr 2; ring
-  have hpoch_sq : qPochhammer (a * q) q (n + r) * qPochhammer (-(a * q)) q (n + r) =
-      qPochhammer (a ^ 2 * q ^ 2) (q ^ 2) (n + r) := by
-    simpa [mul_pow] using qPochhammer_mul_neg (a * q) q (n + r)
-  have hcc_tail : (qPochhammer (-(a * q ^ (2 * r)) * q ^ (n - r + 1)) q (n - r)).constantCoeff = 1 :=
-    constantCoeff_qPochhammer_eq_one (by simp [hq]) (n - r)
-  have hinv_neg : PowerSeries.invOfUnit (qPochhammer (-(a * q)) q (2 * n)) 1 *
-      qPochhammer (-(a * q ^ (2 * r)) * q ^ (n - r + 1)) q (n - r) =
-      PowerSeries.invOfUnit (qPochhammer (-(a * q)) q (n + r)) 1 := by
-    rw [hpoch_neg, ← invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hnaq _) hcc_tail,
-      mul_assoc, invOfUnit_mul_of_eq_one hcc_tail, mul_one]
-  have hinv_all : PowerSeries.invOfUnit (qPochhammer (-(a * q)) q (n + r)) 1 *
-      PowerSeries.invOfUnit (qPochhammer (a * q) q (2 * r)) 1 *
-      PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - r) *
-        qPochhammer (a * q ^ (2 * r) * q) q (n - r)) 1 =
-      PowerSeries.invOfUnit (qPochhammer (q ^ 2) (q ^ 2) (n - r) *
-        qPochhammer (a ^ 2 * q ^ 2) (q ^ 2) (n + r)) 1 := by
-    rw [invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hnaq _)
-        (constantCoeff_qPochhammer_mul_eq_one hq _),
-      invOfUnit_mul_invOfUnit
-        (by simp [constantCoeff_qPochhammer_eq_one hnaq, constantCoeff_qPochhammer_mul_eq_one hq])
-        (by simp [constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_mul_eq_one hq])]
-    congr 1
-    calc qPochhammer (-(a * q)) q (n + r) * qPochhammer (a * q) q (2 * r) *
-          (qPochhammer (q ^ 2) (q ^ 2) (n - r) * qPochhammer (a * q ^ (2 * r) * q) q (n - r))
-        = qPochhammer (q ^ 2) (q ^ 2) (n - r) *
-            ((qPochhammer (a * q) q (2 * r) * qPochhammer (a * q ^ (2 * r) * q) q (n - r)) *
-              qPochhammer (-(a * q)) q (n + r)) := by ring
-      _ = qPochhammer (q ^ 2) (q ^ 2) (n - r) * qPochhammer (a ^ 2 * q ^ 2) (q ^ 2) (n + r) := by
-            rw [← hpoch_aq, hpoch_sq]
-  calc PowerSeries.invOfUnit (qPochhammer (-(a * q)) q (2 * n)) 1 *
-        (α r * PowerSeries.invOfUnit (qPochhammer (a * q) q (2 * r)) 1 *
-          (qPochhammer (-(a * q ^ (2 * r)) * q ^ (n - r + 1)) q (n - r) *
-            PowerSeries.invOfUnit
-              (qPochhammer (q ^ 2) (q ^ 2) (n - r) * qPochhammer (a * q ^ (2 * r) * q) q (n - r)) 1))
-      = α r * ((PowerSeries.invOfUnit (qPochhammer (-(a * q)) q (2 * n)) 1 *
-            qPochhammer (-(a * q ^ (2 * r)) * q ^ (n - r + 1)) q (n - r)) *
-          PowerSeries.invOfUnit (qPochhammer (a * q) q (2 * r)) 1 *
-          PowerSeries.invOfUnit
-            (qPochhammer (q ^ 2) (q ^ 2) (n - r) * qPochhammer (a * q ^ (2 * r) * q) q (n - r)) 1) := by
-          ring
-    _ = _ := by rw [hinv_neg, hinv_all]
+  let P := qPochhammer (-(a * q)) q (2 * n)
+  let Q := qPochhammer (a * q) q (2 * r)
+  let R1 := qPochhammer (q ^ 2) (q ^ 2) (n - r) * qPochhammer (a * q ^ (2 * r) * q) q (n - r)
+  let T := qPochhammer (-(a * q ^ (2 * r)) * q ^ (n - r + 1)) q (n - r)
+  let D := qPochhammer (q ^ 2) (q ^ 2) (n - r) * qPochhammer (a ^ 2 * q ^ 2) (q ^ 2) (n + r)
+  have hP : P.constantCoeff = 1 := constantCoeff_qPochhammer_eq_one hnaq _
+  have hQ : Q.constantCoeff = 1 := constantCoeff_qPochhammer_mul_eq_one hq _
+  have hR1 : R1.constantCoeff = 1 := by
+    simp [R1, constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_mul_eq_one hq]
+  have hD : D.constantCoeff = 1 := by
+    simp [D, constantCoeff_qPochhammer_eq_one hq2, constantCoeff_qPochhammer_mul_eq_one hq2]
+  have hrel : P * Q * R1 = T * D := by
+    have h1 : P = qPochhammer (-(a * q)) q (n + r) * T := by
+      dsimp only [P, T]
+      conv_lhs => rw [show 2 * n = (n + r) + (n - r) by omega, qPochhammer_add]
+      congr 2; rw [show n + r = 2 * r + (n - r) by omega, pow_add, pow_succ]; ring
+    have h2 : qPochhammer (a * q) q (n + r) = Q * qPochhammer (a * q ^ (2 * r) * q) q (n - r) := by
+      dsimp only [Q]; rw [show n + r = 2 * r + (n - r) by omega, qPochhammer_add]; congr 2; ring
+    have h3 : qPochhammer (a * q) q (n + r) * qPochhammer (-(a * q)) q (n + r) =
+        qPochhammer (a ^ 2 * q ^ 2) (q ^ 2) (n + r) := by
+      simpa [mul_pow] using qPochhammer_neg_mul (a * q) q (n + r)
+    dsimp only [R1, D]; rw [h1, ← h3, h2]; ring
+  apply (isUnit_of_constantCoeff_eq_one
+    (by simp [hP, hQ, hR1, hD] : (P * Q * R1 * D).constantCoeff = 1)).mul_right_cancel
+  calc PowerSeries.invOfUnit P 1 * (α r * PowerSeries.invOfUnit Q 1 * (T * PowerSeries.invOfUnit R1 1)) *
+        (P * Q * R1 * D)
+      = α r * (T * D) * (PowerSeries.invOfUnit P 1 * P) * (PowerSeries.invOfUnit Q 1 * Q) *
+          (PowerSeries.invOfUnit R1 1 * R1) := by ring
+    _ = α r * (P * Q * R1) * (PowerSeries.invOfUnit D 1 * D) := by
+          rw [invOfUnit_mul_of_eq_one hP, invOfUnit_mul_of_eq_one hQ, invOfUnit_mul_of_eq_one hR1,
+            invOfUnit_mul_of_eq_one hD, ← hrel]; ring
+    _ = _ := by ring
 
-/-- Scaling a Bailey pair `(α, β)` by any constant `c : R⟦X⟧`. -/
 private theorem isBaileyPair_mul_const {a q : R⟦X⟧} {α β : ℕ → R⟦X⟧} (c : R⟦X⟧)
     (h : IsBaileyPair a q α β) :
-    IsBaileyPair a q (fun r ↦ c * α r) (fun n ↦ c * β n) := by
-  intro n
-  dsimp only
-  rw [h n, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun r _ ↦ by ring
+    IsBaileyPair a q (fun r ↦ c * α r) (fun n ↦ c * β n) := fun n ↦ by
+  dsimp only; rw [h n, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
+private lemma sum_unitBaileyBeta (R : Type*) [CommRing R] (f : ℕ → R⟦X⟧) (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1), f k * unitBaileyBeta R k = f 0 := by
+  rw [Finset.sum_eq_single 0]
+  · simp [unitBaileyBeta]
+  · rintro (_ | m) _ h <;> simp_all [unitBaileyBeta]
+  · simp
+
+private lemma sum_weak_unitBaileyBeta (a : R⟦X⟧) (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1),
+        a ^ k * (X : R⟦X⟧) ^ (k * k) *
+          PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X (n - k)) 1 * unitBaileyBeta R k =
+      PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X n) 1 := by
+  simpa using sum_unitBaileyBeta R (fun k ↦ a ^ k * (X : R⟦X⟧) ^ (k * k) *
+    PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X (n - k)) 1) n
+
+private lemma bressoud_sum_qPochhammer_X (R : Type*) [CommRing R] (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1),
+        (-1 : R⟦X⟧) ^ (n - k) * (X : R⟦X⟧) ^ ((n - k) * (n - k)) *
+          PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) (n - k)) 1 *
+          PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X k) 1 =
+      PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1 := by
+  rw [← bressoud_change_base_kernel_zero PowerSeries.constantCoeff_X n]
+  exact Finset.sum_congr rfl fun _ _ ↦ by
+    rw [mul_assoc, invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one (by simp) _)
+      (constantCoeff_qPochhammer_eq_one PowerSeries.constantCoeff_X _)]
 
 /-- Unit Bailey pair relative to `(q, q)` via `bailey_inversion_of_constantCoeff_zero`:
 `α_r = (1 - q^{2r+1})/(1 - q) * (-1)^r * q^{r(r-1)/2}`, `β_0 = 1`, `β_{n+1} = 0`. -/
@@ -527,25 +377,14 @@ private theorem unitBaileyPair_q (R : Type*) [CommRing R] :
       (fun r ↦ (1 - (X : R⟦X⟧) ^ (2 * r + 1)) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1 *
         (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * (r - 1) / 2))
       (unitBaileyBeta R) := by
-  have hinv := bailey_inversion_of_constantCoeff_zero (a := (X : R⟦X⟧)) (q := X)
-    PowerSeries.constantCoeff_X PowerSeries.constantCoeff_X (unitBaileyBeta R)
-  refine hinv.congr_alpha fun r ↦ ?_
-  rw [Finset.sum_eq_single 0]
-  · simp only [add_zero, Nat.sub_zero, unitBaileyBeta, mul_one]
-    have hcc : (qPochhammer (X : R⟦X⟧) X r).constantCoeff = 1 :=
-      constantCoeff_qPochhammer_eq_one PowerSeries.constantCoeff_X r
-    have hmul := mul_invOfUnit_of_eq_one hcc
-    calc (1 - (X : R⟦X⟧) * X ^ (2 * r)) * PowerSeries.invOfUnit (1 - X) 1 *
-          (qPochhammer X X r * (-1 : R⟦X⟧) ^ r * X ^ (r * (r - 1) / 2) *
-            PowerSeries.invOfUnit (qPochhammer X X r) 1)
-        = (1 - (X : R⟦X⟧) ^ (2 * r + 1)) * PowerSeries.invOfUnit (1 - X) 1 *
-            (-1 : R⟦X⟧) ^ r * X ^ (r * (r - 1) / 2) *
-            (qPochhammer X X r * PowerSeries.invOfUnit (qPochhammer X X r) 1) := by
-            rw [← pow_succ']; ring
-      _ = _ := by rw [hmul, mul_one]
-  · intro j _ hj0
-    cases j with | zero => exact absurd rfl hj0 | succ m => simp [unitBaileyBeta]
-  · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.succ_pos r)) hnot
+  refine (bailey_inversion_of_constantCoeff_zero (a := (X : R⟦X⟧)) (q := X)
+    PowerSeries.constantCoeff_X PowerSeries.constantCoeff_X (unitBaileyBeta R)).congr_alpha fun r ↦ ?_
+  rw [sum_unitBaileyBeta]
+  have hmul := mul_invOfUnit_of_eq_one
+    (constantCoeff_qPochhammer_eq_one (a := (X : R⟦X⟧)) (q := X) PowerSeries.constantCoeff_X r)
+  simp only [add_zero, Nat.sub_zero, ← pow_succ']
+  linear_combination (1 - (X : R⟦X⟧) ^ (2 * r + 1)) * PowerSeries.invOfUnit (1 - X) 1 *
+    (-1 : R⟦X⟧) ^ r * X ^ (r * (r - 1) / 2) * hmul
 
 end BressoudChangeBase
 
@@ -555,147 +394,130 @@ section JTPHelpers
 
 variable (R : Type*) [CommRing R]
 
-private lemma two_mul_triPred (r : ℕ) : 2 * (r * (r - 1) / 2) = r * (r - 1) := by
+private lemma nat_eq_of_two_mul_int {a b : ℕ} (h : (2 : ℤ) * a = 2 * b) : a = b := by omega
+
+private lemma two_mul_triPred_int (r : ℕ) :
+    (2 : ℤ) * ((r * (r - 1) / 2 : ℕ) : ℤ) = r * (r - 1) := by
   cases r with
-  | zero => rfl
+  | zero => simp
   | succ t =>
-    simp only [Nat.add_sub_cancel]
-    exact Nat.mul_div_cancel' (by simpa [mul_comm] using (Nat.even_mul_succ_self t).two_dvd)
+    have h' : (2 : ℤ) * (((t + 1) * t / 2 : ℕ) : ℤ) = (t + 1) * t := by
+      exact_mod_cast Nat.mul_div_cancel' (by simpa [mul_comm] using (Nat.even_mul_succ_self t).two_dvd)
+    simpa using h'
 
-private lemma two_mul_pentPred (r : ℕ) : 2 * (r * (3 * r - 1) / 2) = r * (3 * r - 1) := by
-  apply Nat.mul_div_cancel'
-  rcases Nat.even_or_odd r with ⟨s, hs⟩ | ⟨s, hs⟩
-  · rw [hs]; exact ⟨s * (3 * (s + s) - 1), by ring⟩
-  · have hodd : 3 * (2 * s + 1) - 1 = 2 * (3 * s + 1) := by omega
-    rw [hs, hodd]; exact ⟨(2 * s + 1) * (3 * s + 1), by ring⟩
-
-private lemma jtpPowExp_nat {k s : ℕ} (hs0 : 0 < s) (hsk : s < k) (r : ℕ) :
-    2 * jtpPowExp k s (r : ℤ) = k * (r * (r + 1)) - 2 * s * r := by
-  have hc := jtpPowExp_cast hs0 hsk (r : ℤ)
-  have h2 := two_mul_triInt (r : ℤ)
-  have hZ : (2 : ℤ) * (jtpPowExp k s (r : ℤ) : ℤ) =
-      (k : ℤ) * ((r : ℤ) * ((r : ℤ) + 1)) - 2 * (s : ℤ) * (r : ℤ) := by
-    linear_combination 2 * hc + (k : ℤ) * h2
-  have hle : 2 * s * r ≤ k * (r * (r + 1)) := by nlinarith
-  zify [hle]; exact hZ
-
-private lemma jtpPowExp_neg_nat {k s : ℕ} (hs0 : 0 < s) (hsk : s < k) (r : ℕ) :
-    2 * jtpPowExp k s (-(r : ℤ)) = k * (r * (r - 1)) + 2 * s * r := by
-  have hc := jtpPowExp_cast hs0 hsk (-(r : ℤ))
-  have h2 := two_mul_triInt (-(r : ℤ))
-  have hZ : (2 : ℤ) * (jtpPowExp k s (-(r : ℤ)) : ℤ) =
-      (k : ℤ) * (-(r : ℤ) * (-(r : ℤ) + 1)) + 2 * (s : ℤ) * (r : ℤ) := by
-    linear_combination 2 * hc + (k : ℤ) * h2
+private lemma two_mul_pentPred_int (r : ℕ) :
+    (2 : ℤ) * ((r * (3 * r - 1) / 2 : ℕ) : ℤ) = r * (3 * r - 1) := by
   cases r with
-  | zero =>
-    simp only [Nat.cast_zero, neg_zero, zero_mul] at hZ ⊢
-    omega
+  | zero => simp
   | succ t =>
-    simp only [Nat.add_sub_cancel]
-    zify
-    push_cast at hZ
-    linear_combination hZ
+    have h' : (2 : ℤ) * (((t + 1) * (3 * t + 2) / 2 : ℕ) : ℤ) = (t + 1) * (3 * t + 2) := by
+      exact_mod_cast Nat.mul_div_cancel' (by
+        rcases Nat.even_or_odd t with ⟨s, rfl⟩ | ⟨s, rfl⟩
+        · exact ⟨(s + s + 1) * (3 * s + 1), by ring⟩
+        · exact ⟨(s + 1) * (3 * (2 * s + 1) + 2), by ring⟩)
+    rw [show 3 * (t + 1) - 1 = 3 * t + 2 by omega]
+    exact h'.trans (by push_cast; ring)
 
-/-- Symmetric pairing of `jtpPowSeries R k s` (`m = 0` and `±r` for `r ≥ 1`):
-`f(-q^s, -q^{k-s}) = 1 + ∑_{r ≥ 1} (-1)^r (q^{jtpPowExp k s (-r)} + q^{jtpPowExp k s r})`. -/
-private theorem fTheta_neg_eq_psSum_symm {k s : ℕ} (hs0 : 0 < s) (hsk : s < k) :
-    fTheta (-((X : R⟦X⟧) ^ s)) (-((X : R⟦X⟧) ^ (k - s))) =
-      psSum fun r ↦
-        if r = 0 then (1 : R⟦X⟧)
-        else (-1 : R⟦X⟧) ^ r *
-          ((X : R⟦X⟧) ^ jtpPowExp k s (-(r : ℤ)) + (X : R⟦X⟧) ^ jtpPowExp k s (r : ℤ)) := by
-  rw [jacobi_triple_product_neg_pow R hs0 hsk, jtpPowSeries_eq_psBilateralSum R hs0 hsk,
-    psBilateralSum]
+private lemma two_mul_jtpPowExp {k s : ℕ} (hs0 : 0 < s) (hsk : s < k) (m : ℤ) :
+    (2 : ℤ) * jtpPowExp k s m = k * (m * (m + 1)) - 2 * s * m := by
+  linear_combination 2 * jtpPowExp_cast hs0 hsk m + (k : ℤ) * two_mul_triInt m
+
+private lemma jtpPowExp_neg_succ {k s : ℕ} (hs0 : 0 < s) (hsk : s < k) (r : ℕ) :
+    jtpPowExp k s (-(r + 1 : ℤ)) = jtpPowExp k s (r : ℤ) + (2 * s * r + s) :=
+  nat_eq_of_two_mul_int <| by
+    push_cast
+    linear_combination two_mul_jtpPowExp hs0 hsk (-(r + 1 : ℤ)) - two_mul_jtpPowExp hs0 hsk (r : ℤ)
+
+private lemma negOnePow_nat_cast (n : ℕ) :
+    ((((n : ℕ) : ℤ).negOnePow : ℤ) : R⟦X⟧) = (-1 : R⟦X⟧) ^ n := by
+  rw [Int.coe_negOnePow_natCast]; simp
+
+private lemma negOnePow_neg_succ (n : ℕ) :
+    (((-(n + 1 : ℤ)).negOnePow : ℤ) : R⟦X⟧) = (-1 : R⟦X⟧) ^ (n + 1) := by
+  rw [Int.negOnePow_neg, show (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) by push_cast; rfl,
+    Int.coe_negOnePow_natCast]; simp
+
+/-- Symmetric pairing of `jtpPowSeries R (2*c + 1) c` against `unitBaileyAlpha`:
+`∑_{r ≥ 0} q^{c r²} * unitBaileyAlpha R r = f(-q^c, -q^{c+1})` for `c ≥ 1`. -/
+private theorem psSum_X_pow_mul_unitBaileyAlpha {c : ℕ} (hc : 0 < c) :
+    psSum (fun r ↦ (X : R⟦X⟧) ^ (c * r * r) * unitBaileyAlpha R r) =
+      fTheta (-((X : R⟦X⟧) ^ c)) (-((X : R⟦X⟧) ^ (c + 1))) := by
+  have hlt : c < 2 * c + 1 := by omega
+  have hft := jacobi_triple_product_neg_pow R (k := 2 * c + 1) (r := c) hc hlt
+  rw [show 2 * c + 1 - c = c + 1 by omega, jtpPowSeries_eq_psBilateralSum R hc hlt,
+    psBilateralSum] at hft
+  rw [hft]
   have hord_pos : ∀ (n d : ℕ), d < n →
-      (((n : ℤ).negOnePow : R⟦X⟧) * (X : R⟦X⟧) ^ jtpPowExp k s (n : ℤ)).coeff d = 0 := by
-    intro n d hd
-    have hgt : d < jtpPowExp k s (n : ℤ) := by
-      have h2 := jtpPowExp_nat hs0 hsk n
-      have h1 : 2 * s * n + 2 * n ≤ k * (n * (n + 1)) := by
-        have hks : 2 * (s + 1) ≤ k * (n + 1) := by nlinarith
-        nlinarith
-      omega
-    rw [mul_comm, PowerSeries.coeff_X_pow_mul', ite_eq_right (not_le.mpr hgt)]
-  have h0 : jtpPowExp k s 0 = 0 := by
-    have h2 := jtpPowExp_nat hs0 hsk 0
-    simp only [Nat.cast_zero, mul_zero, zero_mul, Nat.sub_zero] at h2
-    omega
-  rw [psSum_succ hord_pos, Nat.cast_zero, h0, Int.negOnePow_zero, Units.val_one, Int.cast_one,
-    pow_zero, mul_one]
-  conv_rhs =>
-    rw [psSum_succ (fun n d hd ↦ by
-      by_cases hn0 : n = 0
-      · omega
-      · rw [ite_eq_right hn0, mul_add, map_add]
-        have h1 : d < jtpPowExp k s (-(n : ℤ)) := by
-          have h2 := jtpPowExp_neg_nat hs0 hsk n
-          have : 2 * n ≤ 2 * s * n := by nlinarith
-          omega
-        have h2' : d < jtpPowExp k s (n : ℤ) := by
-          have h2 := jtpPowExp_nat hs0 hsk n
-          have hks : 2 * (s + 1) ≤ k * (n + 1) := by nlinarith
-          have : 2 * s * n + 2 * n ≤ k * (n * (n + 1)) := by nlinarith
-          omega
-        rw [mul_comm ((-1 : R⟦X⟧) ^ n), PowerSeries.coeff_X_pow_mul', ite_eq_right (not_le.mpr h1),
-          mul_comm ((-1 : R⟦X⟧) ^ n), PowerSeries.coeff_X_pow_mul', ite_eq_right (not_le.mpr h2'),
-          add_zero])]
-  rw [ite_eq_left rfl, add_assoc, ← psSum_add]
+      (((n : ℤ).negOnePow : R⟦X⟧) * (X : R⟦X⟧) ^ jtpPowExp (2 * c + 1) c (n : ℤ)).coeff d = 0 :=
+    fun n d hd ↦ by
+      rw [mul_comm, PowerSeries.coeff_X_pow_mul', ite_eq_right
+        (not_le.mpr (lt_of_lt_of_le hd (by simpa using natAbs_le_jtpPowExp hc hlt (n : ℤ))))]
+  have hord_lhs : ∀ (n d : ℕ), d < n → ((X : R⟦X⟧) ^ (c * n * n) * unitBaileyAlpha R n).coeff d = 0 :=
+    fun n d hd ↦ by
+      have h1 : n ≤ c * n := Nat.le_mul_of_pos_left n hc
+      have h2 : c * n ≤ c * n * n := Nat.le_mul_of_pos_right _ (by omega)
+      rw [mul_comm]; exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by omega)
+  have h0 : jtpPowExp (2 * c + 1) c 0 = 0 := by
+    have := two_mul_jtpPowExp hc hlt 0; simp at this; omega
+  rw [psSum_succ hord_lhs, psSum_succ hord_pos, Nat.cast_zero, h0, Int.negOnePow_zero,
+    Units.val_one, Int.cast_one, pow_zero, mul_one, mul_zero, pow_zero, one_mul, unitBaileyAlpha,
+    add_assoc, ← psSum_add]
   congr 1
-  refine psSum_congr fun n ↦ ?_
-  rw [ite_eq_right (Nat.succ_ne_zero n)]
-  have hsgn1 : ((((n + 1 : ℕ) : ℤ).negOnePow : ℤ) : R⟦X⟧) = (-1 : R⟦X⟧) ^ (n + 1) := by
-    rw [Int.coe_negOnePow_natCast]; simp
-  have hsgn2 : (((-(n + 1 : ℤ)).negOnePow : ℤ) : R⟦X⟧) = (-1 : R⟦X⟧) ^ (n + 1) := by
-    rw [Int.negOnePow_neg, show (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) by push_cast; rfl,
-      Int.coe_negOnePow_natCast]
-    simp
-  rw [hsgn1, hsgn2, show (-(n + 1 : ℤ)) = -((n + 1 : ℕ) : ℤ) by push_cast; rfl]
-  ring
+  refine psSum_congr fun m ↦ ?_
+  have he1 : c * (m + 1) * (m + 1) + (m + 1) * m / 2 = jtpPowExp (2 * c + 1) c (-(m + 1 : ℤ)) :=
+    nat_eq_of_two_mul_int <| by
+      have h1 := two_mul_jtpPowExp hc hlt (-(m + 1 : ℤ))
+      have h2 := two_mul_triPred_int (m + 1)
+      simp only [Nat.add_sub_cancel] at h2
+      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] at h1 h2 ⊢
+      linear_combination h2 - h1
+  have he2 : jtpPowExp (2 * c + 1) c (-(m + 1 : ℤ)) + (m + 1) =
+      jtpPowExp (2 * c + 1) c ((m + 1 : ℕ) : ℤ) :=
+    nat_eq_of_two_mul_int <| by
+      have h1 := two_mul_jtpPowExp hc hlt (-(m + 1 : ℤ))
+      have h2 := two_mul_jtpPowExp hc hlt ((m + 1 : ℕ) : ℤ)
+      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] at h1 h2 ⊢
+      linear_combination h1 - h2
+  rw [unitBaileyAlpha, negOnePow_nat_cast, negOnePow_neg_succ, ← he2, pow_add, ← he1, pow_add]; ring
 
-/-- Paired form of `jtpPowSeries R k s` (`m = r` and `m = -(r+1)` for `r ≥ 0`):
-`f(-q^s, -q^{k-s}) = ∑_{r ≥ 0} (-1)^r (q^{jtpPowExp k s r} - q^{jtpPowExp k s (-(r+1))})`. -/
+/-- Factored paired form of `jtpPowSeries R k s` (`m = r` and `m = -(r+1)` for `r ≥ 0`):
+`f(-q^s, -q^{k-s}) = ∑_{r ≥ 0} (-1)^r q^{jtpPowExp k s r} (1 - q^{2sr + s})`. -/
 private theorem fTheta_neg_eq_psSum_pairs {k s : ℕ} (hs0 : 0 < s) (hsk : s < k) :
     fTheta (-((X : R⟦X⟧) ^ s)) (-((X : R⟦X⟧) ^ (k - s))) =
       psSum fun r ↦
-        (-1 : R⟦X⟧) ^ r *
-          ((X : R⟦X⟧) ^ jtpPowExp k s (r : ℤ) - (X : R⟦X⟧) ^ jtpPowExp k s (-(r + 1 : ℤ))) := by
+        (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ jtpPowExp k s (r : ℤ) *
+          (1 - (X : R⟦X⟧) ^ (2 * s * r + s)) := by
   rw [jacobi_triple_product_neg_pow R hs0 hsk, jtpPowSeries_eq_psBilateralSum R hs0 hsk,
     psBilateralSum, ← psSum_add]
   refine psSum_congr fun r ↦ ?_
-  have hsgn1 : ((((r : ℕ) : ℤ).negOnePow : ℤ) : R⟦X⟧) = (-1 : R⟦X⟧) ^ r := by
-    rw [Int.coe_negOnePow_natCast]; simp
-  have hsgn2 : (((-(r + 1 : ℤ)).negOnePow : ℤ) : R⟦X⟧) = -((-1 : R⟦X⟧) ^ r) := by
-    rw [Int.negOnePow_neg, show (r : ℤ) + 1 = ((r + 1 : ℕ) : ℤ) by push_cast; rfl,
-      Int.coe_negOnePow_natCast]
-    simp [pow_succ]
-  rw [hsgn1, hsgn2]
-  ring
+  rw [negOnePow_nat_cast, negOnePow_neg_succ, jtpPowExp_neg_succ hs0 hsk r, pow_add, pow_succ]; ring
 
-/-- Helper converting `bailey_pair_limit` at `(a, q) = (X², X²)` into a cleared-denominator
-`eulerProdPow R 2` identity:
-`f(-q²) * ∑_{k ≥ 0} q^{2k² + 2k} β_k = ∑_{r ≥ 0} (1 - q²) q^{2r² + 2r} α_r`. -/
+/-- Helper converting `bailey_pair_limit` at `(a, q) = (1, X²)` into `eulerProdPow R 2`. -/
+private theorem eulerProdPow2_mul_bailey_one {α β : ℕ → R⟦X⟧}
+    (hpair : IsBaileyPair (1 : R⟦X⟧) ((X : R⟦X⟧) ^ 2) α β) :
+    eulerProdPow R 2 * psSum (fun k ↦ (X : R⟦X⟧) ^ (2 * k * k) * β k) =
+      psSum (fun r ↦ (X : R⟦X⟧) ^ (2 * r * r) * α r) := by
+  have hlim := bailey_pair_limit (by simp : ((X : R⟦X⟧) ^ 2).constantCoeff = 0) hpair
+  have hexp : ∀ k : ℕ, (1 : R⟦X⟧) ^ k * ((X : R⟦X⟧) ^ 2) ^ (k * k) = (X : R⟦X⟧) ^ (2 * k * k) :=
+    fun k ↦ by rw [one_pow, one_mul, ← pow_mul]; congr 1; ring
+  simp_rw [one_mul, hexp] at hlim
+  exact hlim
+
+/-- Helper converting `bailey_pair_limit` at `(a, q) = (X², X²)` into `eulerProdPow R 2`. -/
 private theorem eulerProdPow2_mul_bailey_sq {α β : ℕ → R⟦X⟧}
     (hpair : IsBaileyPair ((X : R⟦X⟧) ^ 2) ((X : R⟦X⟧) ^ 2) α β) :
     eulerProdPow R 2 * psSum (fun k ↦ (X : R⟦X⟧) ^ (2 * k * k + 2 * k) * β k) =
       psSum (fun r ↦ (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * α r)) := by
   have hQ : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
   have hlim := congrArg ((1 - (X : R⟦X⟧) ^ 2) * ·) (bailey_pair_limit hQ hpair)
-  have hprod2 : (1 - (X : R⟦X⟧) ^ 2) * qPochhammerInf ((X : R⟦X⟧) ^ 2 * (X ^ 2)) (X ^ 2) =
-      eulerProdPow R 2 := (qPochhammerInf_shift (a := (X : R⟦X⟧) ^ 2) hQ).symm
-  have hexp_k : ∀ k : ℕ, ((X : R⟦X⟧) ^ 2) ^ k * ((X : R⟦X⟧) ^ 2) ^ (k * k) =
+  have hexp : ∀ k : ℕ, ((X : R⟦X⟧) ^ 2) ^ k * ((X : R⟦X⟧) ^ 2) ^ (k * k) =
       (X : R⟦X⟧) ^ (2 * k * k + 2 * k) := fun k ↦ by
     rw [← pow_mul, ← pow_mul, ← pow_add]; congr 1; ring
-  have hL : psSum (fun k ↦ ((X : R⟦X⟧) ^ 2) ^ k * ((X : R⟦X⟧) ^ 2) ^ (k * k) * β k) =
-      psSum (fun k ↦ (X : R⟦X⟧) ^ (2 * k * k + 2 * k) * β k) :=
-    psSum_congr fun k ↦ by rw [hexp_k]
   have hord : ∀ r d, d < r → ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * α r).coeff d = 0 := fun r d hd ↦ by
     rw [mul_comm]; exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by nlinarith)
-  have hR : (1 - (X : R⟦X⟧) ^ 2) *
-      psSum (fun r ↦ ((X : R⟦X⟧) ^ 2) ^ r * ((X : R⟦X⟧) ^ 2) ^ (r * r) * α r) =
-      psSum (fun r ↦ (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * α r)) := by
-    rw [psSum_congr (fun r ↦ by rw [hexp_k]), ← psSum_mul_left _ hord]
-  rw [← mul_assoc, hprod2, hL, hR] at hlim
-  exact hlim
+  rw [← mul_assoc, (qPochhammerInf_shift (a := (X : R⟦X⟧) ^ 2) hQ).symm] at hlim
+  simp_rw [hexp] at hlim
+  rwa [← psSum_mul_left _ hord] at hlim
 
 end JTPHelpers
 
@@ -733,82 +555,16 @@ noncomputable def p24Series2b : R⟦X⟧ :=
 `f(-q²) * ∑_{n ≥ 0} (-1)^n q^{3n²} / ((-q; q²)_n (q⁴; q⁴)_n) = f(-q², -q³)`. -/
 theorem eulerProdPow2_mul_p24Series1 :
     eulerProdPow R 2 * p24Series1 R = fTheta (-((X : R⟦X⟧) ^ 2)) (-((X : R⟦X⟧) ^ 3)) := by
-  have hQ : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
   have hb := bressoud_change_base PowerSeries.constantCoeff_X (unitBaileyPair R)
   rw [one_pow, one_mul] at hb
-  have hβ : ∀ n, PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) X (2 * n)) 1 *
-        ∑ k ∈ Finset.range (n + 1),
-          (-1 : R⟦X⟧) ^ (n - k) * (X : R⟦X⟧) ^ ((n - k) * (n - k)) *
-            PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) (n - k)) 1 *
-            unitBaileyBeta R k =
-      (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
-        PowerSeries.invOfUnit
-          (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 := by
-    intro n
-    rw [Finset.sum_eq_single 0]
-    · simp only [Nat.sub_zero, unitBaileyBeta, mul_one]
-      have hinv := invOfUnit_mul_invOfUnit
-        (constantCoeff_qPochhammer_eq_one (a := (-X : R⟦X⟧)) (q := X) (by simp) (2 * n))
-        (constantCoeff_qPochhammer_eq_one (a := ((X : R⟦X⟧) ^ 2)) (q := X ^ 2) hQ n)
-      rw [qPochhammer_neg_X_denom] at hinv
-      calc PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) X (2 * n)) 1 *
-            ((-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
-              PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1)
-          = (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
-              (PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) X (2 * n)) 1 *
-                PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1) := by ring
-        _ = _ := by rw [hinv]
-    · intro k _ hk0
-      cases k with | zero => exact absurd rfl hk0 | succ m => simp [unitBaileyBeta]
-    · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.succ_pos n)) hnot
-  have hlim := bailey_pair_limit hQ (hb.congr_beta hβ)
-  rw [one_mul, show qPochhammerInf ((X : R⟦X⟧) ^ 2) (X ^ 2) = eulerProdPow R 2 from rfl] at hlim
-  have hL : psSum (fun k ↦ (1 : R⟦X⟧) ^ k * ((X : R⟦X⟧) ^ 2) ^ (k * k) *
-        ((-1 : R⟦X⟧) ^ k * (X : R⟦X⟧) ^ (k * k) *
-          PowerSeries.invOfUnit
-            (qPochhammer (-X : R⟦X⟧) (X ^ 2) k * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) k) 1)) =
-      p24Series1 R := by
-    unfold p24Series1
-    refine psSum_congr fun k ↦ ?_
-    rw [one_pow, one_mul, ← pow_mul]
-    calc (X : R⟦X⟧) ^ (2 * (k * k)) *
-          ((-1 : R⟦X⟧) ^ k * (X : R⟦X⟧) ^ (k * k) *
-            PowerSeries.invOfUnit
-              (qPochhammer (-X : R⟦X⟧) (X ^ 2) k * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) k) 1)
-        = (-1 : R⟦X⟧) ^ k * ((X : R⟦X⟧) ^ (2 * (k * k)) * (X : R⟦X⟧) ^ (k * k)) *
-            PowerSeries.invOfUnit
-              (qPochhammer (-X : R⟦X⟧) (X ^ 2) k * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) k) 1 := by ring
-      _ = _ := by rw [← pow_add, show 2 * (k * k) + k * k = 3 * k * k by ring]
-  have hR : psSum (fun r ↦ (1 : R⟦X⟧) ^ r * ((X : R⟦X⟧) ^ 2) ^ (r * r) * unitBaileyAlpha R r) =
-      fTheta (-((X : R⟦X⟧) ^ 2)) (-((X : R⟦X⟧) ^ 3)) := by
-    have hft := fTheta_neg_eq_psSum_symm R (k := 5) (s := 2) (by decide) (by decide)
-    rw [show 5 - 2 = 3 by decide] at hft
-    rw [hft]
-    refine psSum_congr fun r ↦ ?_
-    cases r with
-    | zero => simp [unitBaileyAlpha]
-    | succ m =>
-      rw [ite_eq_right (Nat.succ_ne_zero m), one_pow, one_mul, ← pow_mul, unitBaileyAlpha]
-      have he1 : 2 * ((m + 1) * (m + 1)) + (m + 1) * m / 2 = jtpPowExp 5 2 (-((m + 1 : ℕ) : ℤ)) := by
-        have h1 := jtpPowExp_neg_nat (k := 5) (s := 2) (by decide) (by decide) (m + 1)
-        have h2 := two_mul_triPred (m + 1)
-        simp only [Nat.add_sub_cancel] at h1 h2
-        nlinarith
-      have he2 : jtpPowExp 5 2 (-((m + 1 : ℕ) : ℤ)) + (m + 1) = jtpPowExp 5 2 ((m + 1 : ℕ) : ℤ) := by
-        have h1 := jtpPowExp_nat (k := 5) (s := 2) (by decide) (by decide) (m + 1)
-        have h2 := jtpPowExp_neg_nat (k := 5) (s := 2) (by decide) (by decide) (m + 1)
-        simp only [Nat.add_sub_cancel] at h2
-        have hle : 2 * 2 * (m + 1) ≤ 5 * ((m + 1) * (m + 1 + 1)) := by nlinarith
-        zify [hle] at h1; zify at h2 ⊢; linarith
-      calc (X : R⟦X⟧) ^ (2 * ((m + 1) * (m + 1))) *
-            ((-1 : R⟦X⟧) ^ (m + 1) * (X : R⟦X⟧) ^ ((m + 1) * m / 2) * (1 + (X : R⟦X⟧) ^ (m + 1)))
-          = (-1 : R⟦X⟧) ^ (m + 1) *
-              (((X : R⟦X⟧) ^ (2 * ((m + 1) * (m + 1))) * (X : R⟦X⟧) ^ ((m + 1) * m / 2)) +
-               ((X : R⟦X⟧) ^ (2 * ((m + 1) * (m + 1))) * (X : R⟦X⟧) ^ ((m + 1) * m / 2)) *
-                 (X : R⟦X⟧) ^ (m + 1)) := by ring
-        _ = _ := by rw [← pow_add, he1, ← pow_add, he2]
-  rw [← hL, ← hR]
-  exact hlim
+  have hlim := eulerProdPow2_mul_bailey_one R (hb.congr_beta
+    (β' := fun n ↦ (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
+      PowerSeries.invOfUnit
+        (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1)
+    fun n ↦ by rw [sum_unitBaileyBeta, Nat.sub_zero, ← inv_neg_X_denom]; ring)
+  exact (congrArg (eulerProdPow R 2 * ·) (psSum_congr fun k ↦ by
+    rw [show 3 * k * k = 2 * k * k + k * k by ring, pow_add]; ring)).trans
+    (hlim.trans (psSum_X_pow_mul_unitBaileyAlpha R (c := 2) (by decide)))
 
 /-- Catalog ID: LN_p024_qs_01 -/
 theorem p24_qs_01 :
@@ -821,104 +577,30 @@ theorem p24_qs_01 :
 `f(-q²) * ∑_{n ≥ 0} (-1)^n q^{3n² + 2n} / ((-q; q²)_{n+1} (q⁴; q⁴)_n) = f(-q, -q⁴)`. -/
 theorem eulerProdPow2_mul_p24Series2b :
     eulerProdPow R 2 * p24Series2b R = fTheta (-X : R⟦X⟧) (-((X : R⟦X⟧) ^ 4)) := by
-  have hQ : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
-  have h1X : (1 - (X : R⟦X⟧)).constantCoeff = 1 := by simp
-  have h1pX : (1 + (X : R⟦X⟧)).constantCoeff = 1 := by simp
-  have h1X2 : (1 - (X : R⟦X⟧) ^ 2).constantCoeff = 1 := by simp
   have hb := isBaileyPair_mul_const (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1)
     (bressoud_change_base PowerSeries.constantCoeff_X (unitBaileyPair_q R))
-  have hβ : ∀ n, PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-        (PowerSeries.invOfUnit (qPochhammer (-((X : R⟦X⟧) * X)) X (2 * n)) 1 *
-          ∑ k ∈ Finset.range (n + 1),
-            (-1 : R⟦X⟧) ^ (n - k) * (X : R⟦X⟧) ^ ((n - k) * (n - k)) *
-              PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) (n - k)) 1 *
-              unitBaileyBeta R k) =
-      (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
-        PowerSeries.invOfUnit
-          (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 := by
-    intro n
-    rw [Finset.sum_eq_single 0]
-    · simp only [Nat.sub_zero, unitBaileyBeta, mul_one, show (X : R⟦X⟧) * X = X ^ 2 by ring]
-      have hcc1 : (qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n)).constantCoeff = 1 :=
-        constantCoeff_qPochhammer_eq_one (by simp) (2 * n)
-      have hcc2 : (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n).constantCoeff = 1 :=
-        constantCoeff_qPochhammer_eq_one hQ n
-      have hinv : PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-          PowerSeries.invOfUnit (qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n)) 1 *
-          PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1 =
-          PowerSeries.invOfUnit
-            (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 := by
-        rw [invOfUnit_mul_invOfUnit h1pX hcc1, invOfUnit_mul_invOfUnit (by simp [h1pX, hcc1]) hcc2,
-          qPochhammer_neg_X_denom_succ]
-      calc PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-            (PowerSeries.invOfUnit (qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n)) 1 *
-              ((-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
-                PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1))
-          = (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
-              (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-                PowerSeries.invOfUnit (qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n)) 1 *
-                PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1) := by ring
-        _ = _ := by rw [hinv]
-    · intro k _ hk0
-      cases k with | zero => exact absurd rfl hk0 | succ m => simp [unitBaileyBeta]
-    · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.succ_pos n)) hnot
-  have hlim := eulerProdPow2_mul_bailey_sq R (hb.congr_beta hβ)
-  have hL : psSum (fun k ↦ (X : R⟦X⟧) ^ (2 * k * k + 2 * k) *
-        ((-1 : R⟦X⟧) ^ k * (X : R⟦X⟧) ^ (k * k) *
-          PowerSeries.invOfUnit
-            (qPochhammer (-X : R⟦X⟧) (X ^ 2) (k + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) k) 1)) =
-      p24Series2b R := by
-    unfold p24Series2b
-    refine psSum_congr fun k ↦ ?_
-    calc (X : R⟦X⟧) ^ (2 * k * k + 2 * k) * ((-1 : R⟦X⟧) ^ k * (X : R⟦X⟧) ^ (k * k) *
-          PowerSeries.invOfUnit
-            (qPochhammer (-X : R⟦X⟧) (X ^ 2) (k + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) k) 1)
-        = (-1 : R⟦X⟧) ^ k * ((X : R⟦X⟧) ^ (2 * k * k + 2 * k) * (X : R⟦X⟧) ^ (k * k)) *
-            PowerSeries.invOfUnit
-              (qPochhammer (-X : R⟦X⟧) (X ^ 2) (k + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) k) 1 := by ring
-      _ = _ := by rw [← pow_add, show 2 * k * k + 2 * k + k * k = 3 * k * k + 2 * k by ring]
-  have hR : psSum (fun r ↦ (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) *
-        (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-          ((1 - (X : R⟦X⟧) ^ (2 * r + 1)) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1 *
-            (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * (r - 1) / 2))))) =
-      fTheta (-X : R⟦X⟧) (-((X : R⟦X⟧) ^ 4)) := by
-    have hft := fTheta_neg_eq_psSum_pairs R (k := 5) (s := 1) (by decide) (by decide)
-    rw [pow_one, show 5 - 1 = 4 by decide] at hft
-    rw [hft]
-    refine psSum_congr fun r ↦ ?_
-    have hinv_comb : (1 - (X : R⟦X⟧) ^ 2) *
-        (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1) = 1 := by
-      rw [invOfUnit_mul_invOfUnit h1pX h1X, show (1 + (X : R⟦X⟧)) * (1 - X) = 1 - X ^ 2 by ring,
-        mul_invOfUnit_of_eq_one h1X2]
-    have he1 : 2 * r * r + 2 * r + r * (r - 1) / 2 = jtpPowExp 5 1 (r : ℤ) := by
-      have h1 := jtpPowExp_nat (k := 5) (s := 1) (by decide) (by decide) r
-      have h2 := two_mul_triPred r
-      cases r with
-      | zero => simp at h1 ⊢; omega
-      | succ t =>
-        have hle : 2 * 1 * (t + 1) ≤ 5 * ((t + 1) * (t + 1 + 1)) := by nlinarith
-        simp only [Nat.add_sub_cancel] at h2 ⊢
-        zify [hle] at h1; zify at h2 ⊢; nlinarith
-    have he2 : jtpPowExp 5 1 (r : ℤ) + (2 * r + 1) = jtpPowExp 5 1 (-(r + 1 : ℤ)) := by
-      have h1 := jtpPowExp_nat (k := 5) (s := 1) (by decide) (by decide) r
-      have h2 := jtpPowExp_neg_nat (k := 5) (s := 1) (by decide) (by decide) (r + 1)
-      rw [show -((r + 1 : ℕ) : ℤ) = -(r + 1 : ℤ) by push_cast; rfl] at h2
-      have hle : 2 * 1 * r ≤ 5 * (r * (r + 1)) := by nlinarith
-      simp only [Nat.add_sub_cancel] at h2
-      zify [hle] at h1; zify at h2 ⊢; linarith
-    calc (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) *
-          (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-            ((1 - (X : R⟦X⟧) ^ (2 * r + 1)) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1 *
-              (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * (r - 1) / 2))))
-        = ((1 - (X : R⟦X⟧) ^ 2) *
-            (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1)) *
-            ((-1 : R⟦X⟧) ^ r *
-              (((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * (X : R⟦X⟧) ^ (r * (r - 1) / 2)) -
-               ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * (X : R⟦X⟧) ^ (r * (r - 1) / 2)) *
-                 (X : R⟦X⟧) ^ (2 * r + 1))) := by ring
-      _ = _ := by rw [hinv_comb, one_mul, ← pow_add, he1, ← pow_add, he2]
-  rw [hL, hR] at hlim
-  exact hlim
+  have hlim := eulerProdPow2_mul_bailey_sq R (hb.congr_beta
+    (β' := fun n ↦ (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (n * n) *
+      PowerSeries.invOfUnit
+        (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1)
+    fun n ↦ by
+      rw [sum_unitBaileyBeta, Nat.sub_zero, show (X : R⟦X⟧) * X = X ^ 2 by ring,
+        ← inv_neg_X_denom_succ]; ring)
+  have hft := fTheta_neg_eq_psSum_pairs R (k := 5) (s := 1) (by decide) (by decide)
+  rw [pow_one, show 5 - 1 = 4 by decide] at hft
+  rw [hft]
+  refine (congrArg (eulerProdPow R 2 * ·) (psSum_congr fun k ↦ by
+    rw [show 3 * k * k + 2 * k = (2 * k * k + 2 * k) + k * k by ring, pow_add]; ring)).trans
+    (hlim.trans (psSum_congr fun r ↦ ?_))
+  have he : 2 * r * r + 2 * r + r * (r - 1) / 2 = jtpPowExp 5 1 (r : ℤ) :=
+    nat_eq_of_two_mul_int <| by
+      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      linear_combination two_mul_triPred_int r -
+        two_mul_jtpPowExp (k := 5) (s := 1) (by decide) (by decide) (r : ℤ)
+  rw [← he, pow_add, show 2 * 1 * r + 1 = 2 * r + 1 by omega]
+  linear_combination (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (2 * r * r + 2 * r) *
+    (X : R⟦X⟧) ^ (r * (r - 1) / 2) * (1 - (X : R⟦X⟧) ^ (2 * r + 1)) *
+    one_sub_sq_mul_inv_add_mul_inv_sub (R := R)
 
 /-- Catalog ID: LN_p024_qs_02b -/
 theorem p24_qs_02b :
@@ -930,113 +612,63 @@ theorem p24_qs_02b :
 /-- Direct telescoping identity between `LN_p024_qs_02a` and `LN_p024_qs_02b`:
 `T_n - U_n = H_n - H_{n-1}` where `H_n = (-1)^n q^{3n² + 4n + 1} / ((-q; q²)_{n+1} (q⁴; q⁴)_n)`. -/
 theorem p24Series2a_eq_p24Series2b : p24Series2a R = p24Series2b R := by
-  let T : ℕ → R⟦X⟧ := fun n ↦
-    (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n - 2 * n) *
-      PowerSeries.invOfUnit
-        (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1
-  let U : ℕ → R⟦X⟧ := fun n ↦
-    (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n + 2 * n) *
-      PowerSeries.invOfUnit
-        (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1
-  let H : ℕ → R⟦X⟧ := fun n ↦
-    if n = 0 then 0
-    else (-1 : R⟦X⟧) ^ (n - 1) * (X : R⟦X⟧) ^ (3 * (n - 1) * (n - 1) + 4 * (n - 1) + 1) *
-      PowerSeries.invOfUnit
-        (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) (n - 1)) 1
+  let D : ℕ → R⟦X⟧ := fun n ↦
+    qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n
+  let D' : ℕ → R⟦X⟧ := fun n ↦
+    qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n
+  have hD : ∀ n, (D n).constantCoeff = 1 := fun n ↦ by
+    simp [D, constantCoeff_qPochhammer_eq_one (by simp : (-X : R⟦X⟧).constantCoeff = 0),
+      constantCoeff_qPochhammer_eq_one (by simp : ((X : R⟦X⟧) ^ 4).constantCoeff = 0)]
+  have hD' : ∀ n, (D' n).constantCoeff = 1 := fun n ↦ by
+    simp [D', constantCoeff_qPochhammer_eq_one (by simp : (-X : R⟦X⟧).constantCoeff = 0),
+      constantCoeff_qPochhammer_eq_one (by simp : ((X : R⟦X⟧) ^ 4).constantCoeff = 0)]
+  have hodd : ∀ n, D' n = (1 + (X : R⟦X⟧) ^ (2 * n + 1)) * D n := fun n ↦ by
+    dsimp only [D, D']
+    rw [qPochhammer_succ, neg_mul, sub_neg_eq_add, ← pow_mul, ← pow_succ']; ring
+  let T : ℕ → R⟦X⟧ := fun n ↦ (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n - 2 * n) * PowerSeries.invOfUnit (D n) 1
+  let U : ℕ → R⟦X⟧ := fun n ↦ (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n + 2 * n) * PowerSeries.invOfUnit (D' n) 1
+  let H : ℕ → R⟦X⟧
+    | 0 => 0
+    | n + 1 => (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n + 4 * n + 1) * PowerSeries.invOfUnit (D' n) 1
   have htele : ∀ n : ℕ, T n - U n = H (n + 1) - H n := by
     intro n
-    have hD_cc : (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) *
-        qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n).constantCoeff = 1 := by
-      simp [constantCoeff_qPochhammer_eq_one (by simp : (-X : R⟦X⟧).constantCoeff = 0),
-        constantCoeff_qPochhammer_eq_one (by simp : ((X : R⟦X⟧) ^ 4).constantCoeff = 0)]
-    apply (isUnit_of_constantCoeff_eq_one hD_cc).mul_right_cancel
-    have hinvD := invOfUnit_mul_of_eq_one hD_cc
-    have hodd : qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) =
-        qPochhammer (-X : R⟦X⟧) (X ^ 2) n * (1 + (X : R⟦X⟧) ^ (2 * n + 1)) := by
-      rw [qPochhammer_succ, neg_mul, sub_neg_eq_add, ← pow_mul, ← pow_succ']
-    have hU : U n * (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) *
-          qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) =
-        (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n + 2 * n) := by
-      dsimp only [U]; rw [mul_assoc, hinvD, mul_one]
-    have hH1 : H (n + 1) * (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) *
-          qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) =
-        (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n + 4 * n + 1) := by
-      dsimp only [H]
-      rw [ite_eq_right (Nat.succ_ne_zero n), Nat.add_sub_cancel, mul_assoc, hinvD, mul_one]
-    have hT : T n * (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) *
-          qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) =
-        (1 + (X : R⟦X⟧) ^ (2 * n + 1)) * (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n - 2 * n) := by
-      dsimp only [T]
-      have hcc0 : (qPochhammer (-X : R⟦X⟧) (X ^ 2) n *
-          qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n).constantCoeff = 1 := by
-        simp [constantCoeff_qPochhammer_eq_one (by simp : (-X : R⟦X⟧).constantCoeff = 0),
-          constantCoeff_qPochhammer_eq_one (by simp : ((X : R⟦X⟧) ^ 4).constantCoeff = 0)]
-      have hinv0 := invOfUnit_mul_of_eq_one hcc0
-      calc _ = (1 + (X : R⟦X⟧) ^ (2 * n + 1)) * (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n - 2 * n) *
-              (PowerSeries.invOfUnit
-                  (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 *
-                (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n)) := by
-              rw [hodd]; ring
-        _ = _ := by rw [hinv0, mul_one]
-    rw [sub_mul, sub_mul, hT, hU, hH1]
+    apply (isUnit_of_constantCoeff_eq_one (hD' n)).mul_right_cancel
+    rw [sub_mul, sub_mul, invOfUnit_mul_cancel (hD' n), invOfUnit_mul_cancel (hD' n)]
+    have hT : T n * D' n = (1 + (X : R⟦X⟧) ^ (2 * n + 1)) * (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (3 * n * n - 2 * n) := by
+      dsimp only [T]; rw [hodd]
+      linear_combination (1 + (X : R⟦X⟧) ^ (2 * n + 1)) * (-1 : R⟦X⟧) ^ n *
+        (X : R⟦X⟧) ^ (3 * n * n - 2 * n) * invOfUnit_mul_of_eq_one (hD n)
+    rw [hT]
     cases n with
-    | zero =>
-      dsimp only [H]
-      rw [ite_eq_left rfl, zero_mul]
-      simp
+    | zero => simp [H]
     | succ m =>
-      have hH0 : H (m + 1) * (qPochhammer (-X : R⟦X⟧) (X ^ 2) (m + 1 + 1) *
-            qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) (m + 1)) =
-          -(1 + (X : R⟦X⟧) ^ (2 * (m + 1) + 1)) * (1 - (X : R⟦X⟧) ^ (4 * (m + 1))) *
-            (-1 : R⟦X⟧) ^ (m + 1) * (X : R⟦X⟧) ^ (3 * (m + 1) * (m + 1) - 2 * (m + 1)) := by
-        dsimp only [H]
-        rw [ite_eq_right (Nat.succ_ne_zero m), Nat.add_sub_cancel]
-        have hcc0 : (qPochhammer (-X : R⟦X⟧) (X ^ 2) (m + 1) *
-            qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) m).constantCoeff = 1 := by
-          simp [constantCoeff_qPochhammer_eq_one (by simp : (-X : R⟦X⟧).constantCoeff = 0),
-            constantCoeff_qPochhammer_eq_one (by simp : ((X : R⟦X⟧) ^ 4).constantCoeff = 0)]
-        have hinv0 := invOfUnit_mul_of_eq_one hcc0
-        have h4 : qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) (m + 1) =
-            qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) m * (1 - (X : R⟦X⟧) ^ (4 * (m + 1))) := by
-          rw [qPochhammer_succ, ← pow_succ', ← pow_mul]
-        have hexp : 3 * m * m + 4 * m + 1 = 3 * (m + 1) * (m + 1) - 2 * (m + 1) := by
+      have hD'step : D' (m + 1) =
+          (1 + (X : R⟦X⟧) ^ (2 * m + 3)) * (1 - (X : R⟦X⟧) ^ (4 * m + 4)) * D' m := by
+        dsimp only [D']
+        rw [qPochhammer_succ (-X), qPochhammer_succ ((X : R⟦X⟧) ^ 4), neg_mul, sub_neg_eq_add,
+          ← pow_mul, ← pow_succ', ← pow_succ', ← pow_mul,
+          show 2 * (m + 1) + 1 = 2 * m + 3 by omega, show 4 * (m + 1) = 4 * m + 4 by omega]; ring
+      have hH0 : H (m + 1) * D' (m + 1) =
+          (1 + (X : R⟦X⟧) ^ (2 * m + 3)) * (1 - (X : R⟦X⟧) ^ (4 * m + 4)) *
+            (-1 : R⟦X⟧) ^ m * (X : R⟦X⟧) ^ (3 * m * m + 4 * m + 1) := by
+        dsimp only [H]; rw [hD'step]
+        linear_combination (1 + (X : R⟦X⟧) ^ (2 * m + 3)) * (1 - (X : R⟦X⟧) ^ (4 * m + 4)) *
+          (-1 : R⟦X⟧) ^ m * (X : R⟦X⟧) ^ (3 * m * m + 4 * m + 1) * invOfUnit_mul_of_eq_one (hD' m)
+      rw [hH0,
+        show 3 * (m + 1) * (m + 1) - 2 * (m + 1) = 3 * m * m + 4 * m + 1 by
           have : 2 * (m + 1) ≤ 3 * (m + 1) * (m + 1) := by nlinarith
-          zify [this]; ring
-        have hsgn : (-1 : R⟦X⟧) ^ m = -((-1 : R⟦X⟧) ^ (m + 1)) := by rw [pow_succ]; ring
-        calc _ = (1 + (X : R⟦X⟧) ^ (2 * (m + 1) + 1)) * (1 - (X : R⟦X⟧) ^ (4 * (m + 1))) *
-                (-1 : R⟦X⟧) ^ m * (X : R⟦X⟧) ^ (3 * m * m + 4 * m + 1) *
-                (PowerSeries.invOfUnit
-                    (qPochhammer (-X : R⟦X⟧) (X ^ 2) (m + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) m) 1 *
-                  (qPochhammer (-X : R⟦X⟧) (X ^ 2) (m + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) m)) := by
-                rw [hodd, h4]; ring
-          _ = _ := by rw [hinv0, mul_one, hexp, hsgn]; ring
-      rw [hH0]
-      have hsub_le : 2 * (m + 1) ≤ 3 * (m + 1) * (m + 1) := by nlinarith
-      have hp1 : (X : R⟦X⟧) ^ (3 * (m + 1) * (m + 1) - 2 * (m + 1)) *
-          (X : R⟦X⟧) ^ (4 * (m + 1)) = (X : R⟦X⟧) ^ (3 * (m + 1) * (m + 1) + 2 * (m + 1)) := by
-        rw [← pow_add]; congr 1; omega
-      have hp2 : (X : R⟦X⟧) ^ (3 * (m + 1) * (m + 1) + 2 * (m + 1)) *
-          (X : R⟦X⟧) ^ (2 * (m + 1) + 1) =
-          (X : R⟦X⟧) ^ (3 * (m + 1) * (m + 1) + 4 * (m + 1) + 1) := by
-        rw [← pow_add]; congr 1; omega
-      linear_combination (-1 : R⟦X⟧) ^ (m + 1) * (1 + (X : R⟦X⟧) ^ (2 * (m + 1) + 1)) * hp1 +
-        (-1 : R⟦X⟧) ^ (m + 1) * hp2
+          zify [this]; ring,
+        show 3 * (m + 1) * (m + 1) + 2 * (m + 1) = (3 * m * m + 4 * m + 1) + (4 * m + 4) by ring,
+        show 3 * (m + 1) * (m + 1) + 4 * (m + 1) + 1 =
+          (3 * m * m + 4 * m + 1) + (4 * m + 4) + (2 * m + 3) by ring,
+        show 2 * (m + 1) + 1 = 2 * m + 3 by omega, pow_add, pow_add, pow_succ (-1 : R⟦X⟧)]; ring
   ext d
   rw [← sub_eq_zero, ← map_sub]
   change (psSum T - psSum U).coeff d = 0
   rw [← psSum_sub, coeff_psSum, Finset.sum_congr rfl (fun n _ ↦ htele n), Finset.sum_range_sub]
-  have hH0 : H 0 = 0 := by dsimp only [H]; rw [ite_eq_left rfl]
-  rw [hH0, sub_zero]
-  dsimp only [H]
-  rw [ite_eq_right (Nat.succ_ne_zero d), Nat.add_sub_cancel]
-  have hre : (-1 : R⟦X⟧) ^ d * (X : R⟦X⟧) ^ (3 * d * d + 4 * d + 1) *
-        PowerSeries.invOfUnit
-          (qPochhammer (-X : R⟦X⟧) (X ^ 2) (d + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) d) 1 =
-      ((-1 : R⟦X⟧) ^ d *
-        PowerSeries.invOfUnit
-          (qPochhammer (-X : R⟦X⟧) (X ^ 2) (d + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) d) 1) *
-        (X : R⟦X⟧) ^ (3 * d * d + 4 * d + 1) := by ring
-  rw [hre]
+  simp only [H, sub_zero]
+  rw [show (-1 : R⟦X⟧) ^ d * (X : R⟦X⟧) ^ (3 * d * d + 4 * d + 1) * PowerSeries.invOfUnit (D' d) 1 =
+    ((-1 : R⟦X⟧) ^ d * PowerSeries.invOfUnit (D' d) 1) * (X : R⟦X⟧) ^ (3 * d * d + 4 * d + 1) by ring]
   exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by nlinarith)
 
 /-- Catalog ID: LN_p024_qs_02a -/
@@ -1078,93 +710,26 @@ noncomputable def p24Series5 : R⟦X⟧ :=
         (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1
 
 /-- Rogers–Selberg Bailey pair relative to `(1, q²)` for `LN_p024_qs_04`:
-`α_r = q^{r²} * unitBaileyAlpha R r`, `β_n = 1 / ((-q; q²)_n (q⁴; q⁴)_n)`.
-Derived from `unitBaileyPair` by one step of `bailey_lemma_weak` followed by `bressoud_change_base`. -/
+`α_r = q^{r²} * unitBaileyAlpha R r`, `β_n = 1 / ((-q; q²)_n (q⁴; q⁴)_n)`. -/
 private theorem rogersSelbergPair4 :
     IsBaileyPair (1 : R⟦X⟧) ((X : R⟦X⟧) ^ 2)
       (fun r ↦ (X : R⟦X⟧) ^ (r * r) * unitBaileyAlpha R r)
       (fun n ↦ PowerSeries.invOfUnit
         (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1) := by
-  have hQ : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
   have hw := bailey_lemma_weak PowerSeries.constantCoeff_X (unitBaileyPair R)
-  have hαw : ∀ r, (1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * r) * unitBaileyAlpha R r =
-      (X : R⟦X⟧) ^ (r * r) * unitBaileyAlpha R r := fun r ↦ by rw [one_pow, one_mul]
-  have hβw : ∀ n, ∑ k ∈ Finset.range (n + 1),
-        (1 : R⟦X⟧) ^ k * (X : R⟦X⟧) ^ (k * k) *
-          PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X (n - k)) 1 * unitBaileyBeta R k =
-      PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X n) 1 := by
-    intro n
-    rw [Finset.sum_eq_single 0]
-    · simp [unitBaileyBeta]
-    · intro k _ hk0
-      cases k with | zero => exact absurd rfl hk0 | succ m => simp [unitBaileyBeta]
-    · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.succ_pos n)) hnot
-  have hb := bressoud_change_base PowerSeries.constantCoeff_X ((hw.congr_alpha hαw).congr_beta hβw)
+  have hb := bressoud_change_base PowerSeries.constantCoeff_X
+    ((hw.congr_alpha fun _ ↦ by rw [one_pow, one_mul]).congr_beta (sum_weak_unitBaileyBeta 1))
   rw [one_pow, one_mul] at hb
-  refine hb.congr_beta fun n ↦ ?_
-  have hsum : ∑ k ∈ Finset.range (n + 1),
-      (-1 : R⟦X⟧) ^ (n - k) * (X : R⟦X⟧) ^ ((n - k) * (n - k)) *
-        PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) (n - k)) 1 *
-        PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X k) 1 =
-      PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1 := by
-    rw [← bressoud_change_base_kernel_zero PowerSeries.constantCoeff_X n]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [mul_assoc, invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hQ _)
-      (constantCoeff_qPochhammer_eq_one PowerSeries.constantCoeff_X _)]
-  rw [hsum, invOfUnit_mul_invOfUnit
-      (constantCoeff_qPochhammer_eq_one (a := (-X : R⟦X⟧)) (q := X) (by simp) (2 * n))
-      (constantCoeff_qPochhammer_eq_one hQ n),
-    qPochhammer_neg_X_denom]
+  exact hb.congr_beta fun n ↦ by rw [bressoud_sum_qPochhammer_X, inv_neg_X_denom]
 
 /-- Cleared-denominator form of `LN_p024_qs_04`:
 `f(-q²) * ∑_{n ≥ 0} q^{2n²} / ((-q; q²)_n (q⁴; q⁴)_n) = f(-q³, -q⁴)`. -/
 theorem eulerProdPow2_mul_p24Series4 :
     eulerProdPow R 2 * p24Series4 R = fTheta (-((X : R⟦X⟧) ^ 3)) (-((X : R⟦X⟧) ^ 4)) := by
-  have hQ : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
-  have hlim := bailey_pair_limit hQ (rogersSelbergPair4 R)
-  rw [one_mul, show qPochhammerInf ((X : R⟦X⟧) ^ 2) (X ^ 2) = eulerProdPow R 2 from rfl] at hlim
-  have hL : psSum (fun k ↦ (1 : R⟦X⟧) ^ k * ((X : R⟦X⟧) ^ 2) ^ (k * k) *
-        PowerSeries.invOfUnit
-          (qPochhammer (-X : R⟦X⟧) (X ^ 2) k * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) k) 1) =
-      p24Series4 R := by
-    unfold p24Series4
-    refine psSum_congr fun k ↦ ?_
-    rw [one_pow, one_mul, ← pow_mul, show 2 * (k * k) = 2 * k * k by ring]
-  have hR : psSum (fun r ↦ (1 : R⟦X⟧) ^ r * ((X : R⟦X⟧) ^ 2) ^ (r * r) *
-        ((X : R⟦X⟧) ^ (r * r) * unitBaileyAlpha R r)) =
-      fTheta (-((X : R⟦X⟧) ^ 3)) (-((X : R⟦X⟧) ^ 4)) := by
-    have hft := fTheta_neg_eq_psSum_symm R (k := 7) (s := 3) (by decide) (by decide)
-    rw [show 7 - 3 = 4 by decide] at hft
-    rw [hft]
-    refine psSum_congr fun r ↦ ?_
-    cases r with
-    | zero => simp [unitBaileyAlpha]
-    | succ m =>
-      rw [ite_eq_right (Nat.succ_ne_zero m), one_pow, one_mul, ← pow_mul, unitBaileyAlpha]
-      have he1 : 2 * ((m + 1) * (m + 1)) + (m + 1) * (m + 1) + (m + 1) * m / 2 =
-          jtpPowExp 7 3 (-((m + 1 : ℕ) : ℤ)) := by
-        have h1 := jtpPowExp_neg_nat (k := 7) (s := 3) (by decide) (by decide) (m + 1)
-        have h2 := two_mul_triPred (m + 1)
-        simp only [Nat.add_sub_cancel] at h1 h2
-        nlinarith
-      have he2 : jtpPowExp 7 3 (-((m + 1 : ℕ) : ℤ)) + (m + 1) =
-          jtpPowExp 7 3 ((m + 1 : ℕ) : ℤ) := by
-        have h1 := jtpPowExp_nat (k := 7) (s := 3) (by decide) (by decide) (m + 1)
-        have h2 := jtpPowExp_neg_nat (k := 7) (s := 3) (by decide) (by decide) (m + 1)
-        simp only [Nat.add_sub_cancel] at h2
-        have hle : 2 * 3 * (m + 1) ≤ 7 * ((m + 1) * (m + 1 + 1)) := by nlinarith
-        zify [hle] at h1; zify at h2 ⊢; linarith
-      calc (X : R⟦X⟧) ^ (2 * ((m + 1) * (m + 1))) *
-            ((X : R⟦X⟧) ^ ((m + 1) * (m + 1)) *
-              ((-1 : R⟦X⟧) ^ (m + 1) * (X : R⟦X⟧) ^ ((m + 1) * m / 2) * (1 + (X : R⟦X⟧) ^ (m + 1))))
-          = (-1 : R⟦X⟧) ^ (m + 1) *
-              (((X : R⟦X⟧) ^ (2 * ((m + 1) * (m + 1))) * (X : R⟦X⟧) ^ ((m + 1) * (m + 1)) *
-                  (X : R⟦X⟧) ^ ((m + 1) * m / 2)) +
-               ((X : R⟦X⟧) ^ (2 * ((m + 1) * (m + 1))) * (X : R⟦X⟧) ^ ((m + 1) * (m + 1)) *
-                  (X : R⟦X⟧) ^ ((m + 1) * m / 2)) * (X : R⟦X⟧) ^ (m + 1)) := by ring
-        _ = _ := by rw [← pow_add, ← pow_add, he1, ← pow_add, he2]
-  rw [← hL, ← hR]
-  exact hlim
+  have hlim := eulerProdPow2_mul_bailey_one R (rogersSelbergPair4 R)
+  exact hlim.trans ((psSum_congr fun r ↦ by
+    rw [← mul_assoc, ← pow_add, show 2 * r * r + r * r = 3 * r * r by ring]).trans
+    (psSum_X_pow_mul_unitBaileyAlpha R (c := 3) (by decide)))
 
 /-- Catalog ID: LN_p024_qs_04 -/
 theorem p24_qs_04 :
@@ -1178,8 +743,6 @@ theorem p24_qs_04 :
 Derived from `rogersSelbergPair4` via `isBaileyPair_a_of_a_mul_q`. -/
 theorem eulerProdPow2_mul_p24Series3 :
     eulerProdPow R 2 * p24Series3 R = fTheta (-((X : R⟦X⟧) ^ 2)) (-((X : R⟦X⟧) ^ 5)) := by
-  have hQ : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
-  have h1X2 : (1 - (X : R⟦X⟧) ^ 2).constantCoeff = 1 := by simp
   let P : ℕ → R⟦X⟧ := fun r ↦ (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * (3 * r - 1) / 2)
   let α3 : ℕ → R⟦X⟧ := fun r ↦
     (1 - (X : R⟦X⟧) ^ (4 * r + 2)) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧) ^ 2) 1 * P r
@@ -1191,95 +754,52 @@ theorem eulerProdPow2_mul_p24Series3 :
   have hpair3_raw : IsBaileyPair ((1 : R⟦X⟧) * (X : R⟦X⟧) ^ 2) ((X : R⟦X⟧) ^ 2)
       (fun r ↦ (1 - (1 : R⟦X⟧) * ((X : R⟦X⟧) ^ 2) ^ (2 * r + 1)) *
         PowerSeries.invOfUnit (1 - (1 : R⟦X⟧) * (X : R⟦X⟧) ^ 2) 1 * P r)
-      β3tilde := by
-    intro n
-    dsimp only [β3tilde, α3]
-    refine Finset.sum_congr rfl fun r _ ↦ ?_
-    simp only [one_mul, ← pow_mul, show 2 * (2 * r + 1) = 4 * r + 2 by ring]
+      β3tilde := fun n ↦
+    Finset.sum_congr rfl fun r _ ↦ by
+      simp only [α3, one_mul, ← pow_mul, show 2 * (2 * r + 1) = 4 * r + 2 by ring]
   have hdrop := isBaileyPair_a_of_a_mul_q (a := (1 : R⟦X⟧)) (q := (X : R⟦X⟧) ^ 2)
-    (by simp) hQ hpair3_raw
+    (by simp) (by simp) hpair3_raw
   have hα_match : ∀ r, (P r - if r = 0 then 0 else (1 : R⟦X⟧) * ((X : R⟦X⟧) ^ 2) ^ (2 * r - 1) * P (r - 1)) =
       (X : R⟦X⟧) ^ (r * r) * unitBaileyAlpha R r := by
-    intro r
-    cases r with
-    | zero => simp [P, unitBaileyAlpha]
-    | succ m =>
-      rw [ite_eq_right (Nat.succ_ne_zero m), Nat.add_sub_cancel, one_mul, ← pow_mul]
-      dsimp only [P]
-      rw [unitBaileyAlpha]
-      have he1 : (m + 1) * (3 * (m + 1) - 1) / 2 = (m + 1) * (m + 1) + (m + 1) * m / 2 := by
-        have h1 := two_mul_pentPred (m + 1)
-        have h2 := two_mul_triPred (m + 1)
-        simp only [Nat.add_sub_cancel] at h2
-        have hsub : 3 * (m + 1) - 1 = 3 * m + 2 := by omega
-        rw [hsub] at h1 ⊢; nlinarith
+    rintro (_ | m)
+    · simp [P, unitBaileyAlpha]
+    · rw [ite_eq_right (Nat.succ_ne_zero m), Nat.add_sub_cancel, one_mul, ← pow_mul]
+      dsimp only [P]; rw [unitBaileyAlpha]
+      have h2 := two_mul_triPred_int (m + 1)
+      simp only [Nat.add_sub_cancel] at h2
+      have he1 : (m + 1) * (3 * (m + 1) - 1) / 2 = (m + 1) * (m + 1) + (m + 1) * m / 2 :=
+        nat_eq_of_two_mul_int <| by
+          have h1 := two_mul_pentPred_int (m + 1)
+          simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_one] at h1 h2 ⊢
+          linear_combination h1 - h2
       have he2 : 2 * (2 * (m + 1) - 1) + m * (3 * m - 1) / 2 =
-          (m + 1) * (m + 1) + (m + 1) * m / 2 + (m + 1) := by
-        have h1 := two_mul_pentPred m
-        have h2 := two_mul_triPred (m + 1)
-        simp only [Nat.add_sub_cancel] at h2
-        cases m with
-        | zero => simp
-        | succ t =>
-          have hsub1 : 2 * (t + 1 + 1) - 1 = 2 * t + 3 := by omega
-          have hsub2 : 3 * (t + 1) - 1 = 3 * t + 2 := by omega
-          rw [hsub1]; rw [hsub2] at h1 ⊢; nlinarith
-      have hsgn : -((-1 : R⟦X⟧) ^ m) = (-1 : R⟦X⟧) ^ (m + 1) := by rw [pow_succ]; ring
-      calc (-1 : R⟦X⟧) ^ (m + 1) * (X : R⟦X⟧) ^ ((m + 1) * (3 * (m + 1) - 1) / 2) -
-            (X : R⟦X⟧) ^ (2 * (2 * (m + 1) - 1)) *
-              ((-1 : R⟦X⟧) ^ m * (X : R⟦X⟧) ^ (m * (3 * m - 1) / 2))
-          = (-1 : R⟦X⟧) ^ (m + 1) * (X : R⟦X⟧) ^ ((m + 1) * (3 * (m + 1) - 1) / 2) +
-              (-((-1 : R⟦X⟧) ^ m)) *
-                ((X : R⟦X⟧) ^ (2 * (2 * (m + 1) - 1)) * (X : R⟦X⟧) ^ (m * (3 * m - 1) / 2)) := by ring
-        _ = (-1 : R⟦X⟧) ^ (m + 1) * (X : R⟦X⟧) ^ ((m + 1) * (m + 1) + (m + 1) * m / 2) +
-              (-1 : R⟦X⟧) ^ (m + 1) * (X : R⟦X⟧) ^ ((m + 1) * (m + 1) + (m + 1) * m / 2 + (m + 1)) := by
-              rw [← pow_add, he1, he2, hsgn]
-        _ = _ := by rw [pow_add, pow_add]; ring
-  have hβ_eq : ∀ n, β3tilde n = PowerSeries.invOfUnit
-      (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 := by
-    intro n
-    rw [(hdrop.congr_alpha hα_match) n, ← rogersSelbergPair4 R n]
+          (m + 1) * (m + 1) + (m + 1) * m / 2 + (m + 1) :=
+        nat_eq_of_two_mul_int <| by
+          have h1 := two_mul_pentPred_int m
+          rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega]
+          simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] at h1 h2 ⊢
+          linear_combination h1 - h2
+      rw [← mul_assoc, mul_comm ((X : R⟦X⟧) ^ _), mul_assoc, ← pow_add, he1, he2, pow_add,
+        pow_add, pow_succ (-1 : R⟦X⟧)]; ring
   have hpair3 : IsBaileyPair ((X : R⟦X⟧) ^ 2) ((X : R⟦X⟧) ^ 2) α3
       (fun n ↦ PowerSeries.invOfUnit
-        (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1) := by
-    intro n; dsimp only; rw [← hβ_eq n]
+        (qPochhammer (-X : R⟦X⟧) (X ^ 2) n * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1) :=
+    fun n ↦ by rw [rogersSelbergPair4 R n, ← (hdrop.congr_alpha hα_match) n]
   have hlim := eulerProdPow2_mul_bailey_sq R hpair3
-  have hR : psSum (fun r ↦ (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * α3 r)) =
-      fTheta (-((X : R⟦X⟧) ^ 2)) (-((X : R⟦X⟧) ^ 5)) := by
-    have hft := fTheta_neg_eq_psSum_pairs R (k := 7) (s := 2) (by decide) (by decide)
-    rw [show 7 - 2 = 5 by decide] at hft
-    rw [hft]
-    refine psSum_congr fun r ↦ ?_
-    dsimp only [α3, P]
-    have hinv := mul_invOfUnit_of_eq_one h1X2
-    have he1 : 2 * r * r + 2 * r + r * (3 * r - 1) / 2 = jtpPowExp 7 2 (r : ℤ) := by
-      have h1 := jtpPowExp_nat (k := 7) (s := 2) (by decide) (by decide) r
-      have h2 := two_mul_pentPred r
-      cases r with
-      | zero => simp at h1 ⊢; omega
-      | succ t =>
-        have hsub : 3 * (t + 1) - 1 = 3 * t + 2 := by omega
-        have hle : 2 * 2 * (t + 1) ≤ 7 * ((t + 1) * (t + 1 + 1)) := by nlinarith
-        rw [hsub] at h2 ⊢
-        zify [hle] at h1; zify at h2 ⊢; nlinarith
-    have he2 : jtpPowExp 7 2 (r : ℤ) + (4 * r + 2) = jtpPowExp 7 2 (-(r + 1 : ℤ)) := by
-      have h1 := jtpPowExp_nat (k := 7) (s := 2) (by decide) (by decide) r
-      have h2 := jtpPowExp_neg_nat (k := 7) (s := 2) (by decide) (by decide) (r + 1)
-      rw [show -((r + 1 : ℕ) : ℤ) = -(r + 1 : ℤ) by push_cast; rfl] at h2
-      have hle : 2 * 2 * r ≤ 7 * (r * (r + 1)) := by nlinarith
-      simp only [Nat.add_sub_cancel] at h2
-      zify [hle] at h1; zify at h2 ⊢; linarith
-    calc (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) *
-          ((1 - (X : R⟦X⟧) ^ (4 * r + 2)) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧) ^ 2) 1 *
-            ((-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * (3 * r - 1) / 2))))
-        = ((1 - (X : R⟦X⟧) ^ 2) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧) ^ 2) 1) *
-            ((-1 : R⟦X⟧) ^ r *
-              (((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * (X : R⟦X⟧) ^ (r * (3 * r - 1) / 2)) -
-               ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * (X : R⟦X⟧) ^ (r * (3 * r - 1) / 2)) *
-                 (X : R⟦X⟧) ^ (4 * r + 2))) := by ring
-      _ = _ := by rw [hinv, one_mul, ← pow_add, he1, ← pow_add, he2]
-  rw [hR] at hlim
-  exact hlim
+  have hft := fTheta_neg_eq_psSum_pairs R (k := 7) (s := 2) (by decide) (by decide)
+  rw [show 7 - 2 = 5 by decide] at hft
+  rw [hft]
+  refine hlim.trans (psSum_congr fun r ↦ ?_)
+  dsimp only [α3, P]
+  have he : 2 * r * r + 2 * r + r * (3 * r - 1) / 2 = jtpPowExp 7 2 (r : ℤ) :=
+    nat_eq_of_two_mul_int <| by
+      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      linear_combination two_mul_pentPred_int r -
+        two_mul_jtpPowExp (k := 7) (s := 2) (by decide) (by decide) (r : ℤ)
+  have hinv := mul_invOfUnit_of_eq_one (u := 1 - (X : R⟦X⟧) ^ 2) (by simp)
+  rw [← he, pow_add, show 2 * 2 * r + 2 = 4 * r + 2 by omega]
+  linear_combination (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (2 * r * r + 2 * r) *
+    (X : R⟦X⟧) ^ (r * (3 * r - 1) / 2) * (1 - (X : R⟦X⟧) ^ (4 * r + 2)) * hinv
 
 /-- Catalog ID: LN_p024_qs_03 -/
 theorem p24_qs_03 :
@@ -1293,94 +813,28 @@ theorem p24_qs_03 :
 Derived from `unitBaileyPair_q` via `bailey_lemma_weak` and `bressoud_change_base`. -/
 theorem eulerProdPow2_mul_p24Series5 :
     eulerProdPow R 2 * p24Series5 R = fTheta (-X : R⟦X⟧) (-((X : R⟦X⟧) ^ 6)) := by
-  have hQ : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
-  have h1X : (1 - (X : R⟦X⟧)).constantCoeff = 1 := by simp
-  have h1pX : (1 + (X : R⟦X⟧)).constantCoeff = 1 := by simp
-  have h1X2 : (1 - (X : R⟦X⟧) ^ 2).constantCoeff = 1 := by simp
   have hw := bailey_lemma_weak PowerSeries.constantCoeff_X (unitBaileyPair_q R)
-  have hβw : ∀ n, ∑ k ∈ Finset.range (n + 1),
-        (X : R⟦X⟧) ^ k * (X : R⟦X⟧) ^ (k * k) *
-          PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X (n - k)) 1 * unitBaileyBeta R k =
-      PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X n) 1 := by
-    intro n
-    rw [Finset.sum_eq_single 0]
-    · simp [unitBaileyBeta]
-    · intro k _ hk0
-      cases k with | zero => exact absurd rfl hk0 | succ m => simp [unitBaileyBeta]
-    · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.succ_pos n)) hnot
   have hb := isBaileyPair_mul_const (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1)
-    (bressoud_change_base PowerSeries.constantCoeff_X (hw.congr_beta hβw))
-  have hβ : ∀ n, PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-        (PowerSeries.invOfUnit (qPochhammer (-((X : R⟦X⟧) * X)) X (2 * n)) 1 *
-          ∑ k ∈ Finset.range (n + 1),
-            (-1 : R⟦X⟧) ^ (n - k) * (X : R⟦X⟧) ^ ((n - k) * (n - k)) *
-              PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) (n - k)) 1 *
-              PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X k) 1) =
-      PowerSeries.invOfUnit
-        (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) * qPochhammer ((X : R⟦X⟧) ^ 4) (X ^ 4) n) 1 := by
-    intro n
-    have hsum : ∑ k ∈ Finset.range (n + 1),
-        (-1 : R⟦X⟧) ^ (n - k) * (X : R⟦X⟧) ^ ((n - k) * (n - k)) *
-          PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) (n - k)) 1 *
-          PowerSeries.invOfUnit (qPochhammer (X : R⟦X⟧) X k) 1 =
-        PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n) 1 := by
-      rw [← bressoud_change_base_kernel_zero PowerSeries.constantCoeff_X n]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      rw [mul_assoc, invOfUnit_mul_invOfUnit (constantCoeff_qPochhammer_eq_one hQ _)
-        (constantCoeff_qPochhammer_eq_one PowerSeries.constantCoeff_X _)]
-    rw [hsum, show (X : R⟦X⟧) * X = X ^ 2 by ring, ← mul_assoc]
-    have hcc1 : (qPochhammer (-((X : R⟦X⟧) ^ 2)) X (2 * n)).constantCoeff = 1 :=
-      constantCoeff_qPochhammer_eq_one (by simp) (2 * n)
-    have hcc2 : (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) n).constantCoeff = 1 :=
-      constantCoeff_qPochhammer_eq_one hQ n
-    rw [invOfUnit_mul_invOfUnit h1pX hcc1, invOfUnit_mul_invOfUnit (by simp [h1pX, hcc1]) hcc2,
-      qPochhammer_neg_X_denom_succ]
-  have hlim := eulerProdPow2_mul_bailey_sq R (hb.congr_beta hβ)
-  have hR : psSum (fun r ↦ (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) *
-        (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-          ((X : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * r) *
-            ((1 - (X : R⟦X⟧) ^ (2 * r + 1)) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1 *
-              (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * (r - 1) / 2)))))) =
-      fTheta (-X : R⟦X⟧) (-((X : R⟦X⟧) ^ 6)) := by
-    have hft := fTheta_neg_eq_psSum_pairs R (k := 7) (s := 1) (by decide) (by decide)
-    rw [pow_one, show 7 - 1 = 6 by decide] at hft
-    rw [hft]
-    refine psSum_congr fun r ↦ ?_
-    have hinv_comb : (1 - (X : R⟦X⟧) ^ 2) *
-        (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1) = 1 := by
-      rw [invOfUnit_mul_invOfUnit h1pX h1X, show (1 + (X : R⟦X⟧)) * (1 - X) = 1 - X ^ 2 by ring,
-        mul_invOfUnit_of_eq_one h1X2]
-    have he1 : 2 * r * r + 2 * r + r + r * r + r * (r - 1) / 2 = jtpPowExp 7 1 (r : ℤ) := by
-      have h1 := jtpPowExp_nat (k := 7) (s := 1) (by decide) (by decide) r
-      have h2 := two_mul_triPred r
-      cases r with
-      | zero => simp at h1 ⊢; omega
-      | succ t =>
-        have hle : 2 * 1 * (t + 1) ≤ 7 * ((t + 1) * (t + 1 + 1)) := by nlinarith
-        simp only [Nat.add_sub_cancel] at h2 ⊢
-        zify [hle] at h1; zify at h2 ⊢; nlinarith
-    have he2 : jtpPowExp 7 1 (r : ℤ) + (2 * r + 1) = jtpPowExp 7 1 (-(r + 1 : ℤ)) := by
-      have h1 := jtpPowExp_nat (k := 7) (s := 1) (by decide) (by decide) r
-      have h2 := jtpPowExp_neg_nat (k := 7) (s := 1) (by decide) (by decide) (r + 1)
-      rw [show -((r + 1 : ℕ) : ℤ) = -(r + 1 : ℤ) by push_cast; rfl] at h2
-      have hle : 2 * 1 * r ≤ 7 * (r * (r + 1)) := by nlinarith
-      simp only [Nat.add_sub_cancel] at h2
-      zify [hle] at h1; zify at h2 ⊢; linarith
-    calc (1 - (X : R⟦X⟧) ^ 2) * ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) *
-          (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-            ((X : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * r) *
-              ((1 - (X : R⟦X⟧) ^ (2 * r + 1)) * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1 *
-                (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * (r - 1) / 2)))))
-        = ((1 - (X : R⟦X⟧) ^ 2) *
-            (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 * PowerSeries.invOfUnit (1 - (X : R⟦X⟧)) 1)) *
-            ((-1 : R⟦X⟧) ^ r *
-              (((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * (X : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * r) *
-                  (X : R⟦X⟧) ^ (r * (r - 1) / 2)) -
-               ((X : R⟦X⟧) ^ (2 * r * r + 2 * r) * (X : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (r * r) *
-                  (X : R⟦X⟧) ^ (r * (r - 1) / 2)) * (X : R⟦X⟧) ^ (2 * r + 1))) := by ring
-      _ = _ := by rw [hinv_comb, one_mul, ← pow_add, ← pow_add, ← pow_add, he1, ← pow_add, he2]
-  rw [hR] at hlim
-  exact hlim
+    (bressoud_change_base PowerSeries.constantCoeff_X (hw.congr_beta (sum_weak_unitBaileyBeta X)))
+  have hlim := eulerProdPow2_mul_bailey_sq R (hb.congr_beta fun n ↦ by
+    rw [bressoud_sum_qPochhammer_X, show (X : R⟦X⟧) * X = X ^ 2 by ring, ← mul_assoc,
+      inv_neg_X_denom_succ])
+  have hft := fTheta_neg_eq_psSum_pairs R (k := 7) (s := 1) (by decide) (by decide)
+  rw [pow_one, show 7 - 1 = 6 by decide] at hft
+  rw [hft]
+  refine hlim.trans (psSum_congr fun r ↦ ?_)
+  have he : 2 * r * r + 2 * r + r + r * r + r * (r - 1) / 2 = jtpPowExp 7 1 (r : ℤ) :=
+    nat_eq_of_two_mul_int <| by
+      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      linear_combination two_mul_triPred_int r -
+        two_mul_jtpPowExp (k := 7) (s := 1) (by decide) (by decide) (r : ℤ)
+  have hpow : (X : R⟦X⟧) ^ jtpPowExp 7 1 (r : ℤ) =
+      (X : R⟦X⟧) ^ (2 * r * r + 2 * r) * X ^ r * X ^ (r * r) * X ^ (r * (r - 1) / 2) := by
+    rw [← he, pow_add, pow_add, pow_add]
+  rw [hpow, show 2 * 1 * r + 1 = 2 * r + 1 by omega]
+  linear_combination (-1 : R⟦X⟧) ^ r * (X : R⟦X⟧) ^ (2 * r * r + 2 * r) * (X : R⟦X⟧) ^ r *
+    (X : R⟦X⟧) ^ (r * r) * (X : R⟦X⟧) ^ (r * (r - 1) / 2) * (1 - (X : R⟦X⟧) ^ (2 * r + 1)) *
+    one_sub_sq_mul_inv_add_mul_inv_sub (R := R)
 
 /-- Catalog ID: LN_p024_qs_05 -/
 theorem p24_qs_05 :

@@ -11,6 +11,8 @@ public import LostNotebook.Core.HeckeReduction
 public import LostNotebook.Core.BilateralTheta
 public import LostNotebook.Core.LowCoeff
 public import LostNotebook.Core.QContinuedFraction
+public import LostNotebook.Core.ModularSturm
+public import LostNotebook.Core.HickersonG
 public import LostNotebook.FortyIdentities
 public import LostNotebook.PartitionTau
 public import LostNotebook.MockTheta
@@ -20,8 +22,10 @@ public import LostNotebook.Wave3
 /-!
 # Ramanujan's Lost Notebook in Lean 4
 
-Root umbrella module exporting the shared Core library and Wave 1 + Wave 2 + Wave 3A formalizations:
-* `LostNotebook.Core`: q-Pochhammer symbols, Euler's pentagonal theorem & Dedekind eta bridges,
+Root umbrella module exporting the shared Core engines and the complete formalization of all 282
+formalizable cataloged entries from Srinivasa Ramanujan's *The Lost Notebook and Other Unpublished
+Papers* (Narosa, 1988):
+* `LostNotebook.Core`: `q`-Pochhammer symbols, Euler's pentagonal theorem & Dedekind eta bridges,
   Jacobi Triple Product & cube identity, Rogers–Ramanujan identities, partition & tau generating
   functions, Eisenstein series `P, Q, R`, `qDeriv`, and `dissect` / `uOp` operators.
 * `LostNotebook.Core.HeineBailey`: formal `q`-binomial theorem, Heine transformations,
@@ -36,14 +40,19 @@ Root umbrella module exporting the shared Core library and Wave 1 + Wave 2 + Wav
   over any commutative ring `R` for kernel-verified slip disproofs.
 * `LostNotebook.Core.QContinuedFraction`: formal `q`-continued fraction convergence engine,
   `rogersCF`, `cubicCF`, `gollitzGordonCF`, and `rogersCF_eq_rogersH_div_rogersG`.
-* `LostNotebook.FortyIdentities`: Ramanujan's Forty Identities for `G(q), H(q)` (Book pp. 236–237).
-* `LostNotebook.PartitionTau`: Ramanujan's manuscript on `p(n)` and `τ(n)` (Book pp. 133–216).
-* `LostNotebook.MockTheta`: 3rd-, 5th-, 6th-, and 10th-order mock theta functions (Last Letter &
-  Lost Notebook).
-* `LostNotebook.ContinuedFractions`: Rogers–Ramanujan, cubic, Göllnitz–Gordon, Eisenstein, and
-  generalized `q`-continued fractions (Lost Notebook).
-* `LostNotebook.Wave3`: Wave 3A Section 1 formalizations — partial/false theta identities (with
-  disproofs & corrected proofs of the 3 Book p. 38 slips), Uchimura & level-3/5 Lambert series,
-  Book pp. 24/33/34 Rogers–Ramanujan–Slater & Eulerian series, Ramanujan's bilateral `${}_1\psi_1$`,
-  Book pp. 54–56 cubic/level-5 theta dissections, and Schläfli level-5 modular equations.
+* `LostNotebook.Core.ModularSturm`: congruence-subgroup `Γ₀(N)` Sturm bounds, Dedekind `η`-quotient
+  modularity (Newman/Ligozat), and weight-2/4/6/12 Eisenstein–Lambert `q`-expansion bridges.
+* `LostNotebook.Core.HickersonG`: formal bilateral Laurent series (`HahnSeries ℤ ℚ`), `jTheta`,
+  Appell–Lerch `appellM` change-of-`z` & dissection calculus, and Hickerson's universal `g(x, q)`.
+* `LostNotebook.FortyIdentities`: all 42 cataloged entries from Ramanujan's Forty Identities for
+  `G(q), H(q)` (Book pp. 236–237).
+* `LostNotebook.PartitionTau`: all 61 cataloged entries from Ramanujan's manuscript on `p(n)` and
+  `τ(n)` (Book pp. 133–216).
+* `LostNotebook.MockTheta`: all 48 formalizable 3rd-, 5th- (including all 10 Mock Theta
+  Conjectures), 6th-, and 10th-order mock theta identities (Last Letter & Lost Notebook).
+* `LostNotebook.ContinuedFractions`: all 42 formalizable Rogers–Ramanujan, cubic, Göllnitz–Gordon,
+  Eisenstein, and generalized `q`-continued fraction identities.
+* `LostNotebook.Wave3`: all 89 formalizable partial/false theta, generalized mock theta `f_a(q)`,
+  Uchimura & Lambert series, Rogers–Ramanujan–Slater & Eulerian series, Ramanujan's bilateral
+  `${}_1\psi_1$`, theta dissections, and Schläfli/level-`N` modular equations (Book pp. 1–90).
 -/

@@ -46,6 +46,41 @@ namespace LostNotebook.Wave3.PartialThetaMod3
 
 open LostNotebook LostNotebook.Core.LowCoeff
 
+/-! ### Shared Private Arithmetic & Power-Series Helpers -/
+
+section PrivateHelpers
+
+private lemma two_dvd_mul_pred (n : ℕ) : 2 ∣ n * (n - 1) := by
+  cases n with
+  | zero => simp
+  | succ k => simpa [mul_comm] using (Nat.even_mul_succ_self k).two_dvd
+
+private lemma two_dvd_pent_plus (n : ℕ) : 2 ∣ n * (3 * n + 1) := by
+  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  · exact ⟨k * (3 * (k + k) + 1), by ring⟩
+  · exact ⟨(2 * k + 1) * (3 * k + 2), by ring⟩
+
+private lemma two_dvd_pent_minus (n : ℕ) : 2 ∣ n * (3 * n - 1) := by
+  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  · exact ⟨k * (3 * (k + k) - 1), by ring⟩
+  · refine ⟨(2 * k + 1) * (3 * k + 1), ?_⟩
+    rw [show 3 * (2 * k + 1) - 1 = 2 * (3 * k + 1) by omega]; ring
+
+private lemma coeff_mul_pow_mul_zero {R : Type*} [CommRing R] {a b z : R⟦X⟧}
+    (hz : z.constantCoeff = 0) {n d : ℕ} (h : d < n) : (a * z ^ n * b).coeff d = 0 := by
+  rw [mul_right_comm]; exact coeff_mul_pow_eq_zero_of_lt hz h
+
+private lemma coeff_mul_zero_of_cc_zero {R : Type*} [CommRing R] {w f : R⟦X⟧} {d : ℕ}
+    (hw : w.constantCoeff = 0) (hf : ∀ j < d, f.coeff j = 0) : (w * f).coeff d = 0 := by
+  rw [PowerSeries.coeff_mul]
+  refine Finset.sum_eq_zero fun p hp ↦ ?_
+  have := HasAntidiagonal.mem_antidiagonal.mp hp
+  by_cases h1 : p.1 = 0
+  · rw [h1, PowerSeries.coeff_zero_eq_constantCoeff, hw, zero_mul]
+  · rw [hf p.2 (by omega), mul_zero]
+
+end PrivateHelpers
+
 /-! ### Section 1: Parametric Partial Theta `ψ_a(x)` and Exact Mod-3 Dissection -/
 
 section PartialThetaPsi
@@ -66,11 +101,8 @@ theorem coeff_partialThetaPsi (a : R) (d : ℕ) :
 theorem coeff_partialThetaPsi_triNat (a : R) (n : ℕ) :
     (partialThetaPsi a).coeff (triNat n) = a ^ n := by
   classical
-  rw [coeff_partialThetaPsi]
   have hex : ∃ k : ℕ, triNat k = triNat n := ⟨n, rfl⟩
-  rw [dite_eq_left hex]
-  congr 1
-  exact triNat_injective hex.choose_spec
+  rw [coeff_partialThetaPsi, dite_eq_left hex, triNat_injective hex.choose_spec]
 
 theorem coeff_partialThetaPsi_of_not_triNat (a : R) {d : ℕ} (h : ¬ ∃ n : ℕ, triNat n = d) :
     (partialThetaPsi a).coeff d = 0 := by
@@ -79,102 +111,72 @@ theorem coeff_partialThetaPsi_of_not_triNat (a : R) {d : ℕ} (h : ¬ ∃ n : �
 
 theorem partialThetaPsi_one : partialThetaPsi (1 : R) = ramanujanPsi R := by
   classical
-  ext d
-  rw [coeff_partialThetaPsi, coeff_ramanujanPsi]
-  split_ifs with h <;> simp
+  ext d; rw [coeff_partialThetaPsi, coeff_ramanujanPsi]; split_ifs <;> simp
 
 lemma triNat_le_self_mul (n : ℕ) : n ≤ triNat n := by
-  have h := two_mul_triNat n
-  nlinarith
+  have := two_mul_triNat n; nlinarith
 
 lemma triNat_three_mul (m : ℕ) : triNat (3 * m) = 3 * (m * (3 * m + 1) / 2) := by
-  have h1 := two_mul_triNat (3 * m)
-  have h2 : 2 ∣ m * (3 * m + 1) := by
-    rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩
-    · exact ⟨k * (3 * (k + k) + 1), by ring⟩
-    · exact ⟨(2 * k + 1) * (3 * k + 2), by ring⟩
-  have h3 := Nat.mul_div_cancel' h2
-  nlinarith
+  have := two_mul_triNat (3 * m); have := Nat.mul_div_cancel' (two_dvd_pent_plus m); nlinarith
 
 lemma triNat_three_mul_add_one (m : ℕ) : triNat (3 * m + 1) = 9 * triNat m + 1 := by
-  have h1 := two_mul_triNat (3 * m + 1)
-  have h2 := two_mul_triNat m
-  nlinarith
+  have := two_mul_triNat (3 * m + 1); have := two_mul_triNat m; nlinarith
 
 lemma triNat_three_mul_add_two (m : ℕ) : triNat (3 * m + 2) = 3 * ((3 * m + 2) * (m + 1) / 2) := by
-  have h1 := two_mul_triNat (3 * m + 2)
+  have := two_mul_triNat (3 * m + 2)
   have h2 : 2 ∣ (3 * m + 2) * (m + 1) := by
-    rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩
-    · exact ⟨(3 * k + 1) * (k + k + 1), by ring⟩
-    · exact ⟨(3 * (2 * k + 1) + 2) * (k + 1), by ring⟩
-  have h3 := Nat.mul_div_cancel' h2
-  nlinarith
+    have := two_dvd_pent_minus (m + 1)
+    rw [show 3 * (m + 1) - 1 = 3 * m + 2 by omega, mul_comm] at this; exact this
+  have := Nat.mul_div_cancel' h2; nlinarith
 
 lemma triNat_mod_three_ne_two (n : ℕ) : triNat n % 3 ≠ 2 := by
-  have hdiv := Nat.div_add_mod n 3
-  have hlt : n % 3 < 3 := Nat.mod_lt n (by decide)
+  have := Nat.div_add_mod n 3; have : n % 3 < 3 := Nat.mod_lt n (by decide)
   set m := n / 3
-  interval_cases hr : n % 3
-  · have hn : n = 3 * m := by omega
-    rw [hn, triNat_three_mul]; omega
-  · have hn : n = 3 * m + 1 := by omega
-    rw [hn, triNat_three_mul_add_one]; omega
-  · have hn : n = 3 * m + 2 := by omega
-    rw [hn, triNat_three_mul_add_two]; omega
+  interval_cases n % 3
+  · rw [show n = 3 * m by omega, triNat_three_mul]; omega
+  · rw [show n = 3 * m + 1 by omega, triNat_three_mul_add_one]; omega
+  · rw [show n = 3 * m + 2 by omega, triNat_three_mul_add_two]; omega
 
-lemma low_partialThetaPsi (a : R) : Low (partialThetaPsi a) 1 a := by
-  refine ⟨?_, ?_⟩
-  · simpa [triNat] using coeff_partialThetaPsi_triNat a 0
-  · simpa [triNat] using coeff_partialThetaPsi_triNat a 1
+private lemma triNat_eq_three_mul_add_one {n d : ℕ} (hn : triNat n = 3 * d + 1) :
+    ∃ m : ℕ, n = 3 * m + 1 ∧ d = 3 * triNat m := by
+  have := Nat.div_add_mod n 3; have : n % 3 < 3 := Nat.mod_lt n (by decide)
+  set m := n / 3
+  interval_cases n % 3
+  · rw [show n = 3 * m by omega, triNat_three_mul] at hn; omega
+  · have h1 : n = 3 * m + 1 := by omega
+    rw [h1, triNat_three_mul_add_one] at hn; exact ⟨m, h1, by omega⟩
+  · rw [show n = 3 * m + 2 by omega, triNat_three_mul_add_two] at hn; omega
 
-lemma low3_partialThetaPsi (a : R) : Low3 (partialThetaPsi a) 1 a 0 (a ^ 2) := by
-  have hlow := low_partialThetaPsi a
-  refine ⟨hlow.1, hlow.2, ?_, ?_⟩
-  · apply coeff_partialThetaPsi_of_not_triNat
-    rintro ⟨n, hn⟩
-    have h2 := two_mul_triNat n
-    rw [hn] at h2
-    rcases n with _ | _ | n <;> nlinarith
-  · simpa [triNat] using coeff_partialThetaPsi_triNat a 2
+lemma low_partialThetaPsi (a : R) : Low (partialThetaPsi a) 1 a :=
+  ⟨by simpa [triNat] using coeff_partialThetaPsi_triNat a 0,
+   by simpa [triNat] using coeff_partialThetaPsi_triNat a 1⟩
+
+lemma low3_partialThetaPsi (a : R) : Low3 (partialThetaPsi a) 1 a 0 (a ^ 2) :=
+  ⟨(low_partialThetaPsi a).1, (low_partialThetaPsi a).2,
+   coeff_partialThetaPsi_of_not_triNat a fun ⟨n, hn⟩ ↦ by
+     have := two_mul_triNat n; rcases n with _ | _ | n <;> nlinarith,
+   by simpa [triNat] using coeff_partialThetaPsi_triNat a 2⟩
 
 lemma low3_dissect_one_partialThetaPsi (a : R) :
-    Low3 (dissect 3 1 (partialThetaPsi a)) a 0 0 (a ^ 4) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [coeff_dissect]
-    simpa [triNat] using coeff_partialThetaPsi_triNat a 1
-  · rw [coeff_dissect]
-    apply coeff_partialThetaPsi_of_not_triNat
-    rintro ⟨n, hn⟩
-    have h2 := two_mul_triNat n
-    rw [hn] at h2
-    rcases n with _ | _ | _ | n <;> nlinarith
-  · rw [coeff_dissect]
-    apply coeff_partialThetaPsi_of_not_triNat
-    rintro ⟨n, hn⟩
-    have h2 := two_mul_triNat n
-    rw [hn] at h2
-    rcases n with _ | _ | _ | _ | n <;> nlinarith
-  · rw [coeff_dissect]
-    simpa [triNat] using coeff_partialThetaPsi_triNat a 4
+    Low3 (dissect 3 1 (partialThetaPsi a)) a 0 0 (a ^ 4) :=
+  ⟨by rw [coeff_dissect]; simpa [triNat] using coeff_partialThetaPsi_triNat a 1,
+   by rw [coeff_dissect]; exact coeff_partialThetaPsi_of_not_triNat a fun ⟨n, hn⟩ ↦ by
+        have := two_mul_triNat n; rcases n with _ | _ | _ | n <;> nlinarith,
+   by rw [coeff_dissect]; exact coeff_partialThetaPsi_of_not_triNat a fun ⟨n, hn⟩ ↦ by
+        have := two_mul_triNat n; rcases n with _ | _ | _ | _ | n <;> nlinarith,
+   by rw [coeff_dissect]; simpa [triNat] using coeff_partialThetaPsi_triNat a 4⟩
 
 lemma low3_dissect_one_slip_rhs (a : R) :
     Low3 (PowerSeries.C a * (partialThetaPsi a).expand 3 (by decide)) a 0 0 (a ^ 2) := by
   have hexp := low3_expand_three (low_partialThetaPsi a)
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [PowerSeries.coeff_C_mul, hexp.1, mul_one]
-  · rw [PowerSeries.coeff_C_mul, hexp.2.1, mul_zero]
-  · rw [PowerSeries.coeff_C_mul, hexp.2.2.1, mul_zero]
-  · rw [PowerSeries.coeff_C_mul, hexp.2.2.2, sq]
+  exact ⟨by simp [hexp.1], by simp [hexp.2.1], by simp [hexp.2.2.1], by simp [hexp.2.2.2, sq]⟩
 
 /-- Book p. 38, eq. (i): the `3m + 2` dissection of `ψ_a(x)` vanishes identically over any `R`. -/
 theorem dissect_two_partialThetaPsi (a : R) :
     dissect 3 2 (partialThetaPsi a) = 0 := by
-  ext d
-  rw [coeff_dissect, map_zero]
-  apply coeff_partialThetaPsi_of_not_triNat
-  rintro ⟨n, hn⟩
-  have hmod := triNat_mod_three_ne_two n
-  omega
+  ext d; rw [coeff_dissect, map_zero]
+  exact coeff_partialThetaPsi_of_not_triNat a fun ⟨n, hn⟩ ↦ by
+    have := triNat_mod_three_ne_two n; omega
 
 /-- Catalog ID: LN_p038_pt_dissect_slip
 Corrected general-`a` form of Book p. 38, eq. (ii) over any commutative ring `R`:
@@ -183,44 +185,20 @@ extracting the `3d + 1` coefficients of `ψ_a(x) = ∑_{n≥0} a^n x^{n(n+1)/2}`
 theorem LN_p038_pt_dissect_corrected (a : R) :
     dissect 3 1 (partialThetaPsi a) =
       PowerSeries.C a * (partialThetaPsi (a ^ 3)).expand 3 (by decide) := by
-  ext d
-  rw [coeff_dissect, PowerSeries.coeff_C_mul]
+  ext d; rw [coeff_dissect, PowerSeries.coeff_C_mul]
   by_cases hdiv : 3 ∣ d
   · obtain ⟨k, rfl⟩ := hdiv
     rw [PowerSeries.coeff_expand_mul]
     by_cases hk : ∃ m : ℕ, triNat m = k
     · obtain ⟨m, rfl⟩ := hk
-      have htri : 3 * (3 * triNat m) + 1 = triNat (3 * m + 1) := by
-        rw [triNat_three_mul_add_one]; ring
-      rw [htri, coeff_partialThetaPsi_triNat, coeff_partialThetaPsi_triNat, pow_succ', pow_mul]
+      rw [show 3 * (3 * triNat m) + 1 = triNat (3 * m + 1) by rw [triNat_three_mul_add_one]; ring,
+        coeff_partialThetaPsi_triNat, coeff_partialThetaPsi_triNat, pow_succ', pow_mul]
     · rw [coeff_partialThetaPsi_of_not_triNat (a ^ 3) hk, mul_zero]
-      apply coeff_partialThetaPsi_of_not_triNat
-      rintro ⟨n, hn⟩
-      have hdiv3 := Nat.div_add_mod n 3
-      have hlt : n % 3 < 3 := Nat.mod_lt n (by decide)
-      set m := n / 3
-      interval_cases hr : n % 3
-      · have hne : n = 3 * m := by omega
-        rw [hne, triNat_three_mul] at hn; omega
-      · have hne : n = 3 * m + 1 := by omega
-        rw [hne, triNat_three_mul_add_one] at hn
-        exact hk ⟨m, by omega⟩
-      · have hne : n = 3 * m + 2 := by omega
-        rw [hne, triNat_three_mul_add_two] at hn; omega
+      exact coeff_partialThetaPsi_of_not_triNat a fun ⟨n, hn⟩ ↦ by
+        obtain ⟨m, _, hm⟩ := triNat_eq_three_mul_add_one hn; exact hk ⟨m, by omega⟩
   · rw [PowerSeries.coeff_expand_of_not_dvd 3 (by decide) _ hdiv, mul_zero]
-    apply coeff_partialThetaPsi_of_not_triNat
-    rintro ⟨n, hn⟩
-    have hdiv3 := Nat.div_add_mod n 3
-    have hlt : n % 3 < 3 := Nat.mod_lt n (by decide)
-    set m := n / 3
-    interval_cases hr : n % 3
-    · have hne : n = 3 * m := by omega
-      rw [hne, triNat_three_mul] at hn; omega
-    · have hne : n = 3 * m + 1 := by omega
-      rw [hne, triNat_three_mul_add_one] at hn
-      exact hdiv ⟨triNat m, by omega⟩
-    · have hne : n = 3 * m + 2 := by omega
-      rw [hne, triNat_three_mul_add_two] at hn; omega
+    exact coeff_partialThetaPsi_of_not_triNat a fun ⟨n, hn⟩ ↦ by
+      obtain ⟨m, _, hm⟩ := triNat_eq_three_mul_add_one hn; exact hdiv ⟨triNat m, hm⟩
 
 /-- Catalog ID: LN_p038_pt_dissect_slip
 Exact degree-3 discrepancy of Ramanujan's Book p. 38, eq. (ii) parameter slip over any
@@ -228,9 +206,8 @@ commutative ring `R`, computed via `LostNotebook.Core.LowCoeff.Low3`:
 `(dissect 3 1 (ψ_a(x)) - a ψ_a(x³)).coeff 3 = a⁴ - a²`. -/
 theorem LN_p038_pt_dissect_slip_coeff_three (a : R) :
     (dissect 3 1 (partialThetaPsi a) -
-      PowerSeries.C a * (partialThetaPsi a).expand 3 (by decide)).coeff 3 = a ^ 4 - a ^ 2 := by
-  have h := (low3_dissect_one_partialThetaPsi a).sub (low3_dissect_one_slip_rhs a)
-  exact h.2.2.2
+      PowerSeries.C a * (partialThetaPsi a).expand 3 (by decide)).coeff 3 = a ^ 4 - a ^ 2 :=
+  ((low3_dissect_one_partialThetaPsi a).sub (low3_dissect_one_slip_rhs a)).2.2.2
 
 /-- Catalog ID: LN_p038_pt_dissect_slip
 Formal disproof of Ramanujan's Book p. 38, eq. (ii) parameter slip for any `a : R` with
@@ -269,19 +246,15 @@ noncomputable def psiMod3_2 (a : R) : R⟦X⟧ :=
 
 lemma psiMod3_1_eq (a : R) :
     psiMod3_1 a = PowerSeries.C a * X * (partialThetaPsi (a ^ 3)).expand 9 (by decide) := by
-  ext d
-  rw [psiMod3_1, coeff_psSum, map_sum, mul_assoc, PowerSeries.coeff_C_mul]
+  ext d; rw [psiMod3_1, coeff_psSum, map_sum, mul_assoc, PowerSeries.coeff_C_mul]
   cases d with
   | zero =>
-    simp only [Finset.range_one, Finset.sum_singleton, zero_add,
-      show triNat 1 = 1 by rfl, pow_one, PowerSeries.coeff_C_mul, PowerSeries.coeff_X,
-      ite_eq_right (by decide : (0 : ℕ) ≠ 1), mul_zero, PowerSeries.coeff_zero_X_mul]
+    simp [show triNat 1 = 1 by rfl]
   | succ k =>
     rw [PowerSeries.coeff_succ_X_mul]
     have hterm : ∀ m ∈ Finset.range (k + 2),
         (PowerSeries.C (a ^ (3 * m + 1)) * (X : R⟦X⟧) ^ triNat (3 * m + 1)).coeff (k + 1) =
-        if 9 * triNat m = k then a ^ (3 * m + 1) else 0 := by
-      intro m _
+        if 9 * triNat m = k then a ^ (3 * m + 1) else 0 := fun m _ ↦ by
       rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow, triNat_three_mul_add_one]
       by_cases h : 9 * triNat m = k
       · rw [ite_eq_left (by omega : k + 1 = 9 * triNat m + 1), ite_eq_left h, mul_one]
@@ -292,90 +265,56 @@ lemma psiMod3_1_eq (a : R) :
       rw [PowerSeries.coeff_expand_mul]
       by_cases ht : ∃ m : ℕ, triNat m = t
       · obtain ⟨m, rfl⟩ := ht
-        have hm_mem : m ∈ Finset.range (9 * triNat m + 2) := by
-          rw [Finset.mem_range]
-          have := triNat_le_self_mul m
-          omega
         rw [Finset.sum_eq_single m]
         · rw [ite_eq_left rfl, coeff_partialThetaPsi_triNat, pow_succ', pow_mul]
-        · intro b _ hne
-          rw [ite_eq_right]
-          intro heq
-          exact hne (triNat_injective (by omega))
-        · intro hnot; exact absurd hm_mem hnot
+        · intro b _ hne; exact ite_eq_right fun heq ↦ hne (triNat_injective (by omega))
+        · intro hnot; exact absurd (Finset.mem_range.mpr (by have := triNat_le_self_mul m; omega)) hnot
       · rw [coeff_partialThetaPsi_of_not_triNat (a ^ 3) ht, mul_zero]
-        refine Finset.sum_eq_zero fun m _ ↦ ?_
-        rw [ite_eq_right]
-        intro heq
-        exact ht ⟨m, by omega⟩
+        exact Finset.sum_eq_zero fun m _ ↦ ite_eq_right fun heq ↦ ht ⟨m, by omega⟩
     · rw [PowerSeries.coeff_expand_of_not_dvd 9 (by decide) _ h9, mul_zero]
-      refine Finset.sum_eq_zero fun m _ ↦ ?_
-      rw [ite_eq_right]
-      intro heq
-      exact h9 ⟨triNat m, heq.symm⟩
+      exact Finset.sum_eq_zero fun m _ ↦ ite_eq_right fun heq ↦ h9 ⟨triNat m, heq.symm⟩
 
 lemma partialThetaPsi_eq_sum_mod3 (a : R) :
     partialThetaPsi a = psiMod3_0 a + psiMod3_1 a + psiMod3_2 a := by
   ext d
   rw [map_add, map_add, psiMod3_0, psiMod3_1, psiMod3_2, coeff_psSum, coeff_psSum, coeff_psSum,
     map_sum, map_sum, map_sum]
-  have hterm : ∀ r : ℕ, ∀ m ∈ Finset.range (d + 1),
-      (PowerSeries.C (a ^ (3 * m + r)) * (X : R⟦X⟧) ^ triNat (3 * m + r)).coeff d =
-      if triNat (3 * m + r) = d then a ^ (3 * m + r) else 0 := by
-    intro r m _
-    rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow]
-    by_cases h : triNat (3 * m + r) = d
-    · rw [ite_eq_left h.symm, ite_eq_left h, mul_one]
-    · rw [ite_eq_right (Ne.symm h), ite_eq_right h, mul_zero]
-  have h0 : ∑ m ∈ Finset.range (d + 1),
-        (PowerSeries.C (a ^ (3 * m)) * (X : R⟦X⟧) ^ triNat (3 * m)).coeff d =
-      ∑ m ∈ Finset.range (d + 1), if triNat (3 * m) = d then a ^ (3 * m) else 0 :=
-    Finset.sum_congr rfl fun m hm ↦ by simpa using hterm 0 m hm
-  rw [h0, Finset.sum_congr rfl (hterm 1), Finset.sum_congr rfl (hterm 2)]
+  have hterm : ∀ r d : ℕ,
+      (∑ m ∈ Finset.range (d + 1),
+        (PowerSeries.C (a ^ (3 * m + r)) * (X : R⟦X⟧) ^ triNat (3 * m + r)).coeff d) =
+      ∑ m ∈ Finset.range (d + 1), if triNat (3 * m + r) = d then a ^ (3 * m + r) else 0 :=
+    fun r d ↦ Finset.sum_congr rfl fun m _ ↦ by
+      rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow]
+      by_cases h : triNat (3 * m + r) = d
+      · rw [ite_eq_left h.symm, ite_eq_left h, mul_one]
+      · rw [ite_eq_right (Ne.symm h), ite_eq_right h, mul_zero]
+  have h0 := hterm 0 d; simp only [Nat.add_zero] at h0
+  rw [h0, hterm 1 d, hterm 2 d]
   by_cases hd : ∃ n : ℕ, triNat n = d
   · obtain ⟨n, rfl⟩ := hd
     rw [coeff_partialThetaPsi_triNat]
-    have hdiv := Nat.div_add_mod n 3
-    have hlt : n % 3 < 3 := Nat.mod_lt n (by decide)
+    have hdiv := Nat.div_add_mod n 3; have hlt : n % 3 < 3 := Nat.mod_lt n (by decide)
     set m := n / 3
-    have hm_le : m ≤ triNat n := by
-      have := triNat_le_self_mul n
-      omega
-    have hm_mem : m ∈ Finset.range (triNat n + 1) := Finset.mem_range.mpr (by omega)
-    have hsum_eq : ∀ r : ℕ, r < 3 →
-        (∑ k ∈ Finset.range (triNat n + 1),
-          if triNat (3 * k + r) = triNat n then a ^ (3 * k + r) else 0) =
+    have hsum_eq : ∀ r < 3, (∑ k ∈ Finset.range (triNat n + 1),
+        if triNat (3 * k + r) = triNat n then a ^ (3 * k + r) else 0) =
         if n % 3 = r then a ^ n else 0 := by
       intro r hr
       by_cases hmr : n % 3 = r
       · rw [ite_eq_left hmr, Finset.sum_eq_single m]
-        · have hn : 3 * m + r = n := by omega
-          rw [hn, ite_eq_left rfl]
-        · intro k _ hne
-          rw [ite_eq_right]
-          intro heq
-          have := triNat_injective heq
-          omega
-        · intro hnot; exact absurd hm_mem hnot
+        · rw [show 3 * m + r = n by omega, ite_eq_left rfl]
+        · intro k _ hne; exact ite_eq_right fun heq ↦ by have := triNat_injective heq; omega
+        · intro hnot
+          exact absurd (Finset.mem_range.mpr (by have := triNat_le_self_mul n; omega)) hnot
       · rw [ite_eq_right hmr]
-        refine Finset.sum_eq_zero fun k _ ↦ ?_
-        rw [ite_eq_right]
-        intro heq
-        have := triNat_injective heq
-        omega
-    have hs0 := hsum_eq 0 (by decide)
-    simp only [Nat.add_zero] at hs0
+        exact Finset.sum_eq_zero fun k _ ↦ ite_eq_right fun heq ↦ by have := triNat_injective heq; omega
+    have hs0 := hsum_eq 0 (by decide); simp only [Nat.add_zero] at hs0
     rw [hs0, hsum_eq 1 (by decide), hsum_eq 2 (by decide)]
     interval_cases n % 3 <;> simp
   · rw [coeff_partialThetaPsi_of_not_triNat a hd]
     have hz : ∀ r : ℕ, (∑ m ∈ Finset.range (d + 1),
-        if triNat (3 * m + r) = d then a ^ (3 * m + r) else 0) = 0 := by
-      intro r
-      refine Finset.sum_eq_zero fun m _ ↦ ?_
-      rw [ite_eq_right]
-      intro h; exact hd ⟨3 * m + r, h⟩
-    have hz0 := hz 0
-    simp only [Nat.add_zero] at hz0
+        if triNat (3 * m + r) = d then a ^ (3 * m + r) else 0) = 0 := fun r ↦
+      Finset.sum_eq_zero fun m _ ↦ ite_eq_right fun h ↦ hd ⟨3 * m + r, h⟩
+    have hz0 := hz 0; simp only [Nat.add_zero] at hz0
     rw [hz0, hz 1, hz 2, add_zero, add_zero]
 
 end PartialThetaPsi
@@ -399,122 +338,69 @@ lemma qDiffLHS_func_eq {c : R⟦X⟧} (hc : c.constantCoeff = 0) (z y : R⟦X⟧
     (1 + c) * qDiffLHS c z y = 1 - c * z * qDiffLHS (c * y) z y := by
   have hord : ∀ c' : R⟦X⟧, c'.constantCoeff = 0 → ∀ n d, d < n →
       ((-1 : R⟦X⟧) ^ n * c' ^ n * z ^ n * y ^ (n * (n - 1) / 2) *
-        PowerSeries.invOfUnit (qPochhammer (-c') y (n + 1)) 1).coeff d = 0 := by
-    intro c' hc' n d hd
-    have hre : (-1 : R⟦X⟧) ^ n * c' ^ n * z ^ n * y ^ (n * (n - 1) / 2) *
-          PowerSeries.invOfUnit (qPochhammer (-c') y (n + 1)) 1 =
-        ((-1 : R⟦X⟧) ^ n * z ^ n * y ^ (n * (n - 1) / 2) *
-          PowerSeries.invOfUnit (qPochhammer (-c') y (n + 1)) 1) * c' ^ n := by ring
-    rw [hre]
-    exact coeff_mul_pow_eq_zero_of_lt hc' hd
-  have hcy : (c * y).constantCoeff = 0 := by simp [hc]
+        PowerSeries.invOfUnit (qPochhammer (-c') y (n + 1)) 1).coeff d = 0 := fun c' hc' n d hd ↦ by
+    rw [mul_assoc ((-1 : R⟦X⟧) ^ n * c' ^ n), mul_assoc ((-1 : R⟦X⟧) ^ n * c' ^ n)]
+    exact coeff_mul_pow_mul_zero hc' hd
   unfold qDiffLHS
-  rw [psSum_succ (hord c hc), mul_add, ← psSum_mul_left (1 + c) (fun n d hd ↦ hord c hc (n + 1) d (by omega))]
-  have h0 : (1 + c) * ((-1 : R⟦X⟧) ^ 0 * c ^ 0 * z ^ 0 * y ^ (0 * (0 - 1) / 2) *
-      PowerSeries.invOfUnit (qPochhammer (-c) y 1) 1) = 1 := by
-    simp only [show 0 * (0 - 1) / 2 = 0 by rfl, pow_zero, one_mul, qPochhammer_one, sub_neg_eq_add]
-    exact mul_invOfUnit_of_eq_one (by simp [hc])
-  rw [h0, sub_eq_add_neg,
-    show 1 + -((c * z) * psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * (c * y) ^ n * z ^ n * y ^ (n * (n - 1) / 2) *
-        PowerSeries.invOfUnit (qPochhammer (-(c * y)) y (n + 1)) 1)) =
-      1 + (-(c * z)) * psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * (c * y) ^ n * z ^ n * y ^ (n * (n - 1) / 2) *
-        PowerSeries.invOfUnit (qPochhammer (-(c * y)) y (n + 1)) 1) by ring,
-    ← psSum_mul_left (-(c * z)) (hord (c * y) hcy)]
+  rw [psSum_succ (hord c hc), mul_add, ← psSum_mul_left (1 + c) (fun n d hd ↦ hord c hc (n + 1) d (by omega)),
+    sub_eq_add_neg, ← neg_mul, ← psSum_mul_left (-(c * z)) (hord (c * y) (by simp [hc]))]
   congr 1
-  refine psSum_congr fun m ↦ ?_
-  have hpoch : qPochhammer (-c) y (m + 2) = (1 + c) * qPochhammer (-(c * y)) y (m + 1) := by
-    rw [qPochhammer_succ', sub_neg_eq_add, neg_mul]
-  have hinv : (1 + c) * PowerSeries.invOfUnit (qPochhammer (-c) y (m + 2)) 1 =
-      PowerSeries.invOfUnit (qPochhammer (-(c * y)) y (m + 1)) 1 := by
-    rw [hpoch, ← invOfUnit_mul_invOfUnit (by simp [hc]) (constantCoeff_qPochhammer_eq_one (by simp [hc]) (m + 1)),
-      ← mul_assoc, mul_invOfUnit_of_eq_one (by simp [hc]), one_mul]
-  have hexp : (m + 1) * (m + 1 - 1) / 2 = m * (m - 1) / 2 + m := by
-    cases m with
-    | zero => rfl
-    | succ t =>
-      simp only [Nat.add_sub_cancel]
-      have h1 : (t + 1 + 1) * (t + 1) = (t + 1) * t + 2 * (t + 1) := by ring
-      have h2 : 2 ∣ (t + 1) * t := by simpa [mul_comm] using (Nat.even_mul_succ_self t).two_dvd
+  · simp only [show 0 * (0 - 1) / 2 = 0 by rfl, pow_zero, one_mul, zero_add, qPochhammer_one,
+      sub_neg_eq_add]
+    exact mul_invOfUnit_of_eq_one (by simp [hc])
+  · refine psSum_congr fun m ↦ ?_
+    have hinv : (1 + c) * PowerSeries.invOfUnit (qPochhammer (-c) y (m + 2)) 1 =
+        PowerSeries.invOfUnit (qPochhammer (-(c * y)) y (m + 1)) 1 := by
+      rw [qPochhammer_succ', sub_neg_eq_add, neg_mul,
+        ← invOfUnit_mul_invOfUnit (by simp [hc]) (constantCoeff_qPochhammer_eq_one (by simp [hc]) (m + 1)),
+        ← mul_assoc, mul_invOfUnit_of_eq_one (by simp [hc]), one_mul]
+    have hexp : (m + 1) * (m + 1 - 1) / 2 = m * (m - 1) / 2 + m := by
+      have := two_dvd_mul_pred m
+      have : (m + 1) * (m + 1 - 1) = m * (m - 1) + 2 * m := by
+        cases m with | zero => simp | succ t => simp only [Nat.add_sub_cancel]; ring
       omega
-  calc (1 + c) * ((-1 : R⟦X⟧) ^ (m + 1) * c ^ (m + 1) * z ^ (m + 1) * y ^ ((m + 1) * (m + 1 - 1) / 2) *
-        PowerSeries.invOfUnit (qPochhammer (-c) y (m + 2)) 1)
-      = (-1 : R⟦X⟧) ^ (m + 1) * c ^ (m + 1) * z ^ (m + 1) * y ^ (m * (m - 1) / 2 + m) *
-          ((1 + c) * PowerSeries.invOfUnit (qPochhammer (-c) y (m + 2)) 1) := by rw [hexp]; ring
-    _ = -(c * z) * ((-1 : R⟦X⟧) ^ m * (c * y) ^ m * z ^ m * y ^ (m * (m - 1) / 2) *
-          PowerSeries.invOfUnit (qPochhammer (-(c * y)) y (m + 1)) 1) := by
-          rw [hinv, pow_succ, pow_succ, pow_succ, pow_add, mul_pow]; ring
+    rw [hexp, pow_add y, pow_succ (-1 : R⟦X⟧), pow_succ c, pow_succ z, mul_pow]
+    linear_combination ((-1 : R⟦X⟧) ^ m * (-1) * (c ^ m * c) * (z ^ m * z) * (y ^ (m * (m - 1) / 2) * y ^ m)) * hinv
 
 lemma qDiffRHS_func_eq {c : R⟦X⟧} (hc : c.constantCoeff = 0) (z y : R⟦X⟧) :
     (1 + c) * qDiffRHS c z y = 1 - c * z * qDiffRHS (c * y) z y := by
   have hord : ∀ c' : R⟦X⟧, c'.constantCoeff = 0 → ∀ k d, d < k →
       ((-1 : R⟦X⟧) ^ k * qPochhammer (-z) y k * c' ^ k).coeff d = 0 :=
-    fun c' hc' k d hd ↦ coeff_mul_pow_eq_zero_of_lt hc' hd
-  have hcy : (c * y).constantCoeff = 0 := by simp [hc]
-  -- Show `(1 + c) * G(c) + c * z * G(c * y) = 1`
+    fun _ hc' _ _ hd ↦ coeff_mul_pow_eq_zero_of_lt hc' hd
   suffices hsum : (1 + c) * qDiffRHS c z y + c * z * qDiffRHS (c * y) z y = 1 by
     linear_combination hsum
   unfold qDiffRHS
-  rw [add_mul, one_mul]
-  conv_lhs =>
-    arg 1; arg 1
-    rw [psSum_succ (hord c hc)]
-  simp only [pow_zero, qPochhammer_zero, mul_one]
-  rw [← psSum_mul_left c (hord c hc), ← psSum_mul_left (c * z) (hord (c * y) hcy),
-    add_assoc, add_assoc, ← psSum_add, ← psSum_add]
-  have hzero : psSum (fun n ↦
-      (-1 : R⟦X⟧) ^ (n + 1) * qPochhammer (-z) y (n + 1) * c ^ (n + 1) +
+  rw [add_mul, one_mul, ← psSum_mul_left c (hord c hc), psSum_succ (hord c hc),
+    ← psSum_mul_left (c * z) (hord (c * y) (by simp [hc]))]
+  simp only [pow_zero, qPochhammer_zero, mul_one, add_assoc, ← psSum_add]
+  rw [show psSum (fun n ↦ (-1 : R⟦X⟧) ^ (n + 1) * qPochhammer (-z) y (n + 1) * c ^ (n + 1) +
         (c * ((-1 : R⟦X⟧) ^ n * qPochhammer (-z) y n * c ^ n) +
-          c * z * ((-1 : R⟦X⟧) ^ n * qPochhammer (-z) y n * (c * y) ^ n))) = 0 := by
-    rw [show (0 : R⟦X⟧) = psSum (fun _ ↦ 0) by ext d; simp [coeff_psSum]]
-    refine psSum_congr fun n ↦ ?_
-    rw [qPochhammer_succ, neg_mul, sub_neg_eq_add, pow_succ, pow_succ, mul_pow]
-    ring
-  rw [hzero, add_zero]
+          c * z * ((-1 : R⟦X⟧) ^ n * qPochhammer (-z) y n * (c * y) ^ n))) = 0 by
+      rw [show (0 : R⟦X⟧) = psSum (fun _ ↦ 0) by ext d; simp [coeff_psSum]]
+      refine psSum_congr fun n ↦ ?_
+      rw [qPochhammer_succ, neg_mul, sub_neg_eq_add, pow_succ, pow_succ, mul_pow]; ring,
+    add_zero]
 
 /-- Two-variable Eulerian `q`-difference identity over any `CommRing R`:
 `∑_{n≥0} (-1)^n c^n z^n y^{n(n-1)/2} / (-c; y)_{n+1} = ∑_{k≥0} (-1)^k (-z; y)_k c^k`. -/
 theorem qDiffLHS_eq_qDiffRHS {c : R⟦X⟧} (hc : c.constantCoeff = 0) (z y : R⟦X⟧) :
     qDiffLHS c z y = qDiffRHS c z y := by
   let D : R⟦X⟧ → R⟦X⟧ := fun w ↦ qDiffLHS w z y - qDiffRHS w z y
-  have hD_fe : ∀ w : R⟦X⟧, w.constantCoeff = 0 → (1 + w) * D w = -(w * z) * D (w * y) := by
-    intro w hw
-    dsimp only [D]
-    have h1 := qDiffLHS_func_eq hw z y
-    have h2 := qDiffRHS_func_eq hw z y
-    linear_combination h1 - h2
+  have hD_fe : ∀ w : R⟦X⟧, w.constantCoeff = 0 → (1 + w) * D w = -(w * z) * D (w * y) := fun w hw ↦ by
+    dsimp only [D]; linear_combination qDiffLHS_func_eq hw z y - qDiffRHS_func_eq hw z y
   have hcoeff : ∀ d : ℕ, ∀ w : R⟦X⟧, w.constantCoeff = 0 → (D w).coeff d = 0 := by
     intro d
     induction d using Nat.strong_induction_on with
     | ind d ih =>
       intro w hw
       have hfe := congrArg (PowerSeries.coeff d) (hD_fe w hw)
-      rw [add_mul, one_mul, map_add] at hfe
-      have hwD : (w * D w).coeff d = 0 := by
-        rw [PowerSeries.coeff_mul]
-        refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-        have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-        cases h1 : kl.1 with
-        | zero =>
-          rw [PowerSeries.coeff_zero_eq_constantCoeff, hw, zero_mul]
-        | succ k =>
-          rw [ih kl.2 (by omega) w hw, mul_zero]
-      have hrhs : (-(w * z) * D (w * y)).coeff d = 0 := by
-        rw [show -(w * z) * D (w * y) = w * (-(z * D (w * y))) by ring, PowerSeries.coeff_mul]
-        refine Finset.sum_eq_zero fun kl hkl ↦ ?_
-        have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-        cases h1 : kl.1 with
-        | zero =>
-          rw [PowerSeries.coeff_zero_eq_constantCoeff, hw, zero_mul]
-        | succ k =>
-          have hwy : (w * y).constantCoeff = 0 := by simp [hw]
-          have h0 : (-(z * D (w * y))).coeff kl.2 = 0 := by
-            rw [map_neg, neg_eq_zero]
-            exact coeff_mul_eq_zero_of_right_forall_le fun j hj ↦ ih j (by omega) (w * y) hwy
-          rw [h0, mul_zero]
-      rw [hwD, add_zero, hrhs] at hfe
+      rw [add_mul, one_mul, map_add, coeff_mul_zero_of_cc_zero hw (fun j hj ↦ ih j hj w hw), add_zero,
+        show -(w * z) * D (w * y) = w * (-(z * D (w * y))) by ring,
+        coeff_mul_zero_of_cc_zero hw (fun j hj ↦ by
+          rw [map_neg, neg_eq_zero]
+          exact coeff_mul_eq_zero_of_right_forall_le fun s hs ↦ ih s (by omega) (w * y) (by simp [hw]))] at hfe
       exact hfe
-  ext d
-  exact sub_eq_zero.mp (hcoeff d c hc)
+  ext d; exact sub_eq_zero.mp (hcoeff d c hc)
 
 /-- **Master Mod-3 Partial Theta Identity** (over any `CommRing R`, `c(0) = y(0) = 0`):
 $$\sum_{n=0}^\infty \frac{(-1)^n c^{2n} y^{n(n-1)/2}}{(-c; y)_{n+1}}
@@ -524,105 +410,66 @@ theorem master_mod3_T {c y : R⟦X⟧} (hc : c.constantCoeff = 0) (hy : y.consta
         PowerSeries.invOfUnit (qPochhammer (-c) y (n + 1)) 1) =
       psSum (fun m ↦ c ^ (3 * m) * y ^ (m * (3 * m - 1) / 2)) -
         psSum (fun m ↦ c ^ (3 * m + 1) * y ^ (m * (3 * m + 1) / 2)) := by
-  have h1 : psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * c ^ (2 * n) * y ^ (n * (n - 1) / 2) *
-        PowerSeries.invOfUnit (qPochhammer (-c) y (n + 1)) 1) = qDiffLHS c c y := by
-    unfold qDiffLHS
-    refine psSum_congr fun n ↦ ?_
-    rw [two_mul, pow_add]; ring
-  rw [h1, qDiffLHS_eq_qDiffRHS hc c y]
+  rw [show psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * c ^ (2 * n) * y ^ (n * (n - 1) / 2) *
+        PowerSeries.invOfUnit (qPochhammer (-c) y (n + 1)) 1) = qDiffLHS c c y from
+      psSum_congr fun n ↦ by rw [two_mul, pow_add]; ring,
+    qDiffLHS_eq_qDiffRHS hc c y]
   have hnc : (-c).constantCoeff = 0 := by simp [hc]
-  have hrf := rogers_fine_identity (-c) (0 : R⟦X⟧) hy hnc
-  have hord_rhs : ∀ k d, d < k → ((-1 : R⟦X⟧) ^ k * qPochhammer (-c) y k * c ^ k).coeff d = 0 :=
-    fun k d hd ↦ coeff_mul_pow_eq_zero_of_lt hc hd
   have hstep1 : qDiffRHS c c y = 1 - c * ((1 + c) * rogersFineLHS (-c) 0 y (-c)) := by
     unfold qDiffRHS rogersFineLHS
-    rw [psSum_succ hord_rhs]
+    rw [psSum_succ (fun k d hd ↦ coeff_mul_pow_eq_zero_of_lt hc hd)]
     simp only [pow_zero, qPochhammer_zero, mul_one]
-    rw [sub_eq_add_neg, show -(c * ((1 + c) * psSum (rogersFineLHSTerm (-c) 0 y (-c)))) =
-      (-(c * (1 + c))) * psSum (rogersFineLHSTerm (-c) 0 y (-c)) by ring]
-    rw [← psSum_mul_left (-(c * (1 + c))) (coeff_rogersFineLHSTerm_eq_zero_of_lt (-c) 0 y hnc)]
-    congr 1
-    refine psSum_congr fun k ↦ ?_
-    unfold rogersFineLHSTerm
-    simp only [zero_mul, qPochhammer_zero_left, invOfUnit_one_eq_one, mul_one]
+    rw [sub_eq_add_neg, ← mul_assoc, ← neg_mul,
+      ← psSum_mul_left _ (coeff_rogersFineLHSTerm_eq_zero_of_lt (-c) 0 y hnc)]
+    congr 1; refine psSum_congr fun k ↦ ?_
+    simp only [rogersFineLHSTerm, zero_mul, qPochhammer_zero_left, invOfUnit_one_eq_one, mul_one]
     rw [qPochhammer_succ', sub_neg_eq_add, show (-c : R⟦X⟧) ^ k = (-1 : R⟦X⟧) ^ k * c ^ k by
-      rw [show (-c : R⟦X⟧) = (-1) * c by ring, mul_pow], pow_succ, pow_succ]
-    ring
+      rw [show (-c : R⟦X⟧) = (-1) * c by ring, mul_pow], pow_succ, pow_succ]; ring
   have hrf_simp : (1 + c) * rogersFineRHS (-c) 0 y (-c) =
       psSum (fun n ↦ c ^ (3 * n) * y ^ (n * (3 * n + 1) / 2) * (1 - c ^ 2 * y ^ (2 * n + 1))) := by
-    unfold rogersFineRHS
-    rw [← psSum_mul_left (1 + c) (coeff_rogersFineRHSTerm_eq_zero_of_lt (-c) 0 y hnc)]
+    rw [rogersFineRHS, ← psSum_mul_left (1 + c) (coeff_rogersFineRHSTerm_eq_zero_of_lt (-c) 0 y hnc)]
     refine psSum_congr fun n ↦ ?_
-    unfold rogersFineRHSTerm
-    simp only [zero_mul, qPochhammer_zero_left, one_mul]
+    simp only [rogersFineRHSTerm, zero_mul, qPochhammer_zero_left, one_mul]
     have hhom : qPochhammerHom (0 : R⟦X⟧) (-c * -c * y) y n =
         (-1 : R⟦X⟧) ^ n * c ^ (2 * n) * y ^ (n * (n + 1) / 2) := by
       induction n with
       | zero => simp
       | succ k ih =>
-        rw [qPochhammerHom_succ, ih]
-        have hexp : (k + 1) * (k + 2) / 2 = k * (k + 1) / 2 + (k + 1) := by
-          have h2 : 2 ∣ k * (k + 1) := (Nat.even_mul_succ_self k).two_dvd
-          have h1 : (k + 1) * (k + 2) = k * (k + 1) + 2 * (k + 1) := by ring
-          omega
-        rw [hexp, pow_add, pow_succ, show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, pow_succ]
-        ring
-    have hpoch_split : qPochhammer (-c) y (n + 1) = (1 + c) * qPochhammer (-c * y) y n := by
-      rw [qPochhammer_succ', sub_neg_eq_add]
+        rw [qPochhammerHom_succ, ih,
+          show (k + 1) * (k + 2) / 2 = k * (k + 1) / 2 + (k + 1) by
+            rw [show (k + 1) * (k + 2) = k * (k + 1) + 2 * (k + 1) by ring, Nat.add_mul_div_left _ _ two_pos],
+          pow_add, pow_succ, show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, pow_succ]; ring
     have hcancel : (1 + c) * qPochhammer (-c * y) y n *
         PowerSeries.invOfUnit (qPochhammer (-c) y (n + 1)) 1 = 1 := by
-      rw [← hpoch_split, mul_invOfUnit_of_eq_one (constantCoeff_qPochhammer_eq_one hnc (n + 1))]
-    have hexp2 : n * (n + 1) / 2 + n * n = n * (3 * n + 1) / 2 := by
-      have h2 : 2 ∣ n * (n + 1) := (Nat.even_mul_succ_self n).two_dvd
-      have h1 : n * (3 * n + 1) = n * (n + 1) + 2 * (n * n) := by ring
-      omega
-    have hnc_pow : (-c : R⟦X⟧) ^ n = (-1 : R⟦X⟧) ^ n * c ^ n := by
-      rw [show (-c : R⟦X⟧) = (-1) * c by ring, mul_pow]
-    calc (1 + c) * (qPochhammer (-c * y) y n * qPochhammerHom 0 (-c * -c * y) y n *
-          (-c) ^ n * y ^ (n * n) * (1 - -c * -c * y ^ (2 * n + 1)) *
-          PowerSeries.invOfUnit (qPochhammer (-c) y (n + 1)) 1)
-        = ((1 + c) * qPochhammer (-c * y) y n * PowerSeries.invOfUnit (qPochhammer (-c) y (n + 1)) 1) *
-            (((-1 : R⟦X⟧) ^ n * (-1 : R⟦X⟧) ^ n) * (c ^ (2 * n) * c ^ n) *
-              (y ^ (n * (n + 1) / 2) * y ^ (n * n)) * (1 - c ^ 2 * y ^ (2 * n + 1))) := by
-              rw [hhom, hnc_pow]; ring
-      _ = c ^ (3 * n) * y ^ (n * (3 * n + 1) / 2) * (1 - c ^ 2 * y ^ (2 * n + 1)) := by
-            rw [hcancel, one_mul, ← mul_pow, show (-1 : R⟦X⟧) * -1 = 1 by ring, one_pow, one_mul,
-              ← pow_add, show 2 * n + n = 3 * n by ring, ← pow_add, hexp2]
-  rw [hstep1, hrf, hrf_simp]
-  have hordA : ∀ m d, d < m → (c ^ (3 * m) * y ^ (m * (3 * m - 1) / 2)).coeff d = 0 := by
-    intro m d hd
-    rw [mul_comm]
-    exact coeff_mul_pow_eq_zero_of_lt hc (by omega)
-  have hordB : ∀ n d, d < n → (c ^ (3 * n) * y ^ (n * (3 * n + 1) / 2) *
-      (1 - c ^ 2 * y ^ (2 * n + 1))).coeff d = 0 := by
-    intro n d hd
-    have hre : c ^ (3 * n) * y ^ (n * (3 * n + 1) / 2) * (1 - c ^ 2 * y ^ (2 * n + 1)) =
-        (y ^ (n * (3 * n + 1) / 2) * (1 - c ^ 2 * y ^ (2 * n + 1))) * c ^ (3 * n) := by ring
-    rw [hre]
-    exact coeff_mul_pow_eq_zero_of_lt hc (by omega)
-  rw [← psSum_mul_left c hordB]
-  have hsplit_sum : psSum (fun n ↦ c * (c ^ (3 * n) * y ^ (n * (3 * n + 1) / 2) *
+      rw [← sub_neg_eq_add, ← qPochhammer_succ',
+        mul_invOfUnit_of_eq_one (constantCoeff_qPochhammer_eq_one hnc (n + 1))]
+    rw [hhom, show (-c : R⟦X⟧) ^ n = (-1 : R⟦X⟧) ^ n * c ^ n by
+        rw [show (-c : R⟦X⟧) = (-1) * c by ring, mul_pow],
+      show n * (3 * n + 1) / 2 = n * (n + 1) / 2 + n * n by
+        rw [show n * (3 * n + 1) = n * (n + 1) + 2 * (n * n) by ring, Nat.add_mul_div_left _ _ two_pos],
+      pow_add y, show 3 * n = 2 * n + n by ring, pow_add c]
+    have hneg1 : (-1 : R⟦X⟧) ^ n * (-1 : R⟦X⟧) ^ n = 1 := by
+      rw [← mul_pow, show (-1 : R⟦X⟧) * -1 = 1 by ring, one_pow]
+    linear_combination (c ^ (2 * n) * c ^ n * (y ^ (n * (n + 1) / 2) * y ^ (n * n)) *
+        (1 - c ^ 2 * y ^ (2 * n + 1))) *
+      (((-1 : R⟦X⟧) ^ n * (-1 : R⟦X⟧) ^ n) * hcancel + hneg1)
+  rw [hstep1, rogers_fine_identity (-c) (0 : R⟦X⟧) hy hnc, hrf_simp,
+    ← psSum_mul_left c (fun n d hd ↦ by
+      rw [mul_assoc (c ^ (3 * n)), mul_comm (c ^ (3 * n))]
+      exact coeff_mul_pow_eq_zero_of_lt hc (by omega))]
+  have hsplit : psSum (fun n ↦ c * (c ^ (3 * n) * y ^ (n * (3 * n + 1) / 2) *
         (1 - c ^ 2 * y ^ (2 * n + 1)))) =
       psSum (fun n ↦ c ^ (3 * n + 1) * y ^ (n * (3 * n + 1) / 2)) -
         psSum (fun n ↦ c ^ (3 * (n + 1)) * y ^ ((n + 1) * (3 * (n + 1) - 1) / 2)) := by
-    rw [← psSum_sub]
-    refine psSum_congr fun n ↦ ?_
-    have hexp : (n + 1) * (3 * (n + 1) - 1) / 2 = n * (3 * n + 1) / 2 + (2 * n + 1) := by
-      have h2 : 2 ∣ n * (3 * n + 1) := by
-        rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-        · exact ⟨k * (3 * (k + k) + 1), by ring⟩
-        · exact ⟨(2 * k + 1) * (3 * k + 2), by ring⟩
-      have h1 : (n + 1) * (3 * (n + 1) - 1) = n * (3 * n + 1) + 2 * (2 * n + 1) := by
-        rw [show 3 * (n + 1) - 1 = 3 * n + 2 by omega]; ring
-      omega
-    rw [hexp, pow_add, show 3 * (n + 1) = 3 * n + 3 by ring, pow_add, pow_add]
-    ring
-  rw [hsplit_sum]
-  conv_rhs =>
-    arg 1
-    rw [psSum_succ hordA]
-  simp only [Nat.mul_zero, pow_zero, one_mul]
-  ring
+    rw [← psSum_sub]; refine psSum_congr fun n ↦ ?_
+    rw [show (n + 1) * (3 * (n + 1) - 1) / 2 = n * (3 * n + 1) / 2 + (2 * n + 1) by
+        rw [show (n + 1) * (3 * (n + 1) - 1) = n * (3 * n + 1) + 2 * (2 * n + 1) by
+            rw [show 3 * (n + 1) - 1 = 3 * n + 2 by omega]; ring,
+          Nat.add_mul_div_left _ _ two_pos],
+      pow_add y, show 3 * (n + 1) = 3 * n + 3 by ring, pow_add c, pow_add c]; ring
+  rw [hsplit]
+  conv_rhs => arg 1; rw [psSum_succ (fun m d hd ↦ by rw [mul_comm]; exact coeff_mul_pow_eq_zero_of_lt hc (by omega))]
+  simp only [Nat.mul_zero, pow_zero, one_mul]; ring
 
 end MasterMod3
 
@@ -651,172 +498,72 @@ noncomputable def mod3PentSeries (a : R) : R⟦X⟧ :=
   psiMod3_0 a - psiMod3_2 a
 
 lemma mod3Series1_eq (a : R) : mod3Series1 a = psiMod3_0 a - psiMod3_1 a := by
-  have hc : (PowerSeries.C a * (X : R⟦X⟧)).constantCoeff = 0 := by simp
-  have hy : ((X : R⟦X⟧) ^ 3).constantCoeff = 0 := by simp
-  have h := master_mod3_T hc hy
+  have h := master_mod3_T (c := PowerSeries.C a * (X : R⟦X⟧)) (y := (X : R⟦X⟧) ^ 3) (by simp) (by simp)
   have hLHS : mod3Series1 a = psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * (PowerSeries.C a * X) ^ (2 * n) *
       (X ^ 3) ^ (n * (n - 1) / 2) *
       PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) (X ^ 3) (n + 1)) 1) := by
-    unfold mod3Series1
     refine psSum_congr fun n ↦ ?_
     have hexp : 2 * n + 3 * (n * (n - 1) / 2) = n * (3 * n + 1) / 2 := by
-      have h2 : 2 ∣ n * (n - 1) := by
-        cases n with
-        | zero => simp
-        | succ k => simpa [mul_comm] using (Nat.even_mul_succ_self k).two_dvd
-      have h2' : 2 ∣ n * (3 * n + 1) := by
-        rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-        · exact ⟨k * (3 * (k + k) + 1), by ring⟩
-        · exact ⟨(2 * k + 1) * (3 * k + 2), by ring⟩
-      have hmul : 2 * (2 * n) + 3 * (n * (n - 1)) = n * (3 * n + 1) := by
-        cases n with
-        | zero => simp
-        | succ k => simp only [Nat.add_sub_cancel]; ring
+      have := two_dvd_mul_pred n; have := two_dvd_pent_plus n
+      have : 2 * (2 * n) + 3 * (n * (n - 1)) = n * (3 * n + 1) := by
+        cases n with | zero => simp | succ k => simp only [Nat.add_sub_cancel]; ring
       omega
-    rw [mul_pow, ← map_pow, ← pow_mul, ← hexp, pow_add]
-    ring
-  have hRHS1 : psSum (fun m ↦ (PowerSeries.C a * (X : R⟦X⟧)) ^ (3 * m) *
-      ((X : R⟦X⟧) ^ 3) ^ (m * (3 * m - 1) / 2)) = psiMod3_0 a := by
-    unfold psiMod3_0
-    refine psSum_congr fun m ↦ ?_
+    rw [mul_pow, ← map_pow, ← pow_mul, ← hexp, pow_add]; ring
+  rw [hLHS, h]
+  congr 1
+  · refine psSum_congr fun m ↦ ?_
     have hexp : 3 * m + 3 * (m * (3 * m - 1) / 2) = triNat (3 * m) := by
-      have h2 : 2 ∣ m * (3 * m - 1) := by
-        cases m with
-        | zero => simp
-        | succ k =>
-          rcases Nat.even_or_odd k with ⟨t, rfl⟩ | ⟨t, rfl⟩
-          · exact ⟨(t + t + 1) * (3 * t + 1), by rw [show 3 * (t + t + 1) - 1 = 6 * t + 2 by omega]; ring⟩
-          · exact ⟨(t + 1) * (6 * t + 5), by rw [show 3 * (2 * t + 1 + 1) - 1 = 6 * t + 5 by omega]; ring⟩
-      have ht := two_mul_triNat (3 * m)
-      have hmul : 2 * (3 * m) + 3 * (m * (3 * m - 1)) = (3 * m) * (3 * m + 1) := by
-        cases m with
-        | zero => simp
-        | succ k => rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega]; ring
+      have := two_dvd_pent_minus m; have := two_mul_triNat (3 * m)
+      have : 2 * (3 * m) + 3 * (m * (3 * m - 1)) = (3 * m) * (3 * m + 1) := by
+        cases m with | zero => simp | succ k => rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega]; ring
       omega
     rw [mul_pow, ← map_pow, ← pow_mul, mul_assoc, ← pow_add, hexp]
-  have hRHS2 : psSum (fun m ↦ (PowerSeries.C a * (X : R⟦X⟧)) ^ (3 * m + 1) *
-      ((X : R⟦X⟧) ^ 3) ^ (m * (3 * m + 1) / 2)) = psiMod3_1 a := by
-    unfold psiMod3_1
-    refine psSum_congr fun m ↦ ?_
+  · refine psSum_congr fun m ↦ ?_
     have hexp : 3 * m + 1 + 3 * (m * (3 * m + 1) / 2) = triNat (3 * m + 1) := by
-      have h2 : 2 ∣ m * (3 * m + 1) := by
-        rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩
-        · exact ⟨k * (3 * (k + k) + 1), by ring⟩
-        · exact ⟨(2 * k + 1) * (3 * k + 2), by ring⟩
-      have h2' := Nat.mul_div_cancel' h2
-      have ht := two_mul_triNat (3 * m + 1)
-      have hmul : 2 * (3 * m + 1) + 3 * (m * (3 * m + 1)) = (3 * m + 1) * (3 * m + 2) := by ring
-      nlinarith
+      have := Nat.mul_div_cancel' (two_dvd_pent_plus m); have := two_mul_triNat (3 * m + 1); nlinarith
     rw [mul_pow, ← map_pow, ← pow_mul, mul_assoc, ← pow_add, hexp]
-  rw [hLHS, h, hRHS1, hRHS2]
 
 lemma mod3Series2_eq (a : R) : mod3Series2 a = psiMod3_1 a - psiMod3_2 a := by
   have hc : (PowerSeries.C a * (X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
-  have hy : ((X : R⟦X⟧) ^ 3).constantCoeff = 0 := by simp
-  have h := congrArg (PowerSeries.C a * (X : R⟦X⟧) * ·) (master_mod3_T hc hy)
-  have hordL : ∀ n d, d < n → ((-1 : R⟦X⟧) ^ n * (PowerSeries.C a * X ^ 2) ^ (2 * n) *
-      (X ^ 3) ^ (n * (n - 1) / 2) *
-      PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X ^ 2)) (X ^ 3) (n + 1)) 1).coeff d = 0 := by
-    intro n d hd
-    have hre : (-1 : R⟦X⟧) ^ n * (PowerSeries.C a * (X : R⟦X⟧) ^ 2) ^ (2 * n) *
-          (X ^ 3) ^ (n * (n - 1) / 2) *
-          PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X ^ 2)) (X ^ 3) (n + 1)) 1 =
-        ((-1 : R⟦X⟧) ^ n * (X ^ 3) ^ (n * (n - 1) / 2) *
-          PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X ^ 2)) (X ^ 3) (n + 1)) 1) *
-          (PowerSeries.C a * X ^ 2) ^ (2 * n) := by ring
-    rw [hre]
-    exact coeff_mul_pow_eq_zero_of_lt hc (by omega)
-  have hordR1 : ∀ m d, d < m → ((PowerSeries.C a * (X : R⟦X⟧) ^ 2) ^ (3 * m) *
-      ((X : R⟦X⟧) ^ 3) ^ (m * (3 * m - 1) / 2)).coeff d = 0 := by
-    intro m d hd
-    rw [mul_comm]
-    exact coeff_mul_pow_eq_zero_of_lt hc (by omega)
-  have hordR2 : ∀ m d, d < m → ((PowerSeries.C a * (X : R⟦X⟧) ^ 2) ^ (3 * m + 1) *
-      ((X : R⟦X⟧) ^ 3) ^ (m * (3 * m + 1) / 2)).coeff d = 0 := by
-    intro m d hd
-    rw [mul_comm]
-    exact coeff_mul_pow_eq_zero_of_lt hc (by omega)
-  rw [mul_sub, ← psSum_mul_left (PowerSeries.C a * X) hordL,
-    ← psSum_mul_left (PowerSeries.C a * X) hordR1,
-    ← psSum_mul_left (PowerSeries.C a * X) hordR2] at h
+  have h := congrArg (PowerSeries.C a * (X : R⟦X⟧) * ·)
+    (master_mod3_T hc (by simp : ((X : R⟦X⟧) ^ 3).constantCoeff = 0))
+  rw [mul_sub,
+    ← psSum_mul_left _ (fun n d hd ↦ by
+      rw [mul_assoc ((-1 : R⟦X⟧) ^ n * _)]
+      exact coeff_mul_pow_mul_zero hc (by omega)),
+    ← psSum_mul_left _ (fun m d hd ↦ by rw [mul_comm]; exact coeff_mul_pow_eq_zero_of_lt hc (by omega)),
+    ← psSum_mul_left _ (fun m d hd ↦ by rw [mul_comm]; exact coeff_mul_pow_eq_zero_of_lt hc (by omega))] at h
   have hLHS : psSum (fun n ↦ PowerSeries.C a * X *
       ((-1 : R⟦X⟧) ^ n * (PowerSeries.C a * X ^ 2) ^ (2 * n) * (X ^ 3) ^ (n * (n - 1) / 2) *
         PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X ^ 2)) (X ^ 3) (n + 1)) 1)) =
       mod3Series2 a := by
-    unfold mod3Series2
     refine psSum_congr fun n ↦ ?_
     have hexp : 1 + 2 * (2 * n) + 3 * (n * (n - 1) / 2) = n * (3 * n + 5) / 2 + 1 := by
-      have h2 : 2 ∣ n * (n - 1) := by
-        cases n with
-        | zero => simp
-        | succ k => simpa [mul_comm] using (Nat.even_mul_succ_self k).two_dvd
+      have := two_dvd_mul_pred n
       have h2' : 2 ∣ n * (3 * n + 5) := by
         rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
         · exact ⟨k * (3 * (k + k) + 5), by ring⟩
         · exact ⟨(2 * k + 1) * (3 * k + 4), by ring⟩
-      have hmul : 2 * (2 * (2 * n)) + 3 * (n * (n - 1)) = n * (3 * n + 5) := by
-        cases n with
-        | zero => simp
-        | succ k => simp only [Nat.add_sub_cancel]; ring
+      have : 2 * (2 * (2 * n)) + 3 * (n * (n - 1)) = n * (3 * n + 5) := by
+        cases n with | zero => simp | succ k => simp only [Nat.add_sub_cancel]; ring
       omega
-    rw [mul_pow, ← map_pow, ← pow_mul, ← pow_mul]
-    calc PowerSeries.C a * X * ((-1 : R⟦X⟧) ^ n * (PowerSeries.C (a ^ (2 * n)) * X ^ (2 * (2 * n))) *
-          X ^ (3 * (n * (n - 1) / 2)) *
-          PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X ^ 2)) (X ^ 3) (n + 1)) 1)
-        = (-1 : R⟦X⟧) ^ n * (PowerSeries.C a * PowerSeries.C (a ^ (2 * n))) *
-            (X ^ 1 * X ^ (2 * (2 * n)) * X ^ (3 * (n * (n - 1) / 2))) *
-            PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X ^ 2)) (X ^ 3) (n + 1)) 1 := by
-              rw [pow_one]; ring
-      _ = _ := by
-            rw [← map_mul, ← pow_succ', ← pow_add, ← pow_add, hexp]
-  have hRHS1 : psSum (fun m ↦ PowerSeries.C a * X *
-      ((PowerSeries.C a * (X : R⟦X⟧) ^ 2) ^ (3 * m) * ((X : R⟦X⟧) ^ 3) ^ (m * (3 * m - 1) / 2))) =
-      psiMod3_1 a := by
-    unfold psiMod3_1
-    refine psSum_congr fun m ↦ ?_
+    rw [mul_pow, ← map_pow, ← pow_mul, ← pow_mul, ← hexp, pow_add X, pow_add X, pow_one,
+      pow_succ a (2 * n), map_mul]; ring
+  rw [← hLHS, h]
+  congr 1
+  · refine psSum_congr fun m ↦ ?_
     have hexp : 1 + 2 * (3 * m) + 3 * (m * (3 * m - 1) / 2) = triNat (3 * m + 1) := by
-      have h2 : 2 ∣ m * (3 * m - 1) := by
-        cases m with
-        | zero => simp
-        | succ k =>
-          rcases Nat.even_or_odd k with ⟨t, rfl⟩ | ⟨t, rfl⟩
-          · exact ⟨(t + t + 1) * (3 * t + 1), by rw [show 3 * (t + t + 1) - 1 = 6 * t + 2 by omega]; ring⟩
-          · exact ⟨(t + 1) * (6 * t + 5), by rw [show 3 * (2 * t + 1 + 1) - 1 = 6 * t + 5 by omega]; ring⟩
-      have h2' := Nat.mul_div_cancel' h2
-      have ht := two_mul_triNat (3 * m + 1)
-      have hmul : 2 * (1 + 2 * (3 * m)) + 3 * (m * (3 * m - 1)) = (3 * m + 1) * (3 * m + 2) := by
-        cases m with
-        | zero => simp
-        | succ k => rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega]; ring
+      have := Nat.mul_div_cancel' (two_dvd_pent_minus m); have := two_mul_triNat (3 * m + 1)
+      have : 2 * (1 + 2 * (3 * m)) + 3 * (m * (3 * m - 1)) = (3 * m + 1) * (3 * m + 2) := by
+        cases m with | zero => simp | succ k => rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega]; ring
       nlinarith
-    rw [mul_pow, ← map_pow, ← pow_mul, ← pow_mul]
-    calc PowerSeries.C a * X * (PowerSeries.C (a ^ (3 * m)) * X ^ (2 * (3 * m)) *
-          X ^ (3 * (m * (3 * m - 1) / 2)))
-        = (PowerSeries.C a * PowerSeries.C (a ^ (3 * m))) *
-            (X ^ 1 * X ^ (2 * (3 * m)) * X ^ (3 * (m * (3 * m - 1) / 2))) := by rw [pow_one]; ring
-      _ = _ := by rw [← map_mul, ← pow_succ', ← pow_add, ← pow_add, hexp]
-  have hRHS2 : psSum (fun m ↦ PowerSeries.C a * X *
-      ((PowerSeries.C a * (X : R⟦X⟧) ^ 2) ^ (3 * m + 1) * ((X : R⟦X⟧) ^ 3) ^ (m * (3 * m + 1) / 2))) =
-      psiMod3_2 a := by
-    unfold psiMod3_2
-    refine psSum_congr fun m ↦ ?_
+    rw [mul_pow, ← map_pow, ← pow_mul, ← pow_mul, ← hexp, pow_add X, pow_add X, pow_one,
+      pow_succ a (3 * m), map_mul]; ring
+  · refine psSum_congr fun m ↦ ?_
     have hexp : 1 + 2 * (3 * m + 1) + 3 * (m * (3 * m + 1) / 2) = triNat (3 * m + 2) := by
-      have h2 : 2 ∣ m * (3 * m + 1) := by
-        rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩
-        · exact ⟨k * (3 * (k + k) + 1), by ring⟩
-        · exact ⟨(2 * k + 1) * (3 * k + 2), by ring⟩
-      have h2' := Nat.mul_div_cancel' h2
-      have ht := two_mul_triNat (3 * m + 2)
-      have hmul : 2 * (1 + 2 * (3 * m + 1)) + 3 * (m * (3 * m + 1)) = (3 * m + 2) * (3 * m + 3) := by ring
-      nlinarith
-    rw [mul_pow, ← map_pow, ← pow_mul, ← pow_mul]
-    calc PowerSeries.C a * X * (PowerSeries.C (a ^ (3 * m + 1)) * X ^ (2 * (3 * m + 1)) *
-          X ^ (3 * (m * (3 * m + 1) / 2)))
-        = (PowerSeries.C a * PowerSeries.C (a ^ (3 * m + 1))) *
-            (X ^ 1 * X ^ (2 * (3 * m + 1)) * X ^ (3 * (m * (3 * m + 1) / 2))) := by rw [pow_one]; ring
-      _ = _ := by rw [← map_mul, ← pow_succ', ← pow_add, ← pow_add, hexp]
-  rw [hLHS, hRHS1, hRHS2] at h
-  exact h
+      have := Nat.mul_div_cancel' (two_dvd_pent_plus m); have := two_mul_triNat (3 * m + 2); nlinarith
+    rw [mul_pow, ← map_pow, ← pow_mul, ← pow_mul, ← hexp, pow_add X, pow_add X, pow_one,
+      pow_succ a (3 * m + 1), map_mul]; ring
 
 /-- Catalog ID: LN_p039_pt_sum
 Book p. 39, second entry (over any commutative ring `R` and parameter `a : R`):
@@ -824,8 +571,7 @@ the sum of the two Book p. 38 mod-3 partial-theta series equals
 `1 - a²x³ + a³x⁶ - a⁵x¹⁵ + a⁶x²¹ - ⋯`. -/
 theorem LN_p039_pt_sum (a : R) :
     mod3Series1 a + mod3Series2 a = mod3PentSeries a := by
-  rw [mod3Series1_eq, mod3Series2_eq, mod3PentSeries]
-  ring
+  rw [mod3Series1_eq, mod3Series2_eq, mod3PentSeries]; ring
 
 /-- Catalog ID: LN_p038_pt_mod3_1_slip
 Exact corrected form of Book p. 38, third entry (2× division-free form over any `CommRing R`):
@@ -834,11 +580,8 @@ theorem LN_p038_pt_mod3_1_corrected (a : R) :
     2 * mod3Series1 a =
       mod3PentSeries a +
         (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi (a ^ 3)).expand 9 (by decide)) := by
-  have h1 := mod3Series1_eq a
-  have hsum := partialThetaPsi_eq_sum_mod3 a
-  have hpsi1 := psiMod3_1_eq a
   unfold mod3PentSeries
-  linear_combination 2 * h1 - hsum - 3 * hpsi1
+  linear_combination 2 * mod3Series1_eq a - partialThetaPsi_eq_sum_mod3 a - 3 * psiMod3_1_eq a
 
 /-- Catalog ID: LN_p038_pt_mod3_2_slip
 Exact corrected form of Book p. 38, fourth entry (2× division-free form over any `CommRing R`):
@@ -847,11 +590,8 @@ theorem LN_p038_pt_mod3_2_corrected (a : R) :
     2 * mod3Series2 a =
       mod3PentSeries a -
         (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi (a ^ 3)).expand 9 (by decide)) := by
-  have h2 := mod3Series2_eq a
-  have hsum := partialThetaPsi_eq_sum_mod3 a
-  have hpsi1 := psiMod3_1_eq a
   unfold mod3PentSeries
-  linear_combination 2 * h2 + hsum + 3 * hpsi1
+  linear_combination 2 * mod3Series2_eq a + partialThetaPsi_eq_sum_mod3 a + 3 * psiMod3_1_eq a
 
 lemma coeff_ten_slip_diff (a : R) :
     (3 * PowerSeries.C a * X *
@@ -860,17 +600,16 @@ lemma coeff_ten_slip_diff (a : R) :
       3 * (a ^ 2 - a ^ 4) := by
   have hlow : Low (partialThetaPsi a - partialThetaPsi (a ^ 3)) 0 (a - a ^ 3) := by
     simpa using (low_partialThetaPsi a).sub (low_partialThetaPsi (a ^ 3))
-  have hexp : (partialThetaPsi a).expand 9 (by decide) -
-      (partialThetaPsi (a ^ 3)).expand 9 (by decide) =
-      (partialThetaPsi a - partialThetaPsi (a ^ 3)).expand 9 (by decide) :=
-    (map_sub _ _ _).symm
   have h9 := PowerSeries.coeff_expand_mul 9 (by decide)
     (partialThetaPsi a - partialThetaPsi (a ^ 3)) 1
   simp only [mul_one, hlow.2] at h9
-  rw [hexp, show (3 : R⟦X⟧) * PowerSeries.C a * X = PowerSeries.C (3 * a) * X by
+  rw [← map_sub, show (3 : R⟦X⟧) * PowerSeries.C a * X = PowerSeries.C (3 * a) * X by
       rw [map_mul, map_ofNat],
     mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, h9]
   ring
+
+private lemma two_mul_C_half : (2 : ℚ⟦X⟧) * PowerSeries.C ((1 : ℚ) / 2) = 1 := by
+  rw [show (2 : ℚ⟦X⟧) = PowerSeries.C 2 from rfl, ← map_mul]; norm_num
 
 /-- Catalog ID: LN_p038_pt_mod3_1_slip
 Exact degree-10 discrepancy of Ramanujan's Book p. 38, third entry parameter slip (2× form over
@@ -880,26 +619,23 @@ theorem LN_p038_pt_mod3_1_slip_coeff_ten (a : R) :
       (mod3PentSeries a +
         (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide)))).coeff 10 =
       3 * (a ^ 2 - a ^ 4) := by
-  have hdiff : 2 * mod3Series1 a -
-      (mod3PentSeries a +
-        (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide))) =
+  rw [show 2 * mod3Series1 a -
+        (mod3PentSeries a +
+          (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide))) =
       3 * PowerSeries.C a * X *
         ((partialThetaPsi a).expand 9 (by decide) -
-          (partialThetaPsi (a ^ 3)).expand 9 (by decide)) := by
-    have h := LN_p038_pt_mod3_1_corrected a
-    linear_combination h
-  rw [hdiff, coeff_ten_slip_diff]
+          (partialThetaPsi (a ^ 3)).expand 9 (by decide)) by
+      linear_combination LN_p038_pt_mod3_1_corrected a,
+    coeff_ten_slip_diff]
 
 /-- Catalog ID: LN_p038_pt_mod3_1_slip
 Formal disproof of Ramanujan's Book p. 38, third entry slip for any `a : R` with `3(a² - a⁴) ≠ 0`. -/
 theorem LN_p038_pt_mod3_1_slip_disproof {a : R} (ha : 3 * (a ^ 2 - a ^ 4) ≠ 0) :
     2 * mod3Series1 a ≠
       mod3PentSeries a +
-        (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide)) := by
-  intro h
+        (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide)) := fun h ↦ by
   have hc := LN_p038_pt_mod3_1_slip_coeff_ten a
-  rw [h, sub_self, map_zero] at hc
-  exact ha hc.symm
+  rw [h, sub_self, map_zero] at hc; exact ha hc.symm
 
 /-- Catalog ID: LN_p038_pt_mod3_1_slip
 Concrete disproof over `ℚ` at the catalog test point `a = 1/2` (matching `cas_discrepancy`:
@@ -910,19 +646,11 @@ theorem LN_p038_pt_mod3_1_slip_disproof_rat :
         PowerSeries.C ((1 : ℚ) / 2) *
           (partialThetaPsi ((1 : ℚ) / 2) -
             3 * PowerSeries.C ((1 : ℚ) / 2) * X *
-              (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide)) := by
-  intro h
-  apply LN_p038_pt_mod3_1_slip_disproof (a := (1 : ℚ) / 2) (by norm_num)
-  have h2 : (2 : ℚ⟦X⟧) * PowerSeries.C ((1 : ℚ) / 2) = 1 := by
-    rw [show (2 : ℚ⟦X⟧) = PowerSeries.C 2 from rfl, ← map_mul]
-    norm_num
-  calc 2 * mod3Series1 ((1 : ℚ) / 2)
-      = (2 * PowerSeries.C ((1 : ℚ) / 2)) * mod3PentSeries ((1 : ℚ) / 2) +
-          (2 * PowerSeries.C ((1 : ℚ) / 2)) *
-            (partialThetaPsi ((1 : ℚ) / 2) -
-              3 * PowerSeries.C ((1 : ℚ) / 2) * X *
-                (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide)) := by rw [h]; ring
-    _ = _ := by rw [h2, one_mul, one_mul]
+              (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide)) := fun h ↦
+  LN_p038_pt_mod3_1_slip_disproof (a := (1 : ℚ) / 2) (by norm_num) <| by
+    linear_combination 2 * h + (mod3PentSeries ((1 : ℚ) / 2) +
+      (partialThetaPsi ((1 : ℚ) / 2) - 3 * PowerSeries.C ((1 : ℚ) / 2) * X *
+        (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide))) * two_mul_C_half
 
 /-- Catalog ID: LN_p038_pt_mod3_2_slip
 Exact degree-10 discrepancy of Ramanujan's Book p. 38, fourth entry parameter slip (2× form over
@@ -932,26 +660,23 @@ theorem LN_p038_pt_mod3_2_slip_coeff_ten (a : R) :
       (mod3PentSeries a -
         (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide)))).coeff 10 =
       -(3 * (a ^ 2 - a ^ 4)) := by
-  have hdiff : 2 * mod3Series2 a -
-      (mod3PentSeries a -
-        (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide))) =
+  rw [show 2 * mod3Series2 a -
+        (mod3PentSeries a -
+          (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide))) =
       -(3 * PowerSeries.C a * X *
         ((partialThetaPsi a).expand 9 (by decide) -
-          (partialThetaPsi (a ^ 3)).expand 9 (by decide))) := by
-    have h := LN_p038_pt_mod3_2_corrected a
-    linear_combination h
-  rw [hdiff, map_neg, coeff_ten_slip_diff]
+          (partialThetaPsi (a ^ 3)).expand 9 (by decide))) by
+      linear_combination LN_p038_pt_mod3_2_corrected a,
+    map_neg, coeff_ten_slip_diff]
 
 /-- Catalog ID: LN_p038_pt_mod3_2_slip
 Formal disproof of Ramanujan's Book p. 38, fourth entry slip for any `a : R` with `3(a² - a⁴) ≠ 0`. -/
 theorem LN_p038_pt_mod3_2_slip_disproof {a : R} (ha : 3 * (a ^ 2 - a ^ 4) ≠ 0) :
     2 * mod3Series2 a ≠
       mod3PentSeries a -
-        (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide)) := by
-  intro h
+        (partialThetaPsi a - 3 * PowerSeries.C a * X * (partialThetaPsi a).expand 9 (by decide)) := fun h ↦ by
   have hc := LN_p038_pt_mod3_2_slip_coeff_ten a
-  rw [h, sub_self, map_zero] at hc
-  exact ha (neg_eq_zero.mp hc.symm)
+  rw [h, sub_self, map_zero] at hc; exact ha (neg_eq_zero.mp hc.symm)
 
 /-- Catalog ID: LN_p038_pt_mod3_2_slip
 Concrete disproof over `ℚ` at the catalog test point `a = 1/2` (matching `cas_discrepancy`:
@@ -962,19 +687,11 @@ theorem LN_p038_pt_mod3_2_slip_disproof_rat :
         PowerSeries.C ((1 : ℚ) / 2) *
           (partialThetaPsi ((1 : ℚ) / 2) -
             3 * PowerSeries.C ((1 : ℚ) / 2) * X *
-              (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide)) := by
-  intro h
-  apply LN_p038_pt_mod3_2_slip_disproof (a := (1 : ℚ) / 2) (by norm_num)
-  have h2 : (2 : ℚ⟦X⟧) * PowerSeries.C ((1 : ℚ) / 2) = 1 := by
-    rw [show (2 : ℚ⟦X⟧) = PowerSeries.C 2 from rfl, ← map_mul]
-    norm_num
-  calc 2 * mod3Series2 ((1 : ℚ) / 2)
-      = (2 * PowerSeries.C ((1 : ℚ) / 2)) * mod3PentSeries ((1 : ℚ) / 2) -
-          (2 * PowerSeries.C ((1 : ℚ) / 2)) *
-            (partialThetaPsi ((1 : ℚ) / 2) -
-              3 * PowerSeries.C ((1 : ℚ) / 2) * X *
-                (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide)) := by rw [h]; ring
-    _ = _ := by rw [h2, one_mul, one_mul]
+              (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide)) := fun h ↦
+  LN_p038_pt_mod3_2_slip_disproof (a := (1 : ℚ) / 2) (by norm_num) <| by
+    linear_combination 2 * h + (mod3PentSeries ((1 : ℚ) / 2) -
+      (partialThetaPsi ((1 : ℚ) / 2) - 3 * PowerSeries.C ((1 : ℚ) / 2) * X *
+        (partialThetaPsi ((1 : ℚ) / 2)).expand 9 (by decide))) * two_mul_C_half
 
 end Mod3Identities
 
@@ -985,97 +702,11 @@ section BottomIdentities
 
 variable {R : Type*} [CommRing R]
 
-private lemma p036_pt_bot_rhs_step (a : R) :
-    PowerSeries.C (a ^ 2) * (X : R⟦X⟧) * PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-        rogersFineLHS (0 : R⟦X⟧) (-(PowerSeries.C a * X)) X (PowerSeries.C a * X) =
-      PowerSeries.C a * psSum (fun n ↦ PowerSeries.C (a ^ (n + 1)) * (X : R⟦X⟧) ^ (n + 1) *
-        PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) X (n + 1)) 1) := by
-  have hax : (PowerSeries.C a * (X : R⟦X⟧)).constantCoeff = 0 := by simp
-  have h1ax : (1 + PowerSeries.C a * (X : R⟦X⟧)).constantCoeff = 1 := by simp
-  have hord_l := coeff_rogersFineLHSTerm_eq_zero_of_lt (0 : R⟦X⟧) (-(PowerSeries.C a * X)) X hax
-  have hord_tail : ∀ n d, d < n → (PowerSeries.C (a ^ (n + 1)) * (X : R⟦X⟧) ^ (n + 1) *
-      PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) X (n + 1)) 1).coeff d = 0 := by
-    intro n d hd
-    have hre : PowerSeries.C (a ^ (n + 1)) * (X : R⟦X⟧) ^ (n + 1) *
-          PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) X (n + 1)) 1 =
-        (PowerSeries.C (a ^ (n + 1)) *
-          PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) X (n + 1)) 1) *
-          X ^ (n + 1) := by ring
-    rw [hre]
-    exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by omega)
-  rw [rogersFineLHS, ← psSum_mul_left _ hord_l, ← psSum_mul_left (PowerSeries.C a) hord_tail]
-  refine psSum_congr fun n ↦ ?_
-  unfold rogersFineLHSTerm
-  simp only [zero_mul, qPochhammer_zero_left, one_mul]
-  have hinv : PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-      PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X) * X) X n) 1 =
-      PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) X (n + 1)) 1 := by
-    rw [invOfUnit_mul_invOfUnit h1ax (constantCoeff_qPochhammer_eq_one (by simp) n)]
-    congr 1
-    rw [qPochhammer_succ', sub_neg_eq_add]
-  have ha2 : PowerSeries.C (a ^ 2) * PowerSeries.C (a ^ n) =
-      PowerSeries.C a * PowerSeries.C (a ^ (n + 1)) := by
-    rw [← map_mul, ← map_mul, pow_succ']; congr 1; ring
-  rw [mul_pow, ← map_pow]
-  calc PowerSeries.C (a ^ 2) * X * PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-        (PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X) * X) X n) 1 *
-          (PowerSeries.C (a ^ n) * X ^ n))
-      = (PowerSeries.C (a ^ 2) * PowerSeries.C (a ^ n)) * (X * X ^ n) *
-          (PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-            PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X) * X) X n) 1) := by ring
-    _ = PowerSeries.C a * (PowerSeries.C (a ^ (n + 1)) * X ^ (n + 1) *
-          PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) X (n + 1)) 1) := by
-          rw [ha2, ← pow_succ', hinv]; ring
-
-private lemma p036_pt_bot_lhs_step (a : R) :
-    PowerSeries.C (a ^ 2) * (X : R⟦X⟧) * PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-        rogersFineRHS (0 : R⟦X⟧) (-(PowerSeries.C a * X)) X (PowerSeries.C a * X) =
-      psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * PowerSeries.C (a ^ (2 * (n + 1))) *
-        (X : R⟦X⟧) ^ ((n + 1) * (n + 1)) *
-        PowerSeries.invOfUnit (qPochhammer (PowerSeries.C (a ^ 2) * X ^ 2) (X ^ 2) (n + 1)) 1) := by
-  have hax : (PowerSeries.C a * (X : R⟦X⟧)).constantCoeff = 0 := by simp
-  have h1ax : (1 + PowerSeries.C a * (X : R⟦X⟧)).constantCoeff = 1 := by simp
-  have hord_r := coeff_rogersFineRHSTerm_eq_zero_of_lt (0 : R⟦X⟧) (-(PowerSeries.C a * X)) X hax
-  rw [rogersFineRHS, ← psSum_mul_left _ hord_r]
-  refine psSum_congr fun n ↦ ?_
-  unfold rogersFineRHSTerm
-  simp only [zero_mul, qPochhammer_zero_left, one_mul, sub_zero, mul_one]
-  have hhom : qPochhammerHom (-(PowerSeries.C a * (X : R⟦X⟧))) 0 X n =
-      (-1 : R⟦X⟧) ^ n * PowerSeries.C (a ^ n) * X ^ n := by
-    simp only [qPochhammerHom, zero_mul, sub_zero, Finset.prod_const, Finset.card_range,
-      show -(PowerSeries.C a * (X : R⟦X⟧)) = (-1) * PowerSeries.C a * X by ring, mul_pow,
-      ← map_pow]
-  have hinv : PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-      PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X) * X) X n *
-        qPochhammer (PowerSeries.C a * X) X (n + 1)) 1 =
-      PowerSeries.invOfUnit (qPochhammer (PowerSeries.C (a ^ 2) * X ^ 2) (X ^ 2) (n + 1)) 1 := by
-    have hcc_prod : (qPochhammer (-(PowerSeries.C a * X) * X) X n *
-        qPochhammer (PowerSeries.C a * X) X (n + 1)).constantCoeff = 1 := by
-      rw [map_mul, constantCoeff_qPochhammer_eq_one (by simp) n,
-        constantCoeff_qPochhammer_eq_one hax (n + 1), one_mul]
-    rw [invOfUnit_mul_invOfUnit h1ax hcc_prod]
-    congr 1
-    have h1 : (1 + PowerSeries.C a * X) * qPochhammer (-(PowerSeries.C a * X) * X) X n =
-        qPochhammer (-(PowerSeries.C a * X)) X (n + 1) := by
-      rw [qPochhammer_succ', sub_neg_eq_add]
-    rw [← mul_assoc, h1, mul_comm, qPochhammer_neg_mul, mul_pow, ← map_pow]
-  have ha_exp : PowerSeries.C (a ^ 2) * PowerSeries.C (a ^ n) * PowerSeries.C (a ^ n) =
-      PowerSeries.C (a ^ (2 * (n + 1))) := by
-    rw [← map_mul, ← map_mul, ← pow_add, ← pow_add, show 2 + n + n = 2 * (n + 1) by ring]
-  have hx_exp : (X : R⟦X⟧) * X ^ n * X ^ n * X ^ (n * n) = X ^ ((n + 1) * (n + 1)) := by
-    rw [← pow_succ', ← pow_add, ← pow_add, show n + 1 + n + n * n = (n + 1) * (n + 1) by ring]
-  rw [hhom, mul_pow, ← map_pow]
-  calc PowerSeries.C (a ^ 2) * X * PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-        ((-1 : R⟦X⟧) ^ n * PowerSeries.C (a ^ n) * X ^ n *
-          (PowerSeries.C (a ^ n) * X ^ n) * X ^ (n * n) *
-          PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X) * X) X n *
-            qPochhammer (PowerSeries.C a * X) X (n + 1)) 1)
-      = (-1 : R⟦X⟧) ^ n * (PowerSeries.C (a ^ 2) * PowerSeries.C (a ^ n) * PowerSeries.C (a ^ n)) *
-          (X * X ^ n * X ^ n * X ^ (n * n)) *
-          (PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
-            PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X) * X) X n *
-              qPochhammer (PowerSeries.C a * X) X (n + 1)) 1) := by ring
-    _ = _ := by rw [hinv, ha_exp, hx_exp]
+private lemma inv_one_add_mul_poch_shift {u q : R⟦X⟧} (hu : u.constantCoeff = 0) (n : ℕ) :
+    PowerSeries.invOfUnit (1 + u) 1 * PowerSeries.invOfUnit (qPochhammer (-u * q) q n) 1 =
+      PowerSeries.invOfUnit (qPochhammer (-u) q (n + 1)) 1 := by
+  rw [invOfUnit_mul_invOfUnit (by simp [hu]) (constantCoeff_qPochhammer_eq_one (by simp [hu]) n),
+    qPochhammer_succ', sub_neg_eq_add]
 
 /-- Catalog ID: LN_p036_pt_bot
 Book p. 36, bottom entry (over any commutative ring `R` and parameter `a : R`):
@@ -1089,24 +720,39 @@ theorem LN_p036_pt_bot (a : R) :
   have hrf := congrArg
     (PowerSeries.C (a ^ 2) * (X : R⟦X⟧) * PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 * ·)
     (rogers_fine_identity (0 : R⟦X⟧) (-(PowerSeries.C a * X)) PowerSeries.constantCoeff_X hax)
-  rw [p036_pt_bot_rhs_step a, p036_pt_bot_lhs_step a] at hrf
-  have hord_LHS : ∀ n d, d < n → ((-1 : R⟦X⟧) ^ n * PowerSeries.C (a ^ (2 * n)) *
-      (X : R⟦X⟧) ^ (n * n) *
-      PowerSeries.invOfUnit (qPochhammer (PowerSeries.C (a ^ 2) * X ^ 2) (X ^ 2) n) 1).coeff d = 0 := by
-    intro n d hd
-    have hre : (-1 : R⟦X⟧) ^ n * PowerSeries.C (a ^ (2 * n)) * (X : R⟦X⟧) ^ (n * n) *
-          PowerSeries.invOfUnit (qPochhammer (PowerSeries.C (a ^ 2) * X ^ 2) (X ^ 2) n) 1 =
-        ((-1 : R⟦X⟧) ^ n * PowerSeries.C (a ^ (2 * n)) *
-          PowerSeries.invOfUnit (qPochhammer (PowerSeries.C (a ^ 2) * X ^ 2) (X ^ 2) n) 1) *
-          X ^ (n * n) := by ring
-    rw [hre]
-    exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by nlinarith)
-  rw [psSum_succ hord_LHS]
+  rw [rogersFineLHS, rogersFineRHS,
+    ← psSum_mul_left _ (coeff_rogersFineLHSTerm_eq_zero_of_lt _ _ _ hax),
+    ← psSum_mul_left _ (coeff_rogersFineRHSTerm_eq_zero_of_lt _ _ _ hax)] at hrf
+  rw [psSum_succ (fun n d hd ↦ coeff_mul_pow_mul_zero PowerSeries.constantCoeff_X (by nlinarith)),
+    ← psSum_mul_left (PowerSeries.C a) (fun n d hd ↦ coeff_mul_pow_mul_zero PowerSeries.constantCoeff_X (by omega))]
   simp only [pow_zero, Nat.mul_zero, map_one, one_mul, qPochhammer_zero, invOfUnit_one_eq_one]
-  rw [hrf, sub_eq_add_neg, ← psSum_neg]
+  rw [sub_eq_add_neg]
   congr 1
+  rw [show psSum (fun n ↦ PowerSeries.C a * (PowerSeries.C (a ^ (n + 1)) * (X : R⟦X⟧) ^ (n + 1) *
+        PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X)) X (n + 1)) 1)) =
+      psSum (fun n ↦ PowerSeries.C (a ^ 2) * X * PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
+        rogersFineLHSTerm 0 (-(PowerSeries.C a * X)) X (PowerSeries.C a * X) n) from
+      psSum_congr fun n ↦ by
+        simp only [rogersFineLHSTerm, zero_mul, qPochhammer_zero_left, one_mul]
+        rw [mul_pow, ← map_pow, ← inv_one_add_mul_poch_shift hax n, pow_succ', pow_succ', map_mul,
+          sq, map_mul]; ring,
+    hrf, ← psSum_neg]
   refine psSum_congr fun n ↦ ?_
-  rw [pow_succ]; ring
+  simp only [rogersFineRHSTerm, zero_mul, qPochhammer_zero_left, one_mul, sub_zero, mul_one,
+    qPochhammerHom, Finset.prod_const, Finset.card_range]
+  have hinv : PowerSeries.invOfUnit (1 + PowerSeries.C a * X) 1 *
+      PowerSeries.invOfUnit (qPochhammer (-(PowerSeries.C a * X) * X) X n *
+        qPochhammer (PowerSeries.C a * X) X (n + 1)) 1 =
+      PowerSeries.invOfUnit (qPochhammer (PowerSeries.C (a ^ 2) * X ^ 2) (X ^ 2) (n + 1)) 1 := by
+    rw [invOfUnit_mul_invOfUnit (by simp) (by simp [constantCoeff_qPochhammer_eq_one, hax]),
+      ← mul_assoc, ← sub_neg_eq_add, ← qPochhammer_succ', mul_comm, qPochhammer_neg_mul, mul_pow, ← map_pow]
+  rw [show (-(PowerSeries.C a * (X : R⟦X⟧))) ^ n = (-1) ^ n * PowerSeries.C (a ^ n) * X ^ n by
+      rw [show -(PowerSeries.C a * (X : R⟦X⟧)) = (-1) * (PowerSeries.C a * X) by ring,
+        mul_pow, mul_pow, ← map_pow, mul_assoc],
+    mul_pow, ← map_pow, pow_succ (-1 : R⟦X⟧),
+    show 2 * (n + 1) = 2 + n + n by ring, show (n + 1) * (n + 1) = 1 + n + n + n * n by ring,
+    pow_add a, pow_add a, map_mul, map_mul, pow_add X, pow_add X, pow_add X, pow_one, ← hinv]
+  ring
 
 /-- Catalog ID: LN_p037_pt_bot
 Book p. 37, bottom entry (over any commutative ring `R`):
@@ -1117,110 +763,67 @@ theorem LN_p037_pt_bot (R : Type*) [CommRing R] :
       (X : R⟦X⟧) ^ 2 * psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (6 * n * n + 8 * n)) =
     psSum (fun n ↦ (X : R⟦X⟧) ^ n * PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1)) 1) := by
   have hX : (X : R⟦X⟧).constantCoeff = 0 := PowerSeries.constantCoeff_X
-  have hX2 : ((X : R⟦X⟧) ^ 2).constantCoeff = 0 := by simp
-  have h1X : (1 + (X : R⟦X⟧)).constantCoeff = 1 := by simp
-  have hrf := rogers_fine_identity (0 : R⟦X⟧) (-X) hX2 hX
   set pref : R⟦X⟧ := PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1
-  have hpref := congrArg (pref * ·) hrf
+  have hpref := congrArg (pref * ·)
+    (rogers_fine_identity (0 : R⟦X⟧) (-X) (by simp : ((X : R⟦X⟧) ^ 2).constantCoeff = 0) hX)
   rw [rogersFineLHS, rogersFineRHS,
     ← psSum_mul_left pref (coeff_rogersFineLHSTerm_eq_zero_of_lt _ _ _ hX),
     ← psSum_mul_left pref (coeff_rogersFineRHSTerm_eq_zero_of_lt _ _ _ hX)] at hpref
   have hRHS_eq : psSum (fun n ↦ pref * rogersFineLHSTerm (0 : R⟦X⟧) (-X) (X ^ 2) X n) =
       psSum (fun n ↦ (X : R⟦X⟧) ^ n *
-        PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1)) 1) := by
-    refine psSum_congr fun n ↦ ?_
-    unfold rogersFineLHSTerm
-    simp only [pref, zero_mul, qPochhammer_zero_left, one_mul]
-    have hinv : PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-        PowerSeries.invOfUnit (qPochhammer (-X * X ^ 2) (X ^ 2) n) 1 =
-        PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1)) 1 := by
-      rw [invOfUnit_mul_invOfUnit h1X (constantCoeff_qPochhammer_eq_one (by simp) n)]
-      congr 1
-      rw [qPochhammer_succ', sub_neg_eq_add]
-    rw [← mul_assoc, hinv, mul_comm]
+        PowerSeries.invOfUnit (qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1)) 1) :=
+    psSum_congr fun n ↦ by
+      simp only [pref, rogersFineLHSTerm, zero_mul, qPochhammer_zero_left, one_mul]
+      rw [← mul_assoc, inv_one_add_mul_poch_shift hX n, mul_comm]
   have hMID_eq : psSum (fun n ↦ pref * rogersFineRHSTerm (0 : R⟦X⟧) (-X) (X ^ 2) X n) =
       psSum (fun n ↦ (-1 : R⟦X⟧) ^ n * (-(X ^ 2 : R⟦X⟧)) ^ (2 * n) *
         ((X : R⟦X⟧) ^ 4) ^ (n * (n - 1) / 2) *
         PowerSeries.invOfUnit (qPochhammer (-(-(X ^ 2 : R⟦X⟧))) (X ^ 4) (n + 1)) 1) := by
     refine psSum_congr fun n ↦ ?_
-    unfold rogersFineRHSTerm
-    simp only [pref, zero_mul, qPochhammer_zero_left, one_mul, sub_zero, mul_one, neg_neg]
-    have hhom : qPochhammerHom (-X : R⟦X⟧) 0 (X ^ 2) n = (-1 : R⟦X⟧) ^ n * X ^ n := by
-      simp only [qPochhammerHom, zero_mul, sub_zero, Finset.prod_const, Finset.card_range,
-        show (-X : R⟦X⟧) = (-1) * X by ring, mul_pow]
+    simp only [pref, rogersFineRHSTerm, zero_mul, qPochhammer_zero_left, one_mul, sub_zero,
+      mul_one, neg_neg, qPochhammerHom, Finset.prod_const, Finset.card_range]
     have hinv : PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
         PowerSeries.invOfUnit (qPochhammer (-X * X ^ 2) (X ^ 2) n * qPochhammer X (X ^ 2) (n + 1)) 1 =
         PowerSeries.invOfUnit (qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 4) (n + 1)) 1 := by
-      rw [invOfUnit_mul_invOfUnit h1X (by simp [constantCoeff_qPochhammer_eq_one, hX])]
-      congr 1
-      have h1 : (1 + (X : R⟦X⟧)) * qPochhammer (-X * X ^ 2) (X ^ 2) n =
-          qPochhammer (-X : R⟦X⟧) (X ^ 2) (n + 1) := by
-        rw [qPochhammer_succ', sub_neg_eq_add]
-      rw [← mul_assoc, h1, mul_comm, qPochhammer_neg_mul, show ((X : R⟦X⟧) ^ 2) ^ 2 = X ^ 4 by ring]
-    have hneg2 : (-(X ^ 2 : R⟦X⟧)) ^ (2 * n) = (X : R⟦X⟧) ^ (4 * n) := by
-      rw [pow_mul, neg_sq, ← pow_mul, ← pow_mul, show 2 * (2 * n) = 4 * n by ring]
+      rw [invOfUnit_mul_invOfUnit (by simp) (by simp [constantCoeff_qPochhammer_eq_one, hX]),
+        ← mul_assoc, ← sub_neg_eq_add, ← qPochhammer_succ', mul_comm, qPochhammer_neg_mul,
+        show ((X : R⟦X⟧) ^ 2) ^ 2 = X ^ 4 by ring]
     have hexp : 4 * n + 4 * (n * (n - 1) / 2) = n + n + 2 * (n * n) := by
-      have h2 : 2 ∣ n * (n - 1) := by
-        cases n with
-        | zero => simp
-        | succ k => simpa [mul_comm] using (Nat.even_mul_succ_self k).two_dvd
-      have hmul : 2 * (4 * n) + 4 * (n * (n - 1)) = 2 * (n + n + 2 * (n * n)) := by
-        cases n with
-        | zero => simp
-        | succ k => simp only [Nat.add_sub_cancel]; ring
+      have := two_dvd_mul_pred n
+      have : 2 * (4 * n) + 4 * (n * (n - 1)) = 2 * (n + n + 2 * (n * n)) := by
+        cases n with | zero => simp | succ k => simp only [Nat.add_sub_cancel]; ring
       omega
-    rw [hhom, hneg2, ← pow_mul, ← pow_mul]
-    calc PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-          ((-1 : R⟦X⟧) ^ n * X ^ n * X ^ n * X ^ (2 * (n * n)) *
-            PowerSeries.invOfUnit (qPochhammer (-X * X ^ 2) (X ^ 2) n * qPochhammer X (X ^ 2) (n + 1)) 1)
-        = (-1 : R⟦X⟧) ^ n * (X ^ n * X ^ n * X ^ (2 * (n * n))) *
-            (PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
-              PowerSeries.invOfUnit (qPochhammer (-X * X ^ 2) (X ^ 2) n *
-                qPochhammer X (X ^ 2) (n + 1)) 1) := by ring
-      _ = _ := by
-            rw [hinv, ← pow_add, ← pow_add, ← hexp, pow_add]; ring
-  have hT := master_mod3_T (c := -((X : R⟦X⟧) ^ 2)) (y := (X : R⟦X⟧) ^ 4) (by simp) (by simp)
-  rw [← hRHS_eq, hpref, hMID_eq, hT]
-  have hord2 : ∀ n d, d < n → ((-1 : R⟦X⟧) ^ n * (X : R⟦X⟧) ^ (6 * n * n + 8 * n)).coeff d = 0 := by
-    intro n d hd
-    exact coeff_mul_pow_eq_zero_of_lt hX (by nlinarith)
-  rw [← psSum_mul_left ((X : R⟦X⟧) ^ 2) hord2, sub_eq_add_neg, ← psSum_neg]
+    have hXeq : (X : R⟦X⟧) ^ (4 * n) * X ^ (4 * (n * (n - 1) / 2)) =
+        X ^ n * X ^ n * X ^ (2 * (n * n)) := by rw [← pow_add, hexp, pow_add, pow_add]
+    rw [show (-X : R⟦X⟧) ^ n = (-1 : R⟦X⟧) ^ n * X ^ n by
+        rw [show (-X : R⟦X⟧) = (-1) * X by ring, mul_pow],
+      show (-(X ^ 2 : R⟦X⟧)) ^ (2 * n) = (X : R⟦X⟧) ^ (4 * n) by
+        rw [pow_mul, neg_sq, ← pow_mul, ← pow_mul, show 2 * (2 * n) = 4 * n by ring],
+      ← pow_mul, ← pow_mul, ← hinv]
+    linear_combination -((-1 : R⟦X⟧) ^ n * PowerSeries.invOfUnit (1 + (X : R⟦X⟧)) 1 *
+      PowerSeries.invOfUnit (qPochhammer (-X * X ^ 2) (X ^ 2) n * qPochhammer X (X ^ 2) (n + 1)) 1) * hXeq
+  rw [← hRHS_eq, hpref, hMID_eq,
+    master_mod3_T (c := -((X : R⟦X⟧) ^ 2)) (y := (X : R⟦X⟧) ^ 4) (by simp) (by simp),
+    ← psSum_mul_left ((X : R⟦X⟧) ^ 2) (fun n d hd ↦ coeff_mul_pow_eq_zero_of_lt hX (by nlinarith)),
+    sub_eq_add_neg, ← psSum_neg]
+  have hneg3 : ∀ m : ℕ, (-(X ^ 2 : R⟦X⟧)) ^ (3 * m) = (-1 : R⟦X⟧) ^ m * X ^ (6 * m) := fun m ↦ by
+    rw [show (-(X ^ 2 : R⟦X⟧)) = (-1) * X ^ 2 by ring, mul_pow, ← pow_mul,
+      show (-1 : R⟦X⟧) ^ (3 * m) = ((-1) ^ 3) ^ m by rw [pow_mul],
+      show (-1 : R⟦X⟧) ^ 3 = -1 by ring, show 2 * (3 * m) = 6 * m by ring]
   congr 1
   · refine psSum_congr fun m ↦ ?_
-    have hpow : (-(X ^ 2 : R⟦X⟧)) ^ (3 * m) = (-1 : R⟦X⟧) ^ m * X ^ (6 * m) := by
-      rw [show (-(X ^ 2 : R⟦X⟧)) = (-1) * X ^ 2 by ring, mul_pow, ← pow_mul,
-        show (-1 : R⟦X⟧) ^ (3 * m) = ((-1) ^ 3) ^ m by rw [pow_mul],
-        show (-1 : R⟦X⟧) ^ 3 = -1 by ring, show 2 * (3 * m) = 6 * m by ring]
     have hexp : 6 * m + 4 * (m * (3 * m - 1) / 2) = 6 * m * m + 4 * m := by
-      have h2 : 2 ∣ m * (3 * m - 1) := by
-        cases m with
-        | zero => simp
-        | succ k =>
-          rcases Nat.even_or_odd k with ⟨t, rfl⟩ | ⟨t, rfl⟩
-          · exact ⟨(t + t + 1) * (3 * t + 1), by rw [show 3 * (t + t + 1) - 1 = 6 * t + 2 by omega]; ring⟩
-          · exact ⟨(t + 1) * (6 * t + 5), by rw [show 3 * (2 * t + 1 + 1) - 1 = 6 * t + 5 by omega]; ring⟩
-      have hmul : 6 * m + 2 * (m * (3 * m - 1)) = 6 * m * m + 4 * m := by
-        cases m with
-        | zero => simp
-        | succ k => rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega]; ring
+      have := two_dvd_pent_minus m
+      have : 6 * m + 2 * (m * (3 * m - 1)) = 6 * m * m + 4 * m := by
+        cases m with | zero => simp | succ k => rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega]; ring
       omega
-    rw [hpow, ← pow_mul, ← hexp, pow_add]
-    ring
+    rw [hneg3, ← pow_mul, ← hexp, pow_add]; ring
   · refine psSum_congr fun m ↦ ?_
-    have hpow : -((-(X ^ 2 : R⟦X⟧)) ^ (3 * m + 1)) = (-1 : R⟦X⟧) ^ m * X ^ (6 * m + 2) := by
-      rw [pow_succ, show (-(X ^ 2 : R⟦X⟧)) = (-1) * X ^ 2 by ring, mul_pow, ← pow_mul,
-        show (-1 : R⟦X⟧) ^ (3 * m) = ((-1) ^ 3) ^ m by rw [pow_mul],
-        show (-1 : R⟦X⟧) ^ 3 = -1 by ring, show 2 * (3 * m) = 6 * m by ring, pow_add]
-      ring
-    have hexp : 6 * m + 2 + 4 * (m * (3 * m + 1) / 2) = 2 + (6 * m * m + 8 * m) := by
-      have h2 : 2 ∣ m * (3 * m + 1) := by
-        rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩
-        · exact ⟨k * (3 * (k + k) + 1), by ring⟩
-        · exact ⟨(2 * k + 1) * (3 * k + 2), by ring⟩
-      have hmul : 6 * m + 2 + 2 * (m * (3 * m + 1)) = 2 + (6 * m * m + 8 * m) := by ring
+    have hexp : 6 * m + 4 * (m * (3 * m + 1) / 2) = 6 * m * m + 8 * m := by
+      have := two_dvd_pent_plus m
+      have : 6 * m + 2 * (m * (3 * m + 1)) = 6 * m * m + 8 * m := by ring
       omega
-    rw [← neg_mul, hpow, ← pow_mul, mul_assoc ((-1 : R⟦X⟧) ^ m), ← pow_add, hexp, pow_add]
-    ring
+    rw [pow_succ (-(X ^ 2 : R⟦X⟧)) (3 * m), hneg3, ← pow_mul, ← hexp, pow_add]; ring
 
 end BottomIdentities
 

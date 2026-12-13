@@ -261,9 +261,9 @@ lemma RRFactor.holPart_props {N : ℕ} (F : RRFactor N) :
     have hb := ht1_b.add ht2_b
     refine ⟨hp, hh, hb, analyticAt_cuspFunction_zero one_pos hp hh hb, ?_⟩
     change qExpansion 1
-      ((fun τ : ℍ ↦ rrG_hol (scaleH r τ) * rrG_hol (scaleH s τ)) +
-       (fun τ : ℍ ↦ Function.Periodic.qParam 1 τ ^ ((r + s) / 5) *
-         (rrH_hol (scaleH r τ) * rrH_hol (scaleH s τ)))) = _
+      (((fun τ : ℍ ↦ rrG_hol (scaleH r τ)) * (fun τ : ℍ ↦ rrG_hol (scaleH s τ))) +
+       ((fun τ : ℍ ↦ Function.Periodic.qParam 1 τ ^ ((r + s) / 5)) *
+         ((fun τ : ℍ ↦ rrH_hol (scaleH r τ)) * (fun τ : ℍ ↦ rrH_hol (scaleH s τ))))) = _
     rw [UpperHalfPlane.qExpansion_add ht1_a ht2_a,
       UpperHalfPlane.qExpansion_mul hGr_a hGs_a,
       UpperHalfPlane.qExpansion_mul hq_a ht2a_a,
@@ -289,9 +289,9 @@ lemma RRFactor.holPart_props {N : ℕ} (F : RRFactor N) :
     have hb := ht1_b.sub ht2_b
     refine ⟨hp, hh, hb, analyticAt_cuspFunction_zero one_pos hp hh hb, ?_⟩
     change qExpansion 1
-      ((fun τ : ℍ ↦ rrG_hol (scaleH r τ) * rrH_hol (scaleH s τ)) -
-       (fun τ : ℍ ↦ Function.Periodic.qParam 1 τ ^ ((r - s) / 5) *
-         (rrH_hol (scaleH r τ) * rrG_hol (scaleH s τ)))) = _
+      (((fun τ : ℍ ↦ rrG_hol (scaleH r τ)) * (fun τ : ℍ ↦ rrH_hol (scaleH s τ))) -
+       ((fun τ : ℍ ↦ Function.Periodic.qParam 1 τ ^ ((r - s) / 5)) *
+         ((fun τ : ℍ ↦ rrH_hol (scaleH r τ)) * (fun τ : ℍ ↦ rrG_hol (scaleH s τ))))) = _
     rw [UpperHalfPlane.qExpansion_sub ht1_a ht2_a,
       UpperHalfPlane.qExpansion_mul hGr_a hHs_a,
       UpperHalfPlane.qExpansion_mul hq_a ht2a_a,
@@ -650,7 +650,8 @@ lemma qExpansion_hol_mul_etaQuotient {N : ℕ} [NeZero N] {F H : ℍ → ℂ} {P
       _ = _ := by rw [hpre, heul]
   have hq1_eq : qExpansion 1 (1 : ℍ → ℂ) = 1 := by
     have h := qExpansion_qParam_pow 0
-    simpa [pow_zero] using h
+    simp only [pow_zero] at h
+    exact h
   have hprod_props : ∀ e : ℕ → ℕ,
       let Q : ℍ → ℂ := ∏ δ ∈ N.divisors, (eFn δ) ^ (e δ)
       Periodic (Q ∘ ofComplex) 1 ∧ MDiff Q ∧ Tendsto Q atImInfty (𝓝 1) ∧
@@ -827,11 +828,17 @@ noncomputable def rrMonomialPiece (N k v : ℕ) [NeZero N] (L : List (RRFactor N
     (hcusp : ∀ c ∈ N.divisors, 0 ≤ etaCuspVal24N N (rRem L m) c)
     (hv : (L.map RRFactor.qExpNum).sum + 5 * ∑ δ ∈ N.divisors, (δ : ℤ) * m δ = 60 * (v : ℤ)) :
     RRModPiece N k := by
-  have hhol_list : ∀ M : List (RRFactor N), MDiff (fun τ : ℍ ↦ (M.map (fun F ↦ F.eval τ)).prod) := by
+  have hhol_list : ∀ M : List (RRFactor N),
+      MDiff (fun τ : ℍ ↦ ((M.map (fun F ↦ F.eval τ)).prod : ℂ)) := by
     intro M
     induction M with
     | nil => exact mdifferentiable_const
-    | cons F M ih => simpa [List.map_cons, List.prod_cons] using F.mdiff.mul ih
+    | cons F M ih =>
+      have hprod : (fun τ : ℍ ↦ (((F :: M).map (fun G ↦ G.eval τ)).prod : ℂ)) =
+          F.eval * (fun τ : ℍ ↦ ((M.map (fun G ↦ G.eval τ)).prod : ℂ)) := by
+        ext τ; simp
+      rw [hprod]
+      exact F.mdiff.mul ih
   have hhol : MDiff (rrMonomial N L m) :=
     (hhol_list L).mul (etaQuotient_mdifferentiable N (fun δ ↦ 2 * m δ))
   have hinv : ∀ γ : SL(2, ℤ), γ ∈ CongruenceSubgroup.Gamma0 N →
@@ -910,11 +917,12 @@ noncomputable def rrMonomialPiece (N k v : ℕ) [NeZero N] (L : List (RRFactor N
       have hh := hh1.mul hh2
       have hb := hb1.mul hb2
       have ha := analyticAt_cuspFunction_zero one_pos hp hh hb
-      refine ⟨by simpa [List.map_cons, List.prod_cons] using hp,
-        by simpa [List.map_cons, List.prod_cons] using hh,
-        by simpa [List.map_cons, List.prod_cons] using hb,
-        by simpa [List.map_cons, List.prod_cons] using ha, ?_⟩
-      change qExpansion 1 (F.holPart * (fun τ ↦ (M.map (fun G ↦ G.holPart τ)).prod)) = _
+      have hprod : (fun τ : ℍ ↦ ((F :: M).map (fun G ↦ G.holPart τ)).prod) =
+          F.holPart * (fun τ : ℍ ↦ (M.map (fun G ↦ G.holPart τ)).prod) := by
+        ext τ; simp
+      dsimp only
+      rw [hprod]
+      refine ⟨hp, hh, hb, ha, ?_⟩
       rw [UpperHalfPlane.qExpansion_mul ha1 ha2, hq1, hq2]
       simp [List.map_cons, List.prod_cons, map_mul]
   obtain ⟨hHp, hHh, hHb, _, hHq⟩ := hH_list L
@@ -1094,11 +1102,14 @@ noncomputable def rrA07SqPiece (k v : ℕ) (m : ℕ → ℤ)
     exact (Filter.const_boundedAtFilter atImInfty _).mul
       (((rrA07_5_slash_bdd γ).mul (rrA07_5_slash_bdd γ)).mul hη_bdd)
   -- `q`-expansion via `qExpansion_hol_mul_etaQuotient`
-  let H1 : ℍ → ℂ := fun τ ↦ rrG_hol (shiftHalfH τ) * rrG_hol (scaleH 9 τ) -
-    Function.Periodic.qParam 1 τ ^ 2 * (rrH_hol (shiftHalfH τ) * rrH_hol (scaleH 9 τ))
+  let H1 : ℍ → ℂ :=
+    (fun τ : ℍ ↦ rrG_hol (shiftHalfH τ)) * (fun τ : ℍ ↦ rrG_hol (scaleH 9 τ)) -
+      (fun τ : ℍ ↦ Function.Periodic.qParam 1 τ ^ 2) *
+        ((fun τ : ℍ ↦ rrH_hol (shiftHalfH τ)) * (fun τ : ℍ ↦ rrH_hol (scaleH 9 τ)))
   have hA07_eq : ∀ τ : ℍ, rrA07 τ =
       Complex.exp (2 * ↑Real.pi * Complex.I * (τ : ℂ) * (-10 : ℤ) / 60) * H1 τ := fun τ ↦ by
-    simp only [rrA07, H1, rrG_eq_exp_mul_hol, rrH_eq_exp_mul_hol, coe_shiftHalfH, coe_scaleH]
+    simp only [rrA07, H1, Pi.sub_apply, Pi.mul_apply, rrG_eq_exp_mul_hol, rrH_eq_exp_mul_hol,
+      coe_shiftHalfH, coe_scaleH]
     have he1 : Complex.exp (↑Real.pi * Complex.I / 60) *
         (Complex.exp (-(2 * ↑Real.pi * Complex.I * ((τ : ℂ) + 1 / 2) / 60)) *
          Complex.exp (-(2 * ↑Real.pi * Complex.I * (9 * (τ : ℂ)) / 60))) =
@@ -1167,13 +1178,11 @@ noncomputable def rrA07SqPiece (k v : ℕ) (m : ℕ → ℤ)
   have ht2_a := analyticAt_cuspFunction_zero one_pos ht2_p ht2_h ht2_b
   have hH1_p := periodic_sub ht1_p ht2_p
   have hH1_h := ht1_h.sub ht2_h
-  have hH1_b := ht1_b.sub ht2_b
-  have hH1_a := analyticAt_cuspFunction_zero one_pos hH1_p hH1_h hH1_b
+  have hH1_b : IsBoundedAtImInfty H1 := ht1_b.sub ht2_b
+  have hH1_a : AnalyticAt ℂ (cuspFunction 1 H1) 0 :=
+    analyticAt_cuspFunction_zero one_pos hH1_p hH1_h hH1_b
   have hH1_q : qExpansion 1 H1 = PowerSeries.map (Int.castRingHom ℂ) formalA07 := by
-    change qExpansion 1
-      ((fun τ : ℍ ↦ rrG_hol (shiftHalfH τ) * rrG_hol (scaleH 9 τ)) -
-       (fun τ : ℍ ↦ Function.Periodic.qParam 1 τ ^ 2 *
-         (rrH_hol (shiftHalfH τ) * rrH_hol (scaleH 9 τ)))) = _
+    dsimp only [H1]
     rw [UpperHalfPlane.qExpansion_sub ht1_a ht2_a,
       UpperHalfPlane.qExpansion_mul hGh_a hG9_a,
       UpperHalfPlane.qExpansion_mul hq2_a ht2a_a,
@@ -1198,7 +1207,7 @@ theorem etaFormalProd_eq_prod_pow {R : Type*} [CommRing R] (N : ℕ) (r : ℕ �
   have hδne : δ ≠ 0 := (Nat.pos_of_mem_divisors hδ).ne'
   rw [dite_eq_right hδne]
   have hcast : r δ = ((r δ).toNat : ℤ) := (Int.toNat_of_nonneg (hnn δ hδ)).symm
-  rw [hcast, zpow_natCast, Units.val_pow_eq_pow_val, coe_eulerProdUnit]
+  conv_lhs => rw [hcast, zpow_natCast, Units.val_pow_eq_pow_val, coe_eulerProdUnit]
 
 /-- Helper lemma: cancel `X ^ v` from an equality `X ^ v * f = 0` in `ℤ⟦X⟧`. -/
 theorem eq_zero_of_X_pow_mul_eq_zero {v : ℕ} {f : ℤ⟦X⟧} (h : (X : ℤ⟦X⟧) ^ v * f = 0) : f = 0 := by

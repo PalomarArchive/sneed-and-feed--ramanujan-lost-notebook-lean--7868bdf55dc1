@@ -51,13 +51,13 @@ variable {R S : Type*} [CommRing R] [CommRing S]
 noncomputable def faProd (a : R) (n : ℕ) : R⟦X⟧ :=
   ∏ k ∈ Finset.range n, (1 + PowerSeries.C a * (X : R⟦X⟧) ^ (k + 1) + X ^ (2 * (k + 1)))
 
+private lemma constantCoeff_quadTerm (a : R) {q : R⟦X⟧} (hq : q.constantCoeff = 0) (k : ℕ) :
+    (1 + PowerSeries.C a * q ^ (k + 1) + q ^ (2 * (k + 1))).constantCoeff = 1 := by
+  simp [map_pow, hq, zero_pow (Nat.succ_ne_zero k), zero_pow (by omega : 2 * (k + 1) ≠ 0)]
+
 lemma constantCoeff_faProd (a : R) (n : ℕ) : (faProd a n).constantCoeff = 1 := by
-  unfold faProd
-  rw [map_prod]
-  refine Finset.prod_eq_one fun k _ ↦ ?_
-  have h1 : k + 1 ≠ 0 := Nat.succ_ne_zero k
-  have h2 : 2 * (k + 1) ≠ 0 := by omega
-  simp [map_pow, zero_pow h1, zero_pow h2]
+  rw [faProd, map_prod]
+  exact Finset.prod_eq_one fun k _ ↦ constantCoeff_quadTerm a PowerSeries.constantCoeff_X k
 
 lemma faProd_succ (a : R) (n : ℕ) :
     faProd a (n + 1) =
@@ -66,10 +66,7 @@ lemma faProd_succ (a : R) (n : ℕ) :
 
 lemma map_faProd (φ : R →+* S) (a : R) (n : ℕ) :
     PowerSeries.map φ (faProd a n) = faProd (φ a) n := by
-  unfold faProd
-  rw [map_prod]
-  refine Finset.prod_congr rfl fun k _ ↦ ?_
-  simp [PowerSeries.map_C, PowerSeries.map_X]
+  simp [faProd, map_prod]
 
 /-- Ramanujan's generalized 3rd-order mock theta series from Book p. 2:
 `f_a(q) = 1 + ∑_{n ≥ 1} q^{n²} / ∏_{k=1}^n (1 + a q^k + q^{2k})`. -/
@@ -83,35 +80,16 @@ noncomputable def faProdInf (a : R) : R⟦X⟧ :=
 
 private lemma coeff_faProd_succ_eq {a : R} {N d : ℕ} (hd : d ≤ N) :
     (faProd a (N + 1)).coeff d = (faProd a N).coeff d := by
-  rw [faProd_succ, PowerSeries.coeff_mul]
-  rw [Finset.sum_eq_single (d, 0)]
-  · have h0 : (1 + PowerSeries.C a * (X : R⟦X⟧) ^ (N + 1) + X ^ (2 * (N + 1))).coeff 0 = 1 := by
-      rw [PowerSeries.coeff_zero_eq_constantCoeff]
-      have h1 : N + 1 ≠ 0 := Nat.succ_ne_zero N
-      have h2 : 2 * (N + 1) ≠ 0 := by omega
-      simp [map_pow, zero_pow h1, zero_pow h2]
-    rw [h0, mul_one]
-  · intro kl hkl hne
-    have hsum : kl.1 + kl.2 = d := HasAntidiagonal.mem_antidiagonal.mp hkl
-    have h2pos : kl.2 ≠ 0 := by
-      intro h0; exact hne (Prod.ext (by omega) h0)
-    have h2lt1 : kl.2 < N + 1 := by omega
-    have h2lt2 : kl.2 < 2 * (N + 1) := by omega
-    have hcz : (1 + PowerSeries.C a * (X : R⟦X⟧) ^ (N + 1) + X ^ (2 * (N + 1))).coeff kl.2 = 0 := by
-      rw [map_add, map_add, PowerSeries.coeff_one, ite_eq_right h2pos, zero_add,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow, ite_eq_right (Nat.ne_of_lt h2lt1), mul_zero,
-        zero_add, PowerSeries.coeff_X_pow, ite_eq_right (Nat.ne_of_lt h2lt2)]
-    rw [hcz, mul_zero]
-  · intro hnot
-    exact absurd (HasAntidiagonal.mem_antidiagonal.mpr (add_zero d)) hnot
+  rw [faProd_succ,
+    show 1 + PowerSeries.C a * (X : R⟦X⟧) ^ (N + 1) + X ^ (2 * (N + 1)) =
+      1 - (-(PowerSeries.C a + X ^ (N + 1))) * X ^ (N + 1) by
+      rw [show 2 * (N + 1) = (N + 1) + (N + 1) by omega, pow_add]; ring]
+  exact coeff_mul_one_sub_mul_pow_eq PowerSeries.constantCoeff_X (by omega)
 
 lemma coeff_faProd_eq_coeff_faProdInf (a : R) {N d : ℕ} (hd : d ≤ N) :
     (faProd a N).coeff d = (faProdInf a).coeff d := by
   induction N with
-  | zero =>
-    have hd0 : d = 0 := Nat.le_zero.mp hd
-    subst hd0
-    simp [faProdInf]
+  | zero => obtain rfl := Nat.le_zero.mp hd; simp [faProdInf]
   | succ m ih =>
     rcases Nat.eq_or_lt_of_le hd with rfl | hlt
     · simp [faProdInf]
@@ -123,17 +101,16 @@ lemma constantCoeff_faProdInf (a : R) : (faProdInf a).constantCoeff = 1 := by
 
 lemma map_faProdInf (φ : R →+* S) (a : R) :
     PowerSeries.map φ (faProdInf a) = faProdInf (φ a) := by
-  ext d
+  refine PowerSeries.ext fun d ↦ ?_
   rw [PowerSeries.coeff_map, faProdInf, PowerSeries.coeff_mk, faProdInf, PowerSeries.coeff_mk,
     ← PowerSeries.coeff_map, map_faProd]
 
 lemma map_faMock (φ : R →+* S) (a : R) :
     PowerSeries.map φ (faMock a) = faMock (φ a) := by
-  unfold faMock
-  rw [map_psSum]
-  refine psSum_congr fun n ↦ ?_
-  rw [map_mul, map_pow, PowerSeries.map_X, map_invOfUnit_of_eq_one φ (constantCoeff_faProd a n),
-    map_faProd]
+  rw [faMock, faMock, map_psSum]
+  exact psSum_congr fun n ↦ by
+    rw [map_mul, map_pow, PowerSeries.map_X, map_invOfUnit_of_eq_one φ (constantCoeff_faProd a n),
+      map_faProd]
 
 /-- Factorization `faProd (-(z + w)) n = (z q; q)_n * (w q; q)_n` whenever `z * w = 1`. -/
 lemma faProd_eq_qPochhammer_mul {z w : R} (hzw : z * w = 1) (n : ℕ) :
@@ -143,17 +120,10 @@ lemma faProd_eq_qPochhammer_mul {z w : R} (hzw : z * w = 1) (n : ℕ) :
   unfold faProd qPochhammer
   rw [← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun k _ ↦ ?_
-  have h1 : (X : R⟦X⟧) ^ (2 * (k + 1)) = (X ^ (k + 1)) ^ 2 := by rw [← pow_mul, mul_comm]
-  have h2 : (X : R⟦X⟧) * X ^ k = X ^ (k + 1) := (pow_succ' _ _).symm
-  have hzwC : PowerSeries.C z * PowerSeries.C w = (1 : R⟦X⟧) := by
-    rw [← map_mul, hzw, map_one]
-  calc 1 + PowerSeries.C (-(z + w)) * (X : R⟦X⟧) ^ (k + 1) + X ^ (2 * (k + 1))
-      = 1 - PowerSeries.C z * X ^ (k + 1) - PowerSeries.C w * X ^ (k + 1) +
-          (PowerSeries.C z * PowerSeries.C w) * (X ^ (k + 1)) ^ 2 := by
-        rw [h1, hzwC, one_mul, map_neg, map_add]; ring
-    _ = (1 - PowerSeries.C z * (X * X ^ k)) * (1 - PowerSeries.C w * (X * X ^ k)) := by
-        rw [h2]; ring
-    _ = (1 - PowerSeries.C z * X * X ^ k) * (1 - PowerSeries.C w * X * X ^ k) := by ring
+  have hzwC : PowerSeries.C z * PowerSeries.C w = (1 : R⟦X⟧) := by rw [← map_mul, hzw, map_one]
+  rw [show (X : R⟦X⟧) ^ (2 * (k + 1)) = (X ^ (k + 1)) ^ 2 by rw [← pow_mul, mul_comm],
+    show (X : R⟦X⟧) ^ (k + 1) = X * X ^ k from pow_succ' _ _, map_neg, map_add]
+  linear_combination -(X * X ^ k) ^ 2 * hzwC
 
 /-- Infinite product factorization `faProdInf (-(z + w)) = (z q; q)_∞ * (w q; q)_∞` when `z w = 1`. -/
 lemma faProdInf_eq_qPochhammerInf_mul {z w : R} (hzw : z * w = 1) :
@@ -232,9 +202,7 @@ def ofBase (a : R) : R →+* QuadExt R a where
   map_zero' := rfl
   map_add' _ _ := by ext <;> simp
 
-lemma ofBase_injective (a : R) : Function.Injective (ofBase a) := by
-  intro x y h
-  exact congrArg QuadExt.re h
+lemma ofBase_injective (a : R) : Function.Injective (ofBase a) := fun _ _ h ↦ congrArg QuadExt.re h
 
 /-- The root `ζ = ⟨0, 1⟩` of `ζ² + a ζ + 1 = 0`. -/
 def zeta (a : R) : QuadExt R a := ⟨0, 1⟩
@@ -242,8 +210,7 @@ def zeta (a : R) : QuadExt R a := ⟨0, 1⟩
 /-- The conjugate root `ζ⁻¹ = -ζ - a = ⟨-a, -1⟩`. -/
 def zetaInv (a : R) : QuadExt R a := ⟨-a, -1⟩
 
-lemma zeta_mul_zetaInv (a : R) : zeta a * zetaInv a = 1 := by
-  ext <;> simp [zeta, zetaInv]
+lemma zeta_mul_zetaInv (a : R) : zeta a * zetaInv a = 1 := by ext <;> simp [zeta, zetaInv]
 
 lemma neg_zeta_add_zetaInv (a : R) : -(zeta a + zetaInv a) = ofBase a a := by
   ext <;> simp [zeta, zetaInv, ofBase]
@@ -264,6 +231,58 @@ section UniversalFa
 
 variable {R : Type*} [CommRing R]
 
+private lemma quadExt_lambert_eq (a : R) {qR : R⟦X⟧} (hqR : qR.constantCoeff = 0)
+    (e : ℕ → ℕ) (he : ∀ s, s < e s) :
+    let φ := QuadExt.ofBase a
+    let q := PowerSeries.map φ qR
+    let z : (QuadExt R a)⟦X⟧ := PowerSeries.C (QuadExt.zeta a)
+    let w : (QuadExt R a)⟦X⟧ := PowerSeries.C (QuadExt.zetaInv a) * q
+    (1 - z) * (q - w) *
+      psSum (fun s ↦ (-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * q ^ (e s - 1) * (1 + q ^ (s + 1)) *
+        PowerSeries.invOfUnit ((1 - z * q ^ (s + 1)) * (1 - w * q ^ s)) 1) =
+    PowerSeries.C (φ (2 + a)) *
+      PowerSeries.map φ (psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * qR ^ (e s) * (1 + qR ^ (s + 1)) *
+        PowerSeries.invOfUnit (1 + PowerSeries.C a * qR ^ (s + 1) + qR ^ (2 * (s + 1))) 1)) := by
+  intro φ q z w
+  have hq0 : q.constantCoeff = 0 := by
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.coeff_map,
+      PowerSeries.coeff_zero_eq_constantCoeff, hqR, map_zero]
+  have hzzC : PowerSeries.C (QuadExt.zeta a) * PowerSeries.C (QuadExt.zetaInv a) =
+      (1 : (QuadExt R a)⟦X⟧) := by rw [← map_mul, QuadExt.zeta_mul_zetaInv, map_one]
+  have hpre : (1 - z) * (q - w) = PowerSeries.C (φ (2 + a)) * q := by
+    rw [show (1 : (QuadExt R a)⟦X⟧) - z = PowerSeries.C (1 - QuadExt.zeta a) by simp [z],
+      show q - w = PowerSeries.C (1 - QuadExt.zetaInv a) * q by simp [w]; ring,
+      ← mul_assoc, ← map_mul, QuadExt.one_sub_zeta_mul]
+  have hord : ∀ s d, d < s →
+      ((-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * q ^ (e s - 1) * (1 + q ^ (s + 1)) *
+        PowerSeries.invOfUnit ((1 - z * q ^ (s + 1)) * (1 - w * q ^ s)) 1).coeff d = 0 := by
+    intro s d hd
+    have hlt : d < e s - 1 := by have := he s; omega
+    rw [show (-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * q ^ (e s - 1) * (1 + q ^ (s + 1)) *
+        PowerSeries.invOfUnit ((1 - z * q ^ (s + 1)) * (1 - w * q ^ s)) 1 =
+      ((-1) ^ (s + 1) * (1 + q ^ (s + 1)) *
+        PowerSeries.invOfUnit ((1 - z * q ^ (s + 1)) * (1 - w * q ^ s)) 1) * q ^ (e s - 1) by ring]
+    exact coeff_mul_pow_eq_zero_of_lt hq0 hlt
+  rw [hpre, mul_assoc, ← psSum_mul_left q hord, map_psSum]
+  congr 1
+  refine psSum_congr fun s ↦ ?_
+  have hden : (1 - z * q ^ (s + 1)) * (1 - w * q ^ s) =
+      1 + PowerSeries.C (φ a) * q ^ (s + 1) + q ^ (2 * (s + 1)) := by
+    rw [show w * q ^ s = PowerSeries.C (QuadExt.zetaInv a) * q ^ (s + 1) by
+        simp only [w, mul_assoc, ← pow_succ'],
+      show q ^ (2 * (s + 1)) = (q ^ (s + 1)) ^ 2 by rw [← pow_mul, mul_comm],
+      ← QuadExt.neg_zeta_add_zetaInv a, map_neg, map_add]
+    linear_combination (q ^ (s + 1)) ^ 2 * hzzC
+  have hmapden : PowerSeries.map φ (1 + PowerSeries.C a * qR ^ (s + 1) + qR ^ (2 * (s + 1))) =
+      1 + PowerSeries.C (φ a) * q ^ (s + 1) + q ^ (2 * (s + 1)) := by
+    simp [q, PowerSeries.map_C]
+  have hexp : q * q ^ (e s - 1) = q ^ (e s) := by
+    rw [← pow_succ', show e s - 1 + 1 = e s by have := he s; omega]
+  simp only [hden, map_mul, map_pow, map_neg, map_one, map_add,
+    map_invOfUnit_of_eq_one φ (constantCoeff_quadTerm a hqR s), hmapden]
+  linear_combination (-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * (1 + q ^ (s + 1)) *
+    PowerSeries.invOfUnit (1 + PowerSeries.C (φ a) * q ^ (s + 1) + q ^ (2 * (s + 1))) 1 * hexp
+
 /-- **Universal Appell–Lerch Master Identity for `f_a(q)`** over any commutative ring `R` and
 any parameter `a : R`:
 $$(q; q)_\infty f_a(q) = 1 + (2 + a) \sum_{r=1}^{\infty}
@@ -274,93 +293,30 @@ theorem eulerProd_mul_faMock (a : R) :
         psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
           (1 + X ^ (s + 1)) *
           PowerSeries.invOfUnit (1 + PowerSeries.C a * X ^ (s + 1) + X ^ (2 * (s + 1))) 1) := by
-  let φ : R →+* QuadExt R a := QuadExt.ofBase a
+  let φ := QuadExt.ofBase a
   apply PowerSeries.map_injective φ (QuadExt.ofBase_injective a)
-  rw [map_mul, map_eulerProd, map_faMock, map_add, map_one, map_mul, PowerSeries.map_C, map_psSum]
-  set ζ : QuadExt R a := QuadExt.zeta a
-  set ζ' : QuadExt R a := QuadExt.zetaInv a
-  have hzz : ζ * ζ' = 1 := QuadExt.zeta_mul_zetaInv a
-  have hsum : -(ζ + ζ') = φ a := QuadExt.neg_zeta_add_zetaInv a
-  have hfac : (1 - ζ) * (1 - ζ') = φ (2 + a) := QuadExt.one_sub_zeta_mul a
-  set z : (QuadExt R a)⟦X⟧ := PowerSeries.C ζ
-  set w : (QuadExt R a)⟦X⟧ := PowerSeries.C ζ' * (X : (QuadExt R a)⟦X⟧)
-  have hw0 : w.constantCoeff = 0 := by simp [w]
+  rw [map_mul, map_eulerProd, map_faMock, map_add, map_one, map_mul, PowerSeries.map_C]
+  set z : (QuadExt R a)⟦X⟧ := PowerSeries.C (QuadExt.zeta a)
+  set w : (QuadExt R a)⟦X⟧ := PowerSeries.C (QuadExt.zetaInv a) * (X : (QuadExt R a)⟦X⟧)
   have hzw : z * w = (X : (QuadExt R a)⟦X⟧) := by
-    simp only [z, w, ← mul_assoc, ← map_mul, hzz, map_one, one_mul]
-  have h1q : ((X : (QuadExt R a)⟦X⟧) ^ 1) = X := pow_one _
+    simp only [z, w, ← mul_assoc, ← map_mul, QuadExt.zeta_mul_zetaInv, map_one, one_mul]
   have hunit : IsBaileyPair (1 : (QuadExt R a)⟦X⟧) X (unitBaileyAlphaQ X) unitBaileyBetaQ := by
-    simpa [h1q] using isBaileyPair_unit_expand (R := QuadExt R a) (k := 1) (by decide)
-  have hm := universalMaster hw0 PowerSeries.constantCoeff_X hzw hunit
+    simpa using isBaileyPair_unit_expand (R := QuadExt R a) (k := 1) (by decide)
+  have hm := universalMaster (by simp [w] : w.constantCoeff = 0) PowerSeries.constantCoeff_X hzw hunit
   have hLHS : eulerProd (QuadExt R a) * faMock (φ a) =
       qPochhammerInf X X *
         psSum (fun n ↦ (X : (QuadExt R a)⟦X⟧) ^ (n * n) *
           PowerSeries.invOfUnit (qPochhammer (z * X) X n * qPochhammer w X n) 1) := by
     rw [show eulerProd (QuadExt R a) = qPochhammerInf X X from rfl, faMock]
     congr 1
-    refine psSum_congr fun n ↦ ?_
-    rw [← hsum, faProd_eq_qPochhammer_mul hzz n]
+    exact psSum_congr fun n ↦ by
+      rw [← QuadExt.neg_zeta_add_zetaInv a, faProd_eq_qPochhammer_mul (QuadExt.zeta_mul_zetaInv a) n]
   rw [hLHS, hm]
   congr 1
-  have hpre : (1 - z) * (X - w) = PowerSeries.C (φ (2 + a)) * (X : (QuadExt R a)⟦X⟧) := by
-    have hqw : (X : (QuadExt R a)⟦X⟧) - w = PowerSeries.C (1 - ζ') * X := by
-      simp only [w, map_sub, map_one]; ring
-    rw [hqw, ← mul_assoc, show (1 : (QuadExt R a)⟦X⟧) - z = PowerSeries.C (1 - ζ) by simp [z],
-      ← map_mul, hfac]
-  rw [hpre, mul_assoc]
-  congr 1
-  have hord : ∀ s d, d < s →
-      ((-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2 - 1) *
-        (1 + X ^ (s + 1)) *
-        PowerSeries.invOfUnit ((1 - z * X ^ (s + 1)) * (1 - w * X ^ s)) 1).coeff d = 0 := by
-    intro s d hd
-    have hre : (-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2 - 1) *
-          (1 + X ^ (s + 1)) *
-          PowerSeries.invOfUnit ((1 - z * X ^ (s + 1)) * (1 - w * X ^ s)) 1 =
-        ((-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * (1 + X ^ (s + 1)) *
-          PowerSeries.invOfUnit ((1 - z * X ^ (s + 1)) * (1 - w * X ^ s)) 1) *
-          X ^ ((s + 1) * (3 * (s + 1) + 1) / 2 - 1) := by ring
-    rw [hre]
-    have h2 : 2 ∣ (s + 1) * (3 * (s + 1) + 1) := by
-      rcases Nat.even_or_odd (s + 1) with ⟨t, ht⟩ | ⟨t, ht⟩
-      · rw [ht]; exact ⟨t * (3 * (t + t) + 1), by ring⟩
-      · rw [ht]; exact ⟨(2 * t + 1) * (3 * t + 2), by ring⟩
-    have hge : 2 * (s + 1) ≤ (s + 1) * (3 * (s + 1) + 1) := by nlinarith
-    exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by omega)
-  rw [← psSum_mul_left (X : (QuadExt R a)⟦X⟧) hord]
-  refine psSum_congr fun s ↦ ?_
-  have hden : (1 - z * (X : (QuadExt R a)⟦X⟧) ^ (s + 1)) * (1 - w * X ^ s) =
-      1 + PowerSeries.C (φ a) * X ^ (s + 1) + X ^ (2 * (s + 1)) := by
-    have hwx : w * (X : (QuadExt R a)⟦X⟧) ^ s = PowerSeries.C ζ' * X ^ (s + 1) := by
-      simp only [w, mul_assoc, ← pow_succ']
-    have h2s : (X : (QuadExt R a)⟦X⟧) ^ (2 * (s + 1)) = (X ^ (s + 1)) ^ 2 := by
-      rw [← pow_mul, mul_comm]
-    have hzzC : PowerSeries.C ζ * PowerSeries.C ζ' = (1 : (QuadExt R a)⟦X⟧) := by
-      rw [← map_mul, hzz, map_one]
-    rw [hwx, h2s, ← hsum, map_neg, map_add]
-    calc (1 - PowerSeries.C ζ * X ^ (s + 1)) * (1 - PowerSeries.C ζ' * X ^ (s + 1))
-        = 1 + -(PowerSeries.C ζ + PowerSeries.C ζ') * X ^ (s + 1) +
-            (PowerSeries.C ζ * PowerSeries.C ζ') * (X ^ (s + 1)) ^ 2 := by ring
-      _ = _ := by rw [hzzC, one_mul]
-  have hcc : (1 + PowerSeries.C a * (X : R⟦X⟧) ^ (s + 1) + X ^ (2 * (s + 1))).constantCoeff = 1 := by
-    have h1 : s + 1 ≠ 0 := Nat.succ_ne_zero s
-    have h2 : 2 * (s + 1) ≠ 0 := by omega
-    simp [map_pow, zero_pow h1, zero_pow h2]
-  have hexp : 1 + ((s + 1) * (3 * (s + 1) + 1) / 2 - 1) = (s + 1) * (3 * (s + 1) + 1) / 2 := by
-    have hge : 2 ≤ (s + 1) * (3 * (s + 1) + 1) := by nlinarith
-    omega
-  rw [hden, map_mul, map_mul, map_mul, map_pow, map_neg, map_one, map_pow, PowerSeries.map_X,
-    map_add, map_one, map_pow, PowerSeries.map_X, map_invOfUnit_of_eq_one φ hcc]
-  have hmapden : PowerSeries.map φ (1 + PowerSeries.C a * (X : R⟦X⟧) ^ (s + 1) + X ^ (2 * (s + 1))) =
-      1 + PowerSeries.C (φ a) * (X : (QuadExt R a)⟦X⟧) ^ (s + 1) + X ^ (2 * (s + 1)) := by
-    simp [PowerSeries.map_C, PowerSeries.map_X]
-  rw [hmapden]
-  calc (X : (QuadExt R a)⟦X⟧) *
-        ((-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2 - 1) * (1 + X ^ (s + 1)) *
-          PowerSeries.invOfUnit (1 + PowerSeries.C (φ a) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1)
-      = (-1) ^ (s + 1) * (X ^ 1 * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2 - 1)) * (1 + X ^ (s + 1)) *
-          PowerSeries.invOfUnit (1 + PowerSeries.C (φ a) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1 := by
-        rw [pow_one]; ring
-    _ = _ := by rw [← pow_add, hexp]
+  simpa using quadExt_lambert_eq a PowerSeries.constantCoeff_X
+    (fun s ↦ (s + 1) * (3 * (s + 1) + 1) / 2) (fun s ↦ by
+      have : 2 * (s + 1) ≤ (s + 1) * (3 * (s + 1) + 1) := by nlinarith
+      omega)
 
 /-- **Universal Product–Lambert Identity for `P_a(q^k)`** over any commutative ring `R`, any
 `k ≥ 1`, and any parameter `a : R`:
@@ -374,21 +330,15 @@ theorem eulerProdPow_sq_eq_faProdInf_mul_lambert {k : ℕ} (hk : k ≠ 0) (a : R
             (1 + ((X : R⟦X⟧) ^ k) ^ (s + 1)) *
             PowerSeries.invOfUnit
               (1 + PowerSeries.C a * ((X : R⟦X⟧) ^ k) ^ (s + 1) + ((X : R⟦X⟧) ^ k) ^ (2 * (s + 1))) 1)) := by
-  let φ : R →+* QuadExt R a := QuadExt.ofBase a
+  let φ := QuadExt.ofBase a
   apply PowerSeries.map_injective φ (QuadExt.ofBase_injective a)
-  set ζ : QuadExt R a := QuadExt.zeta a
-  set ζ' : QuadExt R a := QuadExt.zetaInv a
-  have hzz : ζ * ζ' = 1 := QuadExt.zeta_mul_zetaInv a
-  have hsum : -(ζ + ζ') = φ a := QuadExt.neg_zeta_add_zetaInv a
-  have hfac : (1 - ζ) * (1 - ζ') = φ (2 + a) := QuadExt.one_sub_zeta_mul a
   set q : (QuadExt R a)⟦X⟧ := (X : (QuadExt R a)⟦X⟧) ^ k
   have hq0 : q.constantCoeff = 0 := by simp [q, map_pow, zero_pow hk]
-  set z : (QuadExt R a)⟦X⟧ := PowerSeries.C ζ
-  set w : (QuadExt R a)⟦X⟧ := PowerSeries.C ζ' * q
-  have hw0 : w.constantCoeff = 0 := by simp [w, hq0]
+  set z : (QuadExt R a)⟦X⟧ := PowerSeries.C (QuadExt.zeta a)
+  set w : (QuadExt R a)⟦X⟧ := PowerSeries.C (QuadExt.zetaInv a) * q
   have hzw : z * w = q := by
-    simp only [z, w, ← mul_assoc, ← map_mul, hzz, map_one, one_mul]
-  have hlim := universalLimit hw0 hq0 hzw (isBaileyPair_unit_expand (R := QuadExt R a) hk)
+    simp only [z, w, ← mul_assoc, ← map_mul, QuadExt.zeta_mul_zetaInv, map_one, one_mul]
+  have hlim := universalLimit (by simp [w, hq0]) hq0 hzw (isBaileyPair_unit_expand (R := QuadExt R a) hk)
   have hLHS : PowerSeries.map φ (eulerProdPow R k ^ 2) = qPochhammerInf q q ^ 2 := by
     rw [map_pow, eulerProdPow, map_qPochhammerInf, map_pow, PowerSeries.map_X]
   have hP : PowerSeries.map φ ((faProdInf a).expand k hk) =
@@ -398,81 +348,19 @@ theorem eulerProdPow_sq_eq_faProdInf_mul_lambert {k : ℕ} (hk : k ≠ 0) (a : R
       refine PowerSeries.ext fun d ↦ ?_
       by_cases hdiv : k ∣ d
       · obtain ⟨m, rfl⟩ := hdiv
-        rw [PowerSeries.coeff_map, PowerSeries.coeff_expand_mul, PowerSeries.coeff_expand_mul,
-          PowerSeries.coeff_map]
-      · rw [PowerSeries.coeff_map, PowerSeries.coeff_expand_of_not_dvd k hk _ hdiv, map_zero,
-          PowerSeries.coeff_expand_of_not_dvd k hk _ hdiv]
-    rw [hmap_exp, map_faProdInf, ← hsum, faProdInf_eq_qPochhammerInf_mul hzz, map_mul,
+        simp [PowerSeries.coeff_map, PowerSeries.coeff_expand_mul]
+      · simp [PowerSeries.coeff_expand_of_not_dvd k hk _ hdiv]
+    rw [hmap_exp, map_faProdInf, ← QuadExt.neg_zeta_add_zetaInv a,
+      faProdInf_eq_qPochhammerInf_mul (QuadExt.zeta_mul_zetaInv a), map_mul,
       expand_qPochhammerInf hk PowerSeries.constantCoeff_X,
       expand_qPochhammerInf hk PowerSeries.constantCoeff_X]
     simp [z, w, q, PowerSeries.expand_C]
-  rw [hLHS, map_mul, hP, hlim]
-  congr 1
-  rw [map_add, map_one, map_mul, PowerSeries.map_C, map_psSum]
-  congr 1
-  have hpre : (1 - z) * (q - w) = PowerSeries.C (φ (2 + a)) * q := by
-    have hqw : q - w = PowerSeries.C (1 - ζ') * q := by
-      simp only [w, map_sub, map_one]; ring
-    rw [hqw, ← mul_assoc, show (1 : (QuadExt R a)⟦X⟧) - z = PowerSeries.C (1 - ζ) by simp [z],
-      ← map_mul, hfac]
-  rw [hpre, mul_assoc]
-  congr 1
-  have hord : ∀ s d, d < s →
-      ((-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * q ^ ((s + 1) * (s + 2) / 2 - 1) * (1 + q ^ (s + 1)) *
-        PowerSeries.invOfUnit ((1 - z * q ^ (s + 1)) * (1 - w * q ^ s)) 1).coeff d = 0 := by
-    intro s d hd
-    have hre : (-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * q ^ ((s + 1) * (s + 2) / 2 - 1) *
-          (1 + q ^ (s + 1)) *
-          PowerSeries.invOfUnit ((1 - z * q ^ (s + 1)) * (1 - w * q ^ s)) 1 =
-        ((-1 : (QuadExt R a)⟦X⟧) ^ (s + 1) * (1 + q ^ (s + 1)) *
-          PowerSeries.invOfUnit ((1 - z * q ^ (s + 1)) * (1 - w * q ^ s)) 1) *
-          q ^ ((s + 1) * (s + 2) / 2 - 1) := by ring
-    rw [hre]
-    cases s with
-    | zero => omega
-    | succ s' =>
-      have heq : (s' + 1 + 1) * (s' + 1 + 2) = (s' + 2) * (s' + 3) := by ring
-      rw [heq]
-      have hge : 2 * (d + 2) ≤ (s' + 2) * (s' + 3) := by nlinarith
-      exact coeff_mul_pow_eq_zero_of_lt hq0 (by omega)
-  rw [← psSum_mul_left q hord]
-  refine psSum_congr fun s ↦ ?_
-  have hden : (1 - z * q ^ (s + 1)) * (1 - w * q ^ s) =
-      1 + PowerSeries.C (φ a) * q ^ (s + 1) + q ^ (2 * (s + 1)) := by
-    have hwx : w * q ^ s = PowerSeries.C ζ' * q ^ (s + 1) := by
-      simp only [w, mul_assoc, ← pow_succ']
-    have h2s : q ^ (2 * (s + 1)) = (q ^ (s + 1)) ^ 2 := by
-      simp only [q, ← pow_mul]; congr 1; ring
-    have hzzC : PowerSeries.C ζ * PowerSeries.C ζ' = (1 : (QuadExt R a)⟦X⟧) := by
-      rw [← map_mul, hzz, map_one]
-    rw [hwx, h2s, ← hsum, map_neg, map_add]
-    calc (1 - PowerSeries.C ζ * q ^ (s + 1)) * (1 - PowerSeries.C ζ' * q ^ (s + 1))
-        = 1 + -(PowerSeries.C ζ + PowerSeries.C ζ') * q ^ (s + 1) +
-            (PowerSeries.C ζ * PowerSeries.C ζ') * (q ^ (s + 1)) ^ 2 := by ring
-      _ = _ := by rw [hzzC, one_mul]
-  have hqkR : ((X : R⟦X⟧) ^ k).constantCoeff = 0 := by simp [map_pow, zero_pow hk]
-  have hcc : (1 + PowerSeries.C a * ((X : R⟦X⟧) ^ k) ^ (s + 1) +
-      ((X : R⟦X⟧) ^ k) ^ (2 * (s + 1))).constantCoeff = 1 := by
-    have h1 : s + 1 ≠ 0 := Nat.succ_ne_zero s
-    have h2 : 2 * (s + 1) ≠ 0 := by omega
-    simp [map_pow, hqkR, zero_pow h1, zero_pow h2]
-  have hexp : 1 + ((s + 1) * (s + 2) / 2 - 1) = (s + 1) * (s + 2) / 2 := by
-    have hge : 2 ≤ (s + 1) * (s + 2) := by nlinarith
-    omega
-  rw [hden, map_mul, map_mul, map_mul, map_pow, map_neg, map_one, map_pow, map_pow,
-    PowerSeries.map_X, map_add, map_one, map_pow, map_pow, PowerSeries.map_X,
-    map_invOfUnit_of_eq_one φ hcc]
-  have hmapden : PowerSeries.map φ (1 + PowerSeries.C a * ((X : R⟦X⟧) ^ k) ^ (s + 1) +
-      ((X : R⟦X⟧) ^ k) ^ (2 * (s + 1))) =
-      1 + PowerSeries.C (φ a) * q ^ (s + 1) + q ^ (2 * (s + 1)) := by
-    simp [q, PowerSeries.map_C, PowerSeries.map_X]
-  rw [hmapden]
-  calc q * ((-1) ^ (s + 1) * q ^ ((s + 1) * (s + 2) / 2 - 1) * (1 + q ^ (s + 1)) *
-          PowerSeries.invOfUnit (1 + PowerSeries.C (φ a) * q ^ (s + 1) + q ^ (2 * (s + 1))) 1)
-      = (-1) ^ (s + 1) * (q ^ 1 * q ^ ((s + 1) * (s + 2) / 2 - 1)) * (1 + q ^ (s + 1)) *
-          PowerSeries.invOfUnit (1 + PowerSeries.C (φ a) * q ^ (s + 1) + q ^ (2 * (s + 1))) 1 := by
-        rw [pow_one]; ring
-    _ = _ := by rw [← pow_add, hexp]
+  rw [hLHS, map_mul, hP, hlim, map_add, map_one, map_mul, PowerSeries.map_C]
+  congr 2
+  simpa [q] using quadExt_lambert_eq a (qR := (X : R⟦X⟧) ^ k) (by simp [map_pow, zero_pow hk])
+    (fun s ↦ (s + 1) * (s + 2) / 2) (fun s ↦ by
+      have : 2 * (s + 1) ≤ (s + 1) * (s + 2) := by nlinarith
+      omega)
 
 end UniversalFa
 
@@ -482,12 +370,6 @@ section CubicFamily
 
 variable {R : Type*} [CommRing R]
 
-/-- Elementary 3-term algebraic identity underlying the Book p. 2 cubic `f_a(q)` theorem:
-if `a² + a b + b² = 3` and `t` is any element of a commutative ring (e.g. `t = q^r`), then
-setting `d_a = 1 - a t + t²`, `d_b = 1 - b t + t²`, `d_c = 1 + (a + b) t + t²`, and
-`D = 1 + a b (a + b) t³ + t⁶`, we have `d_a * d_b * d_c = D` and
-`(a + 1)(2 - a) d_b d_c + (b + 1)(2 - b) d_a d_c - (a + b - 1)(2 + a + b) d_a d_b
-  = 3 (2 + a b (a + b)) t (1 - t + t²)`. -/
 private lemma cubic_denom_prod {a b : R} (hab : a ^ 2 + a * b + b ^ 2 = 3) (t : R⟦X⟧) :
     (1 + PowerSeries.C (-a) * t + t ^ 2) * (1 + PowerSeries.C (-b) * t + t ^ 2) *
       (1 + PowerSeries.C (a + b) * t + t ^ 2) =
@@ -510,8 +392,7 @@ private lemma cubic_numer_sum {a b : R} (hab : a ^ 2 + a * b + b ^ 2 = 3) (t : R
       (3 : R⟦X⟧) := by
     rw [← map_pow, ← map_mul, ← map_pow, ← map_add, ← map_add, hab, map_ofNat]
   simp only [map_neg, map_add, map_sub, map_mul, map_ofNat, map_one]
-  linear_combination
-    (-2 + 2 * t - 6 * t ^ 2 + 2 * t ^ 3 - 2 * t ^ 4) * hC
+  linear_combination (-2 + 2 * t - 6 * t ^ 2 + 2 * t ^ 3 - 2 * t ^ 4) * hC
 
 /-- **General Parametric Cubic `f_a(q)` Theorem (Cleared Form)** (Lost Notebook, Book p. 2):
 for any commutative ring `R` and any `a, b : R` with `a² + a b + b² = 3`,
@@ -522,222 +403,108 @@ theorem fa_cubic_general_cleared {a b : R} (hab : a ^ 2 + a * b + b ^ 2 = 3) :
       (PowerSeries.C (a + 1) * faMock (-a) + PowerSeries.C (b + 1) * faMock (-b) -
         PowerSeries.C (a + b - 1) * faMock (a + b)) =
     3 * eulerProdPow R 3 ^ 2 := by
+  let L : R → ℕ → R⟦X⟧ := fun c s ↦
+    (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + X ^ (s + 1)) *
+      PowerSeries.invOfUnit (1 + PowerSeries.C c * X ^ (s + 1) + X ^ (2 * (s + 1))) 1
+  let G : ℕ → R⟦X⟧ := fun s ↦
+    (-1 : R⟦X⟧) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) *
+      (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
+      PowerSeries.invOfUnit
+        (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
+          ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1
+  have hordL : ∀ c s d, d < s → (L c s).coeff d = 0 := fun c s d hd ↦ by
+    rw [show L c s = ((-1 : R⟦X⟧) ^ (s + 1) * (1 + X ^ (s + 1)) *
+      PowerSeries.invOfUnit (1 + PowerSeries.C c * X ^ (s + 1) + X ^ (2 * (s + 1))) 1) *
+      X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) by dsimp only [L]; ring]
+    exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by
+      have : 2 * (d + 1) ≤ (s + 1) * (3 * (s + 1) + 1) := by nlinarith
+      omega)
+  have hordG : ∀ s d, d < s → (G s).coeff d = 0 := fun s d hd ↦ by
+    rw [show G s = ((-1 : R⟦X⟧) ^ (s + 1) * (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
+      PowerSeries.invOfUnit (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
+        ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1) *
+      ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) by dsimp only [G]; ring]
+    exact coeff_mul_pow_eq_zero_of_lt (by simp) (by
+      have : 2 * (d + 1) ≤ (s + 1) * (s + 2) := by nlinarith
+      omega)
   have hLHS_lambert :
-      eulerProd R *
-        (PowerSeries.C (a + 1) * faMock (-a) + PowerSeries.C (b + 1) * faMock (-b) -
-          PowerSeries.C (a + b - 1) * faMock (a + b)) =
-      3 * (1 + PowerSeries.C (2 + a * b * (a + b)) *
-        psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) *
-          (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
-          PowerSeries.invOfUnit
-            (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
-              ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1)) := by
-    have hdistrib :
-        eulerProd R *
-          (PowerSeries.C (a + 1) * faMock (-a) + PowerSeries.C (b + 1) * faMock (-b) -
-            PowerSeries.C (a + b - 1) * faMock (a + b)) =
-        PowerSeries.C (a + 1) * (eulerProd R * faMock (-a)) +
-          PowerSeries.C (b + 1) * (eulerProd R * faMock (-b)) -
-          PowerSeries.C (a + b - 1) * (eulerProd R * faMock (a + b)) := by ring
-    rw [hdistrib, eulerProd_mul_faMock (-a), eulerProd_mul_faMock (-b),
-      eulerProd_mul_faMock (a + b)]
-    have hord_fa : ∀ (c : R) (s d : ℕ), d < s →
-        ((-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + X ^ (s + 1)) *
-          PowerSeries.invOfUnit (1 + PowerSeries.C c * X ^ (s + 1) + X ^ (2 * (s + 1))) 1).coeff d = 0 := by
-      intro c s d hd
-      have hre : (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + X ^ (s + 1)) *
-            PowerSeries.invOfUnit (1 + PowerSeries.C c * X ^ (s + 1) + X ^ (2 * (s + 1))) 1 =
-          ((-1 : R⟦X⟧) ^ (s + 1) * (1 + X ^ (s + 1)) *
-            PowerSeries.invOfUnit (1 + PowerSeries.C c * X ^ (s + 1) + X ^ (2 * (s + 1))) 1) *
-            X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) := by ring
-      rw [hre]
-      have hge : 2 * (d + 1) ≤ (s + 1) * (3 * (s + 1) + 1) := by nlinarith
-      exact coeff_mul_pow_eq_zero_of_lt PowerSeries.constantCoeff_X (by omega)
-    have hord_rhs : ∀ s d, d < s →
-        ((-1 : R⟦X⟧) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) *
-          (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
-          PowerSeries.invOfUnit
-            (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
-              ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1).coeff d = 0 := by
-      intro s d hd
-      have hre : (-1 : R⟦X⟧) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) *
-            (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
-            PowerSeries.invOfUnit
-              (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
-                ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1 =
-          ((-1 : R⟦X⟧) ^ (s + 1) * (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
-            PowerSeries.invOfUnit
-              (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
-                ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1) *
-            ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) := by ring
-      rw [hre]
-      have hq3 : ((X : R⟦X⟧) ^ 3).constantCoeff = 0 := by simp
-      have hge : 2 * (d + 1) ≤ (s + 1) * (s + 2) := by nlinarith
-      exact coeff_mul_pow_eq_zero_of_lt hq3 (by omega)
-    have hconst : PowerSeries.C (a + 1) + PowerSeries.C (b + 1) - PowerSeries.C (a + b - 1) =
-        (3 : R⟦X⟧) := by
-      simp only [map_add, map_sub, map_one]; ring
+      eulerProd R * (PowerSeries.C (a + 1) * faMock (-a) + PowerSeries.C (b + 1) * faMock (-b) -
+        PowerSeries.C (a + b - 1) * faMock (a + b)) =
+      3 * (1 + PowerSeries.C (2 + a * b * (a + b)) * psSum G) := by
+    rw [show eulerProd R * (PowerSeries.C (a + 1) * faMock (-a) + PowerSeries.C (b + 1) * faMock (-b) -
+        PowerSeries.C (a + b - 1) * faMock (a + b)) =
+      PowerSeries.C (a + 1) * (eulerProd R * faMock (-a)) +
+      PowerSeries.C (b + 1) * (eulerProd R * faMock (-b)) -
+      PowerSeries.C (a + b - 1) * (eulerProd R * faMock (a + b)) by ring,
+      eulerProd_mul_faMock (-a), eulerProd_mul_faMock (-b), eulerProd_mul_faMock (a + b)]
+    change PowerSeries.C (a + 1) * (1 + PowerSeries.C (2 + -a) * psSum (L (-a))) +
+        PowerSeries.C (b + 1) * (1 + PowerSeries.C (2 + -b) * psSum (L (-b))) -
+        PowerSeries.C (a + b - 1) * (1 + PowerSeries.C (2 + (a + b)) * psSum (L (a + b))) = _
     have hsplit :
-        PowerSeries.C (a + 1) * (1 + PowerSeries.C (2 + -a) *
-            psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-              (1 + X ^ (s + 1)) *
-              PowerSeries.invOfUnit (1 + PowerSeries.C (-a) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1)) +
-          PowerSeries.C (b + 1) * (1 + PowerSeries.C (2 + -b) *
-            psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-              (1 + X ^ (s + 1)) *
-              PowerSeries.invOfUnit (1 + PowerSeries.C (-b) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1)) -
-          PowerSeries.C (a + b - 1) * (1 + PowerSeries.C (2 + (a + b)) *
-            psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-              (1 + X ^ (s + 1)) *
-              PowerSeries.invOfUnit (1 + PowerSeries.C (a + b) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1)) =
-        3 + (PowerSeries.C ((a + 1) * (2 - a)) *
-            psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-              (1 + X ^ (s + 1)) *
-              PowerSeries.invOfUnit (1 + PowerSeries.C (-a) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1) +
-          PowerSeries.C ((b + 1) * (2 - b)) *
-            psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-              (1 + X ^ (s + 1)) *
-              PowerSeries.invOfUnit (1 + PowerSeries.C (-b) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1) -
-          PowerSeries.C ((a + b - 1) * (2 + (a + b))) *
-            psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-              (1 + X ^ (s + 1)) *
-              PowerSeries.invOfUnit (1 + PowerSeries.C (a + b) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1)) := by
-      have h1 : PowerSeries.C (a + 1) * PowerSeries.C (2 + -a) = PowerSeries.C ((a + 1) * (2 - a)) := by
-        rw [← map_mul, sub_eq_add_neg]
-      have h2 : PowerSeries.C (b + 1) * PowerSeries.C (2 + -b) = PowerSeries.C ((b + 1) * (2 - b)) := by
-        rw [← map_mul, sub_eq_add_neg]
-      have h3 : PowerSeries.C (a + b - 1) * PowerSeries.C (2 + (a + b)) =
-          PowerSeries.C ((a + b - 1) * (2 + (a + b))) := by rw [← map_mul]
-      calc _ = (PowerSeries.C (a + 1) + PowerSeries.C (b + 1) - PowerSeries.C (a + b - 1)) +
-            ((PowerSeries.C (a + 1) * PowerSeries.C (2 + -a)) *
-                psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-                  (1 + X ^ (s + 1)) *
-                  PowerSeries.invOfUnit (1 + PowerSeries.C (-a) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1) +
-              (PowerSeries.C (b + 1) * PowerSeries.C (2 + -b)) *
-                psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-                  (1 + X ^ (s + 1)) *
-                  PowerSeries.invOfUnit (1 + PowerSeries.C (-b) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1) -
-              (PowerSeries.C (a + b - 1) * PowerSeries.C (2 + (a + b))) *
-                psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) *
-                  (1 + X ^ (s + 1)) *
-                  PowerSeries.invOfUnit (1 + PowerSeries.C (a + b) * X ^ (s + 1) + X ^ (2 * (s + 1))) 1)) := by
-            ring
-        _ = _ := by rw [hconst, h1, h2, h3]
-    have hrhs_re :
-        (3 : R⟦X⟧) * (1 + PowerSeries.C (2 + a * b * (a + b)) *
-          psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) *
-            (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
-            PowerSeries.invOfUnit
-              (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
-                ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1)) =
-        3 + (3 * PowerSeries.C (2 + a * b * (a + b))) *
-          psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) *
-            (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
-            PowerSeries.invOfUnit
-              (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
-                ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1) := by ring
-    rw [hsplit, hrhs_re,
-      ← psSum_mul_left _ (hord_fa (-a)), ← psSum_mul_left _ (hord_fa (-b)),
-      ← psSum_mul_left _ (hord_fa (a + b)), ← psSum_mul_left _ hord_rhs,
+        PowerSeries.C (a + 1) * (1 + PowerSeries.C (2 + -a) * psSum (L (-a))) +
+          PowerSeries.C (b + 1) * (1 + PowerSeries.C (2 + -b) * psSum (L (-b))) -
+          PowerSeries.C (a + b - 1) * (1 + PowerSeries.C (2 + (a + b)) * psSum (L (a + b))) =
+        3 + (PowerSeries.C ((a + 1) * (2 - a)) * psSum (L (-a)) +
+          PowerSeries.C ((b + 1) * (2 - b)) * psSum (L (-b)) -
+          PowerSeries.C ((a + b - 1) * (2 + (a + b))) * psSum (L (a + b))) := by
+      simp only [map_add, map_sub, map_neg, map_mul, map_ofNat, map_one]; ring
+    rw [hsplit, show (3 : R⟦X⟧) * (1 + PowerSeries.C (2 + a * b * (a + b)) * psSum G) =
+        3 + (3 * PowerSeries.C (2 + a * b * (a + b))) * psSum G by ring,
+      ← psSum_mul_left _ (hordL (-a)), ← psSum_mul_left _ (hordL (-b)),
+      ← psSum_mul_left _ (hordL (a + b)), ← psSum_mul_left _ hordG,
       ← psSum_add, ← psSum_sub]
     congr 1
     refine psSum_congr fun s ↦ ?_
     set t : R⟦X⟧ := (X : R⟦X⟧) ^ (s + 1)
-    have ht2 : (X : R⟦X⟧) ^ (2 * (s + 1)) = t ^ 2 := by
-      simp only [t, ← pow_mul, mul_comm]
-    have ht3 : ((X : R⟦X⟧) ^ 3) ^ (s + 1) = t ^ 3 := by
-      simp only [t, ← pow_mul, mul_comm]
-    have ht6 : ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1)) = t ^ 6 := by
-      simp only [t, ← pow_mul]; congr 1; ring
     set da : R⟦X⟧ := 1 + PowerSeries.C (-a) * t + t ^ 2
     set db : R⟦X⟧ := 1 + PowerSeries.C (-b) * t + t ^ 2
     set dc : R⟦X⟧ := 1 + PowerSeries.C (a + b) * t + t ^ 2
     set D : R⟦X⟧ := 1 + PowerSeries.C (a * b * (a + b)) * t ^ 3 + t ^ 6
-    have hprod : da * db * dc = D := cubic_denom_prod hab t
     have hcc_t : t.constantCoeff = 0 := by simp [t, map_pow, zero_pow (Nat.succ_ne_zero s)]
     have hcc_da : da.constantCoeff = 1 := by simp [da, hcc_t]
     have hcc_db : db.constantCoeff = 1 := by simp [db, hcc_t]
     have hcc_dc : dc.constantCoeff = 1 := by simp [dc, hcc_t]
     have hcc_D : D.constantCoeff = 1 := by simp [D, hcc_t]
+    have hprod : da * db * dc = D := cubic_denom_prod hab t
     have hexp : (s + 1) * (3 * (s + 1) + 1) / 2 + (s + 1) = 3 * ((s + 1) * (s + 2) / 2) := by
       have h2a : 2 ∣ (s + 1) * (s + 2) := (Nat.even_mul_succ_self (s + 1)).two_dvd
       have h2b : 2 ∣ (s + 1) * (3 * (s + 1) + 1) := by
         rcases Nat.even_or_odd (s + 1) with ⟨m, hm⟩ | ⟨m, hm⟩
-        · rw [hm]; exact ⟨m * (3 * (m + m) + 1), by ring⟩
-        · rw [hm]; exact ⟨(2 * m + 1) * (3 * m + 2), by ring⟩
-      have hmul : (s + 1) * (3 * (s + 1) + 1) + 2 * (s + 1) = 3 * ((s + 1) * (s + 2)) := by ring
+        · exact ⟨m * (3 * (m + m) + 1), by rw [hm]; ring⟩
+        · exact ⟨(2 * m + 1) * (3 * m + 2), by rw [hm]; ring⟩
+      have : (s + 1) * (3 * (s + 1) + 1) + 2 * (s + 1) = 3 * ((s + 1) * (s + 2)) := by ring
       omega
     have hpow : (X : R⟦X⟧) ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * t =
         ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) := by
       simp only [t, ← pow_add, ← pow_mul, hexp]
-    have h1t3 : (1 + t) * (1 - t + t ^ 2) = 1 + t ^ 3 := by ring
-    rw [ht2, ht3, ht6]
-    change PowerSeries.C ((a + 1) * (2 - a)) *
-          ((-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-            PowerSeries.invOfUnit da 1) +
-        PowerSeries.C ((b + 1) * (2 - b)) *
-          ((-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-            PowerSeries.invOfUnit db 1) -
-        PowerSeries.C ((a + b - 1) * (2 + (a + b))) *
-          ((-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-            PowerSeries.invOfUnit dc 1) =
-      3 * PowerSeries.C (2 + a * b * (a + b)) *
-        ((-1) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) * (1 + t ^ 3) *
-          PowerSeries.invOfUnit D 1)
+    dsimp only [L, G]
+    rw [show (X : R⟦X⟧) ^ (2 * (s + 1)) = t ^ 2 by simp only [t, ← pow_mul, mul_comm],
+      show ((X : R⟦X⟧) ^ 3) ^ (s + 1) = t ^ 3 by simp only [t, ← pow_mul, mul_comm],
+      show ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1)) = t ^ 6 by simp only [t, ← pow_mul]; congr 1; ring]
     apply (isUnit_of_constantCoeff_eq_one hcc_D).mul_left_cancel
     have hDa : D * PowerSeries.invOfUnit da 1 = db * dc := by
-      rw [← hprod, show da * db * dc * PowerSeries.invOfUnit da 1 =
-        (da * PowerSeries.invOfUnit da 1) * (db * dc) by ring,
-        mul_invOfUnit_of_eq_one hcc_da, one_mul]
+      rw [← hprod]; linear_combination (db * dc) * mul_invOfUnit_of_eq_one hcc_da
     have hDb : D * PowerSeries.invOfUnit db 1 = da * dc := by
-      rw [← hprod, show da * db * dc * PowerSeries.invOfUnit db 1 =
-        (db * PowerSeries.invOfUnit db 1) * (da * dc) by ring,
-        mul_invOfUnit_of_eq_one hcc_db, one_mul]
+      rw [← hprod]; linear_combination (da * dc) * mul_invOfUnit_of_eq_one hcc_db
     have hDc : D * PowerSeries.invOfUnit dc 1 = da * db := by
-      rw [← hprod, show da * db * dc * PowerSeries.invOfUnit dc 1 =
-        (dc * PowerSeries.invOfUnit dc 1) * (da * db) by ring,
-        mul_invOfUnit_of_eq_one hcc_dc, one_mul]
+      rw [← hprod]; linear_combination (da * db) * mul_invOfUnit_of_eq_one hcc_dc
     have hDD : D * PowerSeries.invOfUnit D 1 = 1 := mul_invOfUnit_of_eq_one hcc_D
     have hnum := cubic_numer_sum hab t
-    calc D * (PowerSeries.C ((a + 1) * (2 - a)) *
-            ((-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-              PowerSeries.invOfUnit da 1) +
-          PowerSeries.C ((b + 1) * (2 - b)) *
-            ((-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-              PowerSeries.invOfUnit db 1) -
-          PowerSeries.C ((a + b - 1) * (2 + (a + b))) *
-            ((-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-              PowerSeries.invOfUnit dc 1))
-        = (-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-            (PowerSeries.C ((a + 1) * (2 - a)) * (D * PowerSeries.invOfUnit da 1) +
-             PowerSeries.C ((b + 1) * (2 - b)) * (D * PowerSeries.invOfUnit db 1) -
-             PowerSeries.C ((a + b - 1) * (2 + (a + b))) * (D * PowerSeries.invOfUnit dc 1)) := by
-          ring
-      _ = (-1) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
-            (3 * PowerSeries.C (2 + a * b * (a + b)) * (t * (1 - t + t ^ 2))) := by
-          rw [hDa, hDb, hDc, hnum]
-      _ = 3 * PowerSeries.C (2 + a * b * (a + b)) *
-            ((-1) ^ (s + 1) * (X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * t) *
-              ((1 + t) * (1 - t + t ^ 2)) * 1) := by ring
-      _ = D * (3 * PowerSeries.C (2 + a * b * (a + b)) *
-            ((-1) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) * (1 + t ^ 3) *
-              PowerSeries.invOfUnit D 1)) := by
-          rw [hpow, h1t3, ← hDD]; ring
+    linear_combination
+      (-1 : R⟦X⟧) ^ (s + 1) * X ^ ((s + 1) * (3 * (s + 1) + 1) / 2) * (1 + t) *
+        (PowerSeries.C ((a + 1) * (2 - a)) * hDa + PowerSeries.C ((b + 1) * (2 - b)) * hDb -
+          PowerSeries.C ((a + b - 1) * (2 + (a + b))) * hDc + hnum) +
+      3 * PowerSeries.C (2 + a * b * (a + b)) * (-1 : R⟦X⟧) ^ (s + 1) * (1 + t ^ 3) * hpow -
+      3 * PowerSeries.C (2 + a * b * (a + b)) * (-1 : R⟦X⟧) ^ (s + 1) *
+        ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) * (1 + t ^ 3) * hDD
   calc eulerProd R * (faProdInf (a * b * (a + b))).expand 3 (by decide) *
         (PowerSeries.C (a + 1) * faMock (-a) + PowerSeries.C (b + 1) * faMock (-b) -
           PowerSeries.C (a + b - 1) * faMock (a + b))
       = (faProdInf (a * b * (a + b))).expand 3 (by decide) *
-          (eulerProd R * (PowerSeries.C (a + 1) * faMock (-a) +
-            PowerSeries.C (b + 1) * faMock (-b) -
+          (eulerProd R * (PowerSeries.C (a + 1) * faMock (-a) + PowerSeries.C (b + 1) * faMock (-b) -
             PowerSeries.C (a + b - 1) * faMock (a + b))) := by ring
     _ = 3 * ((faProdInf (a * b * (a + b))).expand 3 (by decide) *
-          (1 + PowerSeries.C (2 + a * b * (a + b)) *
-            psSum (fun s ↦ (-1 : R⟦X⟧) ^ (s + 1) * ((X : R⟦X⟧) ^ 3) ^ ((s + 1) * (s + 2) / 2) *
-              (1 + ((X : R⟦X⟧) ^ 3) ^ (s + 1)) *
-              PowerSeries.invOfUnit
-                (1 + PowerSeries.C (a * b * (a + b)) * ((X : R⟦X⟧) ^ 3) ^ (s + 1) +
-                  ((X : R⟦X⟧) ^ 3) ^ (2 * (s + 1))) 1))) := by
-        rw [hLHS_lambert]; ring
+          (1 + PowerSeries.C (2 + a * b * (a + b)) * psSum G)) := by rw [hLHS_lambert]; ring
     _ = 3 * eulerProdPow R 3 ^ 2 := by
         rw [← eulerProdPow_sq_eq_faProdInf_mul_lambert (k := 3) (by decide) (a * b * (a + b))]
 
@@ -756,13 +523,7 @@ theorem fa_cubic_general {a b : R} (hab : a ^ 2 + a * b + b ^ 2 = 3) :
       constantCoeff_faProdInf, one_mul]
   apply (isUnit_of_constantCoeff_eq_one hcc).mul_left_cancel
   rw [fa_cubic_general_cleared hab]
-  calc 3 * eulerProdPow R 3 ^ 2
-      = 3 * eulerProdPow R 3 ^ 2 * 1 := (mul_one _).symm
-    _ = (eulerProd R * (faProdInf (a * b * (a + b))).expand 3 (by decide)) *
-          (3 * eulerProdPow R 3 ^ 2 *
-            PowerSeries.invOfUnit
-              (eulerProd R * (faProdInf (a * b * (a + b))).expand 3 (by decide)) 1) := by
-        rw [← mul_invOfUnit_of_eq_one hcc]; ring
+  linear_combination -(3 * eulerProdPow R 3 ^ 2) * mul_invOfUnit_of_eq_one hcc
 
 /-- Catalog ID: LN_p002_pt_fa_cubic
 Lost Notebook, Book p. 2 (bottom formula): cubic generalized 3rd-order mock theta identity for
