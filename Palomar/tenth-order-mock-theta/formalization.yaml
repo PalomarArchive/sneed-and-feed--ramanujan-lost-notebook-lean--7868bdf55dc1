@@ -1,0 +1,101 @@
+version: "v0.4"
+
+project:
+  name: "Ramanujan's Tenth-Order Mock Theta Identities"
+  authors:
+    - "Noah Cohen"
+  responsible_maintainers:
+    - "Noah Cohen"
+  license: "Apache-2.0"
+  description: >-
+    Complete machine-checked Lean 4 formalization of all six algebraic tenth-order mock theta
+    identities from Srinivasa Ramanujan's Lost Notebook (p. 9, identities (1)–(6)), together with
+    a formal disproof of Ramanujan's manuscript sign slip in identity (3) over any commutative
+    ring with 2 ≠ 0 and a proof of Choi's corrected identity (3). Identities (1)–(4) are stated
+    under q ↦ q³ and identities (5)–(6) under q ↦ q² (clearing the leading factor q² in
+    identities (2) and (5)) so that every statement holds unconditionally as an exact formal
+    power-series identity in R⟦X⟧ over an arbitrary commutative ring R. The proofs derive
+    Hecke-type double-sum representations via Bailey pairs, establish 2-, 3-, and 4-dissections
+    and modular/theta polynomial reductions in formal Laurent series (HahnSeries ℤ ℚ) for
+    identities (1)–(4), and use formal Appell–Lerch calculus in HahnSeries ℤ ℚ for identities
+    (5)–(6), relying strictly on standard Lean 4 kernel axioms. The two analytic Mordell-integral
+    identities on p. 9 (identities (7)–(8)) are outside the scope of this formal power-series
+    package.
+
+classification:
+  arxiv: [math.NT, math.CO]
+  msc2020: ["11F37", "33D15", "11P81"]
+
+sources:
+  - title: "Tenth order mock theta functions in Ramanujan's lost notebook"
+    type: paper
+    authors:
+      - "Youn-Seo Choi"
+    venue: "Inventiones mathematicae"
+    year: 1999
+    doi: "https://doi.org/10.1007/s002220050318"
+    relationship: adapts
+    note: >-
+      Adapts Choi's proofs of the first four tenth-order mock theta identities (including the
+      sign correction in identity (3)) from complex-analytic q-series to a purely algebraic
+      formal Laurent-series setting (HahnSeries ℤ ℚ) via Hecke double-sum 3-dissections and
+      theta polynomial elimination, lifting the integer power-series identities to arbitrary
+      commutative rings R.
+  - title: "Tenth order mock theta functions in Ramanujan's lost notebook. II"
+    type: paper
+    authors:
+      - "Youn-Seo Choi"
+    venue: "Advances in Mathematics"
+    year: 2000
+    doi: "https://doi.org/10.1006/aima.2000.1948"
+    relationship: adapts
+    note: >-
+      Adapts the proofs of the fifth and sixth tenth-order mock theta identities to formal
+      Laurent series (HahnSeries ℤ ℚ) using algebraic Appell–Lerch sum identities and lifts
+      them to arbitrary commutative rings R.
+  - title: "The tenth-order mock theta functions revisited"
+    type: paper
+    authors:
+      - "Sander Zwegers"
+    venue: "Bulletin of the London Mathematical Society"
+    year: 2010
+    doi: "https://doi.org/10.1112/blms/bdp127"
+    relationship: adapts
+    note: >-
+      Adapts the Appell–Lerch sum framework connecting φ₁₀, ψ₁₀, X₁₀, χ₁₀ to formal Laurent
+      series (HahnSeries ℤ ℚ) without complex-analytic or harmonic Maass form convergence
+      hypotheses, used to discharge identities (5) and (6).
+  - title: "The Lost Notebook and Other Unpublished Papers"
+    type: book
+    authors:
+      - "Srinivasa Ramanujan"
+    venue: "Narosa Publishing House, New Delhi"
+    year: 1988
+    relationship: formalizes
+    note: >-
+      Formalizes all six algebraic tenth-order mock theta identities stated on p. 9 of the
+      Narosa edition under integral-exponent substitutions (q ↦ q³ for (1)–(4), q ↦ q² for
+      (5)–(6), clearing q² in (2) and (5)), formally disproves Ramanujan's manuscript '+' sign
+      slip in identity (3) whenever 2 ≠ 0, and proves the corrected '-' identity. The two
+      analytic Mordell-integral identities on p. 9 (identities (7)–(8)) are not formalized here.
+
+automation:
+  methods:
+    - method: agent
+      tool_setup: >-
+        Formalized using an agentic Lean 4 workflow powered by Google DeepMind Gemini models
+        via the Antigravity system paired with Lean LSP MCP interactive tooling for proof
+        exploration, golfing, and kernel verification under maintainer direction and human
+        oversight. All declarations rely strictly on standard Lean 4 kernel axioms
+        (propext, Quot.sound, Classical.choice).
+
+review:
+  status: self-assessed
+  reviewers:
+    - "Noah Cohen"
+  notes: >-
+    Challenge.lean is hermetic (imports strictly Mathlib.RingTheory.PowerSeries.Expand and
+    Mathlib.RingTheory.PowerSeries.Inverse) and declares all seven targets (the six algebraic
+    identities and the manuscript sign-slip disproof for identity (3)) with intentional sorry
+    proof holes and tactic-free signatures. Solution.lean proves all seven targets with zero
+    sorries, zero compiler/linter warnings, and strict standard-axiom closure.

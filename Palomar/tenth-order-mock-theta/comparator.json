@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Palomar.TenthOrderMockTheta.Challenge",
+  "solution_module": "Palomar.TenthOrderMockTheta.Solution",
+  "theorem_names": [
+    "Palomar.TenthOrderMockTheta.tenth_order_identity_01",
+    "Palomar.TenthOrderMockTheta.tenth_order_identity_02",
+    "Palomar.TenthOrderMockTheta.tenth_order_identity_03_corrected",
+    "Palomar.TenthOrderMockTheta.tenth_order_identity_03_manuscript_slip_disproof",
+    "Palomar.TenthOrderMockTheta.tenth_order_identity_04",
+    "Palomar.TenthOrderMockTheta.tenth_order_identity_05",
+    "Palomar.TenthOrderMockTheta.tenth_order_identity_06"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
