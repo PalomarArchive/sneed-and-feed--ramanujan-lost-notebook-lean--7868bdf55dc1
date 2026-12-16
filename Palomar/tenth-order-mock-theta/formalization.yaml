@@ -10,17 +10,17 @@ project:
   description: >-
     Complete machine-checked Lean 4 formalization of all six algebraic tenth-order mock theta
     identities from Srinivasa Ramanujan's Lost Notebook (p. 9, identities (1)–(6)), together with
-    a formal disproof of Ramanujan's manuscript sign slip in identity (3) over any commutative
-    ring with 2 ≠ 0 and a proof of Choi's corrected identity (3). Identities (1)–(4) are stated
-    under q ↦ q³ and identities (5)–(6) under q ↦ q² (clearing the leading factor q² in
-    identities (2) and (5)) so that every statement holds unconditionally as an exact formal
-    power-series identity in R⟦X⟧ over an arbitrary commutative ring R. The proofs derive
-    Hecke-type double-sum representations via Bailey pairs, establish 2-, 3-, and 4-dissections
-    and modular/theta polynomial reductions in formal Laurent series (HahnSeries ℤ ℚ) for
-    identities (1)–(4), and use formal Appell–Lerch calculus in HahnSeries ℤ ℚ for identities
-    (5)–(6), relying strictly on standard Lean 4 kernel axioms. The two analytic Mordell-integral
-    identities on p. 9 (identities (7)–(8)) are outside the scope of this formal power-series
-    package.
+    a proof of Choi's corrected identity (3) and a formal disproof of Ramanujan's manuscript sign
+    slip in identity (3). Identities (1)–(4) are stated under q ↦ q³ and identities (5)–(6) under
+    q ↦ q² (clearing the leading factor q² in identities (2) and (5)) so that all six algebraic
+    equalities hold unconditionally in R⟦X⟧ over an arbitrary commutative ring R. The companion
+    sign-slip disproof is a strict inequality in R⟦X⟧ requiring 2 ≠ 0 (since in rings with 2 = 0
+    the manuscript '+' and corrected '-' signs coincide). The proofs derive Hecke-type double-sum
+    representations via Bailey pairs, establish 2-, 3-, and 4-dissections and modular/theta
+    polynomial reductions in formal Laurent series (HahnSeries ℤ ℚ) for identities (1)–(4), and
+    use formal Appell–Lerch calculus in HahnSeries ℤ ℚ for identities (5)–(6), relying strictly
+    on standard Lean 4 kernel axioms. The two analytic Mordell-integral identities on p. 9
+    (identities (7)–(8)) are outside the scope of this formal power-series package.
 
 classification:
   arxiv: [math.NT, math.CO]
